@@ -330,7 +330,8 @@ export const LeafletMapPane: React.FC = () => {
             ${srcPill}
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(item.title)}</div>
-          <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:4px">${escapeHtml(item.neighborhood)} · ${escapeHtml(item.price)} · ${escapeHtml(item.resNote)}</div>
+          <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:3px">${escapeHtml(item.neighborhood)} · ${escapeHtml(item.price)} · ${escapeHtml(item.resNote)}</div>
+          <div style="font-size:10px;color:#3f362c;font-family:sans-serif;margin-bottom:4px">🕒 ${escapeHtml(item.openHours)}</div>
           ${item.timingTip ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">⏰ ${escapeHtml(item.timingTip)}</div>` : ''}
           ${item.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:800;color:#78350f;background:#fde68a;border:1px solid #f59e0b;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">📝 "${escapeHtml(item.maddyNote)}"</div>` : ''}
           <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(item.desc)}</div>

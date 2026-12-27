@@ -145,6 +145,9 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
           <span style={{ fontWeight: 700, color: '#5a4a38', background: 'rgba(0,0,0,0.05)', padding: '2px 7px', borderRadius: '999px' }}>
             {item.neighborhood}
           </span>
+          <span style={{ fontWeight: 700, color: '#3f362c', background: 'rgba(58,42,26,0.06)', border: '1px solid rgba(58,42,26,0.12)', padding: '2px 7px', borderRadius: '999px' }}>
+            🕒 {item.openHours}
+          </span>
           <span style={{ fontWeight: 700, color: '#3a6838', background: '#f2f7f0', border: '1px solid #cce2c4', padding: '2px 7px', borderRadius: '999px' }}>
             {item.price}
           </span>
