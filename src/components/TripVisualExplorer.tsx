@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '@/store/ui';
+import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
 
 type ExplorerTab = 'dining' | 'parks' | 'museums' | 'misc';
 type PriceTier = 'all' | 'fine' | 'mid' | 'casual';
@@ -80,22 +81,64 @@ const SPECIALTIES = [
 ];
 
 export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: () => void }> = ({ initialTab, onClose }) => {
-  const { setActiveDay } = useStore();
+  const { setActiveDay, toggleBooking } = useStore();
   const [tab, setTab] = useState<ExplorerTab>(initialTab);
   const [groupMode, setGroupMode] = useState<GroupMode>('location');
   const [priceFilter, setPriceFilter] = useState<PriceTier>('all');
   const [specFilter, setSpecFilter] = useState<string>('All Specialties');
+  const [resOnly, setResOnly] = useState<boolean>(false);
 
   const jumpToDay = (day: number) => {
     setActiveDay(day);
     onClose();
   };
 
-  const filteredDining = DINING_SPOTS.filter(
-    (d) =>
+  const filteredDining = DINING_SPOTS.filter((d) => {
+    const res = getResBadge(d.name);
+    const passesRes = !resOnly || res.status === 'required' || res.status === 'recommended' || res.status === 'lottery';
+    return (
+      passesRes &&
       (priceFilter === 'all' || d.tier === priceFilter) &&
       (specFilter === 'All Specialties' || d.specialty === specFilter)
-  );
+    );
+  });
+
+  const renderResPill = (title: string) => {
+    const info = getResBadge(title);
+    const st = RES_BADGE_STYLES[info.status];
+    const clickable = info.status === 'required' || info.status === 'lottery' || info.status === 'recommended';
+    return (
+      <span
+        onClick={
+          clickable
+            ? (e) => {
+                e.stopPropagation();
+                onClose();
+                toggleBooking();
+              }
+            : undefined
+        }
+        title={clickable ? 'Click to view in Booking Timeline' : undefined}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '4px',
+          fontSize: '10.5px',
+          fontWeight: 700,
+          color: st.color,
+          background: st.bg,
+          border: `1px solid ${st.border}`,
+          padding: '2px 7px',
+          borderRadius: '10px',
+          cursor: clickable ? 'pointer' : 'default',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <span>{st.icon}</span>
+        <span>{info.label}{info.window ? ` · ${info.window}` : ''}</span>
+      </span>
+    );
+  };
 
   const fineCount = DINING_SPOTS.filter((d) => d.tier === 'fine').length;
   const midCount = DINING_SPOTS.filter((d) => d.tier === 'mid').length;
@@ -153,7 +196,8 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
               {d.tierLabel} · {d.price}
             </span>
           </div>
-          <p style={{ fontSize: '12px', color: '#5a4a38', lineHeight: 1.45, margin: '5px 0 0' }}>{d.note}</p>
+          <p style={{ fontSize: '12px', color: '#5a4a38', lineHeight: 1.45, margin: '5px 0 6px' }}>{d.note}</p>
+          <div>{renderResPill(d.name)}</div>
         </div>
         <div
           style={{
@@ -230,6 +274,7 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 <button onClick={() => setPriceFilter('fine')} style={pillBtn(priceFilter === 'fine', '#8a2820')}>$$$$</button>
                 <button onClick={() => setPriceFilter('mid')} style={pillBtn(priceFilter === 'mid', '#c87e18')}>$$–$$$</button>
                 <button onClick={() => setPriceFilter('casual')} style={pillBtn(priceFilter === 'casual', '#4a7848')}>$</button>
+                <button onClick={() => setResOnly((v) => !v)} style={pillBtn(resOnly, '#b5281c')}>📋 Res. Needed Only</button>
                 <select
                   value={specFilter}
                   onChange={(e) => setSpecFilter(e.target.value)}
@@ -373,13 +418,13 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
         {tab === 'museums' && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(275px, 1fr))', gap: '12px' }}>
             {[
-              { name: 'Suntory Yamazaki Distillery', city: 'Kyoto Border', day: 5, date: 'Day 5 · Sun May 30', color: '#7a4a88', desc: '1923 birthplace of Japanese whisky — copper pot stills & rare single malt library tasting (Early March 2027 lottery).' },
-              { name: 'Hakone Open-Air Sculpture Museum', city: 'Hakone', day: 10, date: 'Day 10 · Fri Jun 4', color: '#5878a0', desc: '17 mountain acres of Henry Moore sculptures, Picasso pavilion & walk-in stained-glass tower.' },
-              { name: 'Arashio Stable — Sumo Keiko', city: 'Tokyo', day: 13, date: 'Day 13 · Mon Jun 7', color: '#c87e18', desc: 'Watch elite sumo wrestlers train live at 7:30 AM through the street-level Nihonbashi viewing gallery.' },
-              { name: 'Nezu Museum (Kengo Kuma)', city: 'Tokyo', day: 14, date: 'Day 14 · Tue Jun 8', color: '#c87e18', desc: 'Bamboo-walled architectural masterpiece housing pre-modern Japanese art and iris stroll gardens.' },
-              { name: 'Studio Ghibli Museum, Mitaka', city: 'Tokyo', day: 15, date: 'Day 15 · Wed Jun 9', color: '#c87e18', desc: 'Hayao Miyazaki’s hand-drawn animation cels & exclusive short film (Hard alarm: May 9 at 8 PM CT).' },
-              { name: 'Mori Art Museum & 52F City View', city: 'Tokyo', day: 16, date: 'Day 16 · Thu Jun 10', color: '#c87e18', desc: 'Cutting-edge contemporary art on the 53rd floor of Roppongi Hills + sunset panorama.' },
-              { name: 'Seiko Museum Ginza', city: 'Tokyo', day: 18, date: 'Day 18 · Sat Jun 12', color: '#c87e18', desc: 'Six floors celebrating Japanese horology from Edo pendulum clocks to Grand Seiko tourbillons.' },
+              { name: 'Suntory Yamazaki Distillery', resKey: 'Suntory Yamazaki Distillery', city: 'Kyoto Border', day: 5, date: 'Day 5 · Sun May 30', color: '#7a4a88', desc: '1923 birthplace of Japanese whisky — copper pot stills & rare single malt library tasting (Early March 2027 lottery).' },
+              { name: 'Hakone Open-Air Sculpture Museum', resKey: 'Hakone Open-Air Museum', city: 'Hakone', day: 10, date: 'Day 10 · Fri Jun 4', color: '#5878a0', desc: '17 mountain acres of Henry Moore sculptures, Picasso pavilion & walk-in stained-glass tower.' },
+              { name: 'Arashio Stable — Sumo Keiko', resKey: 'Arashio Stable — Sumo Morning Practice', city: 'Tokyo', day: 13, date: 'Day 13 · Mon Jun 7', color: '#c87e18', desc: 'Watch elite sumo wrestlers train live at 7:30 AM through the street-level Nihonbashi viewing gallery.' },
+              { name: 'Nezu Museum (Kengo Kuma)', resKey: 'Nezu Museum & Iris Gardens', city: 'Tokyo', day: 14, date: 'Day 14 · Tue Jun 8', color: '#c87e18', desc: 'Bamboo-walled architectural masterpiece housing pre-modern Japanese art and iris stroll gardens.' },
+              { name: 'Studio Ghibli Museum, Mitaka', resKey: 'Studio Ghibli Museum, Mitaka', city: 'Tokyo', day: 15, date: 'Day 15 · Wed Jun 9', color: '#c87e18', desc: 'Hayao Miyazaki’s hand-drawn animation cels & exclusive short film (Hard alarm: May 9 at 8 PM CT).' },
+              { name: 'Mori Art Museum & 52F City View', resKey: 'Mori Art Museum & Tokyo City View', city: 'Tokyo', day: 16, date: 'Day 16 · Thu Jun 10', color: '#c87e18', desc: 'Cutting-edge contemporary art on the 53rd floor of Roppongi Hills + sunset panorama.' },
+              { name: 'Seiko Museum Ginza', resKey: 'Seiko Museum Ginza', city: 'Tokyo', day: 18, date: 'Day 18 · Sat Jun 12', color: '#c87e18', desc: 'Six floors celebrating Japanese horology from Edo pendulum clocks to Grand Seiko tourbillons.' },
             ].map((m) => (
               <div
                 key={m.name}
@@ -391,6 +436,7 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                   <span>{m.city}</span>
                 </div>
                 <div style={{ fontSize: '14.5px', fontWeight: 800, color: '#1e1208', marginBottom: '6px' }}>{m.name}</div>
+                <div style={{ marginBottom: '6px' }}>{renderResPill(m.resKey || m.name)}</div>
                 <p style={{ fontSize: '12px', color: '#5a4a38', lineHeight: 1.5, margin: 0 }}>{m.desc}</p>
               </div>
             ))}
@@ -416,27 +462,30 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 title: 'Sports & Live Music',
                 color: '#b84428',
                 items: [
-                  { name: 'Kobe Golf (Naruo / Kobe GC / Rokko)', day: 2, desc: 'Day 2 · Thu May 27 morning round with caddie (C.H. Alison letter)' },
-                  { name: 'Hanshin Tigers at Koshien Stadium', day: 4, desc: 'Day 4 · Sat May 29 night game — brass bands & jet balloons' },
-                  { name: 'Radiohead — Saitama Super Arena', day: 18, desc: 'Day 18 · Sat Jun 12 headline arena show (30 min from Tokyo)' },
+                  { name: 'Kobe Golf (Naruo / Kobe GC / Rokko)', resKey: 'Kobe Championship Golf (Naruo / Rokko)', day: 2, desc: 'Day 2 · Thu May 27 morning round with caddie (C.H. Alison letter)' },
+                  { name: 'Hanshin Tigers at Koshien Stadium', resKey: 'Hanshin Tigers at Koshien Stadium', day: 4, desc: 'Day 4 · Sat May 29 night game — brass bands & jet balloons' },
+                  { name: 'Radiohead — Saitama Super Arena', resKey: 'Radiohead — Live at Saitama Super Arena', day: 18, desc: 'Day 18 · Sat Jun 12 headline arena show (30 min from Tokyo)' },
                 ],
               },
               {
                 title: 'Onsen & Shiatsu Wellness',
                 color: '#5878a0',
                 items: [
-                  { name: 'Kyoto Shiatsu at RIRAKU Spa', day: 8, desc: 'Day 8 · Wed Jun 2 afternoon meridian acupressure before Kikunoi' },
-                  { name: 'Gora Kadan Suzukake Private Onsen', day: 9, desc: 'Days 9–10 · Private open-air stone rotemburo bath + private steam sauna' },
-                  { name: 'Gora Kadan In-Room Tatami Shiatsu', day: 9, desc: 'Day 9 · Thu Jun 3 at 5:00 PM right after your first mountain onsen soak' },
+                  { name: 'Kyoto Shiatsu at RIRAKU Spa', resKey: 'Traditional Kyoto Shiatsu Massage, RIRAKU', day: 8, desc: 'Day 8 · Wed Jun 2 afternoon meridian acupressure before Kikunoi' },
+                  { name: 'Gora Kadan Suzukake Private Onsen', resKey: 'Gora Kadan (Suzukake Suite)', day: 9, desc: 'Days 9–10 · Private open-air stone rotemburo bath + private steam sauna' },
+                  { name: 'Gora Kadan In-Room Tatami Shiatsu', resKey: 'In-Room Traditional Shiatsu Massage', day: 9, desc: 'Day 9 · Thu Jun 3 at 5:00 PM right after your first mountain onsen soak' },
                 ],
               },
             ].map((grp) => (
               <div key={grp.title} style={{ background: 'rgba(255,255,255,0.82)', borderRadius: '12px', border: `1.5px solid ${grp.color}30`, borderTop: `4px solid ${grp.color}`, padding: '14px 16px' }}>
                 <h3 style={{ margin: '0 0 10px', fontSize: '14.5px', fontWeight: 800, color: grp.color }}>{grp.title}</h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {grp.items.map((it) => (
+                  {grp.items.map((it: any) => (
                     <div key={it.name} onClick={() => jumpToDay(it.day)} style={{ cursor: 'pointer', padding: '7px 9px', borderRadius: '6px', background: 'rgba(248,244,236,0.75)' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e1208' }}>{it.name}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '2px' }}>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: '#1e1208' }}>{it.name}</div>
+                        {renderResPill(it.resKey || it.name)}
+                      </div>
                       <div style={{ fontSize: '11.5px', color: '#6a5a48' }}>{it.desc}</div>
                     </div>
                   ))}

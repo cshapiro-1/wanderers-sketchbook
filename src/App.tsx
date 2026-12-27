@@ -6,6 +6,7 @@ import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
+import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
 
 const TaxiContext = React.createContext<(info: JpAddressInfo) => void>(() => {});
 import { Plus, Trash, BookOpen, ChevronDown, ChevronUp, Edit3, Check } from 'lucide-react';
@@ -1969,7 +1970,10 @@ const RainModeDayCard: React.FC<{ day: number }> = ({ day }) => {
 };
 
 const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: string; mode: string; time: string } }> = ({ activity, index, transit }) => {
-  const { activeDay, editMode, userEdits, updateActivityEdit, updateNoteEdit, selectedActivity, selectActivity, hoverActivity, doneActivities, toggleDone } = useStore();
+  const { activeDay, editMode, userEdits, updateActivityEdit, updateNoteEdit, selectedActivity, selectActivity, hoverActivity, doneActivities, toggleDone, toggleBooking } = useStore();
+  const resInfo = getResBadge(activity.title);
+  const resStyle = RES_BADGE_STYLES[resInfo.status];
+  const resNeedsAction = resInfo.status === 'required' || resInfo.status === 'lottery' || resInfo.status === 'recommended';
   const openTaxiCard = React.useContext(TaxiContext);
   const dayHaikus = haikus[activeDay] || [];
   const savedKey = `${activeDay}_${index}`;
@@ -2062,6 +2066,28 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
       <span className="timeline-time">{activity.time}</span>
       {activity.duration && <span className="activity-duration-badge">{activity.duration}</span>}
       <span className="activity-cat" style={{ color: TYPE_COLORS[activity.type] || 'var(--rc)', background: `${TYPE_BG[activity.type] || 'rgba(0,0,0,0.04)'}`, padding: '2px 7px', borderRadius: '3px', opacity: 1 }}>{({'hotel':'Hotel','restaurant':'Dining','museum':'Culture','shop':'Shopping','transit':'Transit','nature':'Nature'} as Record<string,string>)[activity.type] ?? activity.type}</span>
+      <span
+        onClick={resNeedsAction ? (e) => { e.stopPropagation(); toggleBooking(); } : undefined}
+        title={resNeedsAction ? 'Click to view in Booking Timeline' : undefined}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '3px',
+          marginLeft: '6px',
+          padding: '2px 7px',
+          borderRadius: '10px',
+          fontSize: '10px',
+          fontWeight: 700,
+          color: resStyle.color,
+          background: resStyle.bg,
+          border: `1px solid ${resStyle.border}`,
+          cursor: resNeedsAction ? 'pointer' : 'default',
+          verticalAlign: 'middle',
+        }}
+      >
+        <span>{resStyle.icon}</span>
+        <span>{resInfo.label}{resInfo.window ? ` · ${resInfo.window}` : ''}</span>
+      </span>
       <h3
         contentEditable={editMode}
         suppressContentEditableWarning
