@@ -350,7 +350,7 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 items: [
                   { name: 'Osaka Castle & Nishinomaru Garden', day: 3, detail: 'Day 3 · Hideyoshi’s stone ramparts & moat gardens' },
                   { name: 'Nakanoshima Museum of Art & River Walk', day: 3, detail: 'Day 3 · Iconic black-box art museum & riverfront cafés' },
-                  { name: 'Nakazakicho Retro Alleys & Umeda Sky', day: 4, detail: 'Day 4 · Pre-war wooden indie cafés beside Umeda' },
+                  { name: 'Namba Parks Rooftop Garden', day: 4, detail: 'Day 4 · Terraced tree-covered canyon garden to relax in Namba' },
                   { name: 'Kobe Kitano Hillside Quarter', day: 2, detail: 'Day 2 · Historic merchant district above Kobe Harbor' },
                 ],
               },

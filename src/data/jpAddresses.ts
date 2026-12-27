@@ -84,6 +84,12 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Hozenji Yokocho & Ura-Namba, Osaka',
     station: 'なんば駅 (Namba Sta.)',
   },
+  'Namba Parks Rooftop Garden': {
+    jpName: 'なんばパークス（パークスガーデン）',
+    jpAddress: '〒556-0011 大阪府大阪市浪速区難波中2-10-70',
+    enName: 'Namba Parks Rooftop Garden',
+    station: '南海なんば駅 直結 (Nankai Namba Sta.)',
+  },
   'Tokyo Yakult Swallows at Meiji Jingu Stadium': {
     jpName: '明治神宮野球場（じんぐうきゅうじょう）',
     jpAddress: '〒160-0013 東京都新宿区霞ヶ丘町3-1',
