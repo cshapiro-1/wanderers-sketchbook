@@ -9,32 +9,32 @@ export const regionColors: Record<string, string> = {
 };
 
 export const regionMap: Record<number, Region> = {
-  1:'kyoto', 2:'kyoto', 3:'kyoto', 4:'kyoto',
-  5:'osaka', 6:'osaka', 7:'osaka', 8:'osaka',
+  1:'osaka', 2:'osaka', 3:'osaka', 4:'osaka',
+  5:'kyoto', 6:'kyoto', 7:'kyoto', 8:'kyoto',
   9:'hakone', 10:'hakone',
   11:'tokyo', 12:'tokyo', 13:'tokyo', 14:'tokyo', 15:'tokyo', 16:'tokyo', 17:'tokyo', 18:'tokyo', 19:'tokyo',
 };
 
 export const hotelAnchors: Record<number, HotelAnchor | null> = {
   1:  null,
-  2:  { lat:34.9875, lng:135.7726, name:'Hyatt Regency Kyoto',    loop:true },
-  3:  { lat:34.9875, lng:135.7726, name:'Hyatt Regency Kyoto',    loop:true },
-  4:  { lat:34.9875, lng:135.7726, name:'Hyatt Regency Kyoto',    loop:false },
-  5:  { lat:34.7042, lng:135.4960, name:'Conrad Osaka',           loop:true },
-  6:  { lat:34.7042, lng:135.4960, name:'Conrad Osaka',           loop:true },
-  7:  { lat:34.7042, lng:135.4960, name:'Conrad Osaka',           loop:true },
-  8:  { lat:34.7042, lng:135.4960, name:'Conrad Osaka',           loop:false },
-  9:  { lat:35.2466, lng:139.0671, name:'Gora Kadan',             loop:true },
-  10: { lat:35.2466, lng:139.0671, name:'Gora Kadan',             loop:false },
-  11: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  12: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  13: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  14: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  15: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  16: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  17: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  18: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:true },
-  19: { lat:35.6717, lng:139.7645, name:'Hyatt Centric Ginza',    loop:false },
+  2:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:true },
+  3:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:true },
+  4:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:false },
+  5:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
+  6:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
+  7:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
+  8:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:false },
+  9:  { lat:35.2466, lng:139.0671, name:'Gora Kadan',                   loop:true },
+  10: { lat:35.2466, lng:139.0671, name:'Gora Kadan',                   loop:false },
+  11: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  12: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  13: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  14: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  15: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  16: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  17: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  18: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:true },
+  19: { lat:35.6717, lng:139.7645, name:'Tokyo Hotel (Ginza / Toranomon)', loop:false },
 };
 
 export const REGION_HEROES: Record<string, { gradient: string; tagline: string }> = {
@@ -64,15 +64,15 @@ export const typeLabel: Record<string, string> = {
 };
 
 export const regionMap2: Record<number, string> = {
-  1:'kyoto', 2:'kyoto', 3:'kyoto', 4:'kyoto',
-  5:'osaka', 6:'osaka', 7:'osaka', 8:'osaka',
+  1:'osaka', 2:'osaka', 3:'osaka', 4:'osaka',
+  5:'kyoto', 6:'kyoto', 7:'kyoto', 8:'kyoto',
   9:'hakone', 10:'hakone',
   11:'tokyo', 12:'tokyo', 13:'tokyo', 14:'tokyo', 15:'tokyo', 16:'tokyo', 17:'tokyo', 18:'tokyo', 19:'tokyo',
 };
 
 export const regionGroups = [
-  { name: 'Kyoto',  color: '#7a4a88', days: [1,2,3,4]                     },
-  { name: 'Osaka',  color: '#b84428', days: [5,6,7,8]                     },
+  { name: 'Osaka',  color: '#b84428', days: [1,2,3,4]                     },
+  { name: 'Kyoto',  color: '#7a4a88', days: [5,6,7,8]                     },
   { name: 'Hakone', color: '#5878a0', days: [9,10]                        },
   { name: 'Tokyo',  color: '#c87e18', days: [11,12,13,14,15,16,17,18,19] },
 ];

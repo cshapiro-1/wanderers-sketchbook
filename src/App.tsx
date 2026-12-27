@@ -1701,45 +1701,43 @@ const DayScrollVignette: React.FC<{ acts: Activity[]; day: number }> = ({ acts, 
 
 // ── RAIN MODE ALTERNATIVE SANCTUARIES ─────────────────────────────────────────
 const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: string; icon: string }> = {
-  1:  { title: "Sanjusangen-do 1,001 Golden Statues & Kyoto Station Atrium", area: "Higashiyama", desc: "An endless 120-meter indoor hall of gilded 12th-century deities directly across from the Hyatt Regency.", icon: "✨" },
-  2:  { title: "Teramachi & Shinkyogoku Covered Historic Shotengai", area: "Central Kyoto", desc: "Miles of historic covered arcade streets lined with 300-year-old tea shops, woodblock print dealers, and ramen counters.", icon: "🏮" },
-  3:  { title: "Kyoto National Museum of Modern Art & Hosomi Museum", area: "Okazaki", desc: "Two premier cultural spaces right by Heian Shrine with indoor Japanese gardens and sheltered teahouses.", icon: "🖼️" },
-  4:  { title: "Kennin-ji Zen Hall & RIRAKU Indoor Spa Sanctuary", area: "Gion / Higashiyama", desc: "Twin dragon ceilings on cedar tatami, followed by a warm camellia oil Shiatsu acupressure session.", icon: "💆" },
-  5:  { title: "Nakanoshima Museum of Art & Whity Umeda Labyrinth", area: "Osaka", desc: "Modern black-box museum next to the Conrad, connected to Osaka's endless covered underground shopping city.", icon: "🎨" },
-  6:  { title: "Kobe City Museum & Sannomiya Center Gai Covered Arcade", area: "Kobe", desc: "A 600-meter weatherproof covered shopping street with tea salons, retro kissaten, and sheltered teppanyaki.", icon: "🛍️" },
-  7:  { title: "Todai-ji Great Buddha Hall & Shinsaibashi Covered Arcade", area: "Nara / Osaka", desc: "The world's largest wooden building protects the 15m bronze Daibutsu, followed by 2km of covered Shinsaibashi shopping.", icon: "🪷" },
-  8:  { title: "Yamazaki Indoor Tasting Lounge & Kuromon Arcade", area: "Yamazaki / Namba", desc: "Suntory whisky museum, library of single malts, and Kuromon Market's 300 sheltered food stalls.", icon: "🥃" },
-  9:  { title: "In-Room Onsen Soaking & Tatami Shiatsu", area: "Gora Kadan", desc: "Watch the mountain rain drift across imperial cedar pines from your private thermal bath with hot green tea and in-room massage.", icon: "♨️" },
+  1:  { title: "Namba Walk Underground City & Dotonbori Covered Arcades", area: "Namba / Osaka", desc: "Walk directly beneath Namba into sheltered kushikatsu counters and neon shopping arcades steps from Caption by Hyatt.", icon: "🏮" },
+  2:  { title: "Kobe City Museum & Sannomiya Center Gai Covered Arcade", area: "Kobe", desc: "A 600-meter weatherproof covered shopping street with tea salons, retro kissaten, and sheltered teppanyaki at Misono.", icon: "🛍️" },
+  3:  { title: "Todai-ji Great Buddha Hall & Shinsaibashi Covered Arcade", area: "Nara / Osaka", desc: "The world's largest wooden building protects the 15m bronze Daibutsu, followed by 2km of covered Shinsaibashi shopping.", icon: "🪷" },
+  4:  { title: "Kuromon Covered Market & Nakanoshima Museum of Art", area: "Osaka", desc: "Kuromon Market's 300 sheltered food stalls steps from your hotel plus Osaka's striking modern art museum.", icon: "🎨" },
+  5:  { title: "Yamazaki Indoor Tasting Lounge & Teramachi Shotengai", area: "Yamazaki / Kyoto", desc: "Suntory whisky museum library followed by miles of historic covered arcade streets in central Kyoto.", icon: "🥃" },
+  6:  { title: "Kyoto National Museum of Modern Art & Hosomi Museum", area: "Okazaki", desc: "Two premier cultural spaces right by Heian Shrine with indoor Japanese gardens and sheltered teahouses.", icon: "🖼️" },
+  7:  { title: "Sanjusangen-do 1,001 Golden Statues & Kyoto Station Atrium", area: "Higashiyama", desc: "An endless 120-meter indoor hall of gilded 12th-century deities and sheltered craft galleries.", icon: "✨" },
+  8:  { title: "Nishiki Covered Market, Kennin-ji & RIRAKU Spa", area: "Central Kyoto / Gion", desc: "Five blocks of covered food stalls, twin dragon ceilings on cedar tatami, and warm camellia oil Shiatsu before Kikunoi.", icon: "💆" },
+  9:  { title: "In-Room Suzukake Onsen & Tatami Shiatsu", area: "Gora Kadan", desc: "Watch mountain rain drift across Hakone pines from your private covered terrace stone bath with hot tea and in-room massage.", icon: "♨️" },
   10: { title: "Pola Museum of Art & Hakone Open-Air Picasso Hall", area: "Hakone", desc: "A subterranean glass museum nestled inside a beech forest featuring Monet, Renoir, and sheltered sculpture pavilions.", icon: "🏛️" },
   11: { title: "Ginza Six & Mitsukoshi Depachika", area: "Ginza", desc: "Skip the rain outside by exploring Ginza's underground luxury food halls — gourmet pastries, seasonal fruit, and warm dashi broth counters.", icon: "🏬" },
   12: { title: "Tokyo Skytree Solamachi & Sumida Aquarium", area: "East Tokyo", desc: "Over 300 covered shops, dining halls, and indoor ocean galleries beneath Tokyo Skytree.", icon: "🦈" },
-  13: { title: "Akihabara Radio Kaikan & Kanda Soba", area: "Akihabara / Kanda", desc: "Multi-floor indoor retro electronics cathedrals, vinyl listening rooms, and historic 1880 sheltered dining.", icon: "🎮" },
-  14: { title: "Omotesando Hills & Covered Cat Street Arcades", area: "Harajuku / Omotesando", desc: "Tadao Ando's spiral Omotesando Hills complex, sheltered boutique cafes, and Kengo Kuma's Nezu Museum.", icon: "☕" },
+  13: { title: "Akihabara Radio Kaikan & Kanda Soba", area: "Akihabara / Kanda", desc: "Multi-floor indoor retro electronics cathedrals, Kappabashi covered sidewalks, and historic 1880 sheltered dining.", icon: "🎮" },
+  14: { title: "Omotesando Hills & Kengo Kuma's Nezu Museum", area: "Harajuku / Omotesando", desc: "Tadao Ando's spiral Omotesando Hills complex, sheltered boutique cafes, and Nezu Museum's tranquil glass-walled café.", icon: "☕" },
   15: { title: "Studio Ghibli Museum & Harmonica Yokocho Arcades", area: "Mitaka / Kichijoji", desc: "Hayao Miyazaki's whimsical indoor animation mansion followed by covered post-war alleyways in Kichijoji.", icon: "🎨" },
   16: { title: "Daikanyama T-Site & Roppongi Hills Mori Art Museum", area: "Daikanyama / Roppongi", desc: "Sheltered architectural bookstore labyrinth followed by 53rd-floor contemporary art galleries overlooking the skyline.", icon: "📚" },
   17: { title: "Isetan Shinjuku B1/B2 Food Hall & Seiko Museum", area: "Shinjuku / Ginza", desc: "Japan's most celebrated subterranean food market followed by Grand Seiko horology gallery floors under glass.", icon: "🍰" },
   18: { title: "Saitama Super Arena Indoor Arena & Shinjuku Komehyo", area: "Saitama / Shinjuku", desc: "Massive state-of-the-art indoor arena complex for Radiohead, preceded by covered luxury vintage watch galleries.", icon: "🎸" },
-  19: { title: "Haneda Airport International Sky Lounge & Shopping Arcades", area: "Transit", desc: "Completely sheltered transit via Keikyu express straight into the airport observation deck and lounge.", icon: "🚄" },
+  19: { title: "Narita Express & ANA Business Lounge (Terminal 1)", area: "Transit", desc: "Completely sheltered rail transit straight into Narita Terminal 1 for ANA's made-to-order noodle bar and draft beer before NH012.", icon: "🚄" },
 };
 
 // ── CALENDAR (.ICS) EXPORTER ──────────────────────────────────────────────────
 const downloadIcsCalendar = () => {
   const events = [
-    { title: "Flight to Kansai Airport (Arrive KIX)", start: "20270528T140000Z", end: "20270528T170000Z", desc: "Clear customs and board the Haruka Express direct to Kyoto", loc: "Kansai International Airport, Osaka" },
-    { title: "Check-in: Hyatt Regency Kyoto", start: "20270528T173000Z", end: "20270528T183000Z", desc: "4-Night Stay in Higashiyama booked with World of Hyatt Points", loc: "644-2 Sanjusangendo Mawaricho, Higashiyama, Kyoto" },
-    { title: "Kaiseki at Nakamura (1716)", start: "20270530T193000Z", end: "20270530T220000Z", desc: "300-year-old 3-star culinary institution near Nishiki", loc: "Nishiki, Kyoto" },
-    { title: "Traditional Shiatsu Massage at RIRAKU Spa", start: "20270531T153000Z", end: "20270531T170000Z", desc: "90-minute meridian acupressure & camellia oil bodywork", loc: "Hyatt Regency Kyoto, Higashiyama" },
-    { title: "Kikunoi Honten Farewell Kaiseki", start: "20270531T200000Z", end: "20270531T230000Z", desc: "17-Course Capstone Kaiseki in Gion with master Yoshihiro Murata", loc: "459 Shimokawaracho, Higashiyama, Kyoto" },
-    { title: "Check-in: Conrad Osaka", start: "20270601T133000Z", end: "20270601T150000Z", desc: "4-Night 5-Star Stay on Nakanoshima island (58th floor)", loc: "3-2-4 Nakanoshima, Kita Ward, Osaka" },
-    { title: "Mt. Rokko Championship Golf & Kobe Beef at Misono", start: "20270602T083000Z", end: "20270602T210000Z", desc: "18 holes overlooking Osaka Bay followed by certified A5 Tajima Kobe beef", loc: "Rokko Kokusai Golf Club / Kobe" },
-    { title: "Ancient Nara Daytrip (Daibutsu & Sika Deer)", start: "20270603T090000Z", end: "20270603T160000Z", desc: "Todai-ji 15m bronze Buddha, 1,200 bowing deer in Nara Park, Kasuga Taisha", loc: "Nara Park, Nara" },
-    { title: "Suntory Yamazaki Tasting & Koshien Stadium Baseball", start: "20270604T100000Z", end: "20270604T213000Z", desc: "VIP Single Malt whisky tour & Hanshin Tigers baseball game", loc: "Yamazaki / Koshien Stadium" },
-    { title: "Check-in: Gora Kadan (Hakone)", start: "20270605T150000Z", end: "20270605T160000Z", desc: "Relais & Châteaux imperial ryokan, private onsen & in-room tatami Shiatsu", loc: "1300 Gora, Hakone, Kanagawa" },
-    { title: "Check-in: Hyatt Centric Ginza Tokyo", start: "20270607T133000Z", end: "20270607T150000Z", desc: "8-Night Stay in Ginza booked with World of Hyatt Points", loc: "6-6-7 Ginza, Chuo City, Tokyo" },
-    { title: "Ginza Hinoki Counter Sushi Omakase", start: "20270607T193000Z", end: "20270607T213000Z", desc: "Intimate 8-seat seasonal omakase nigiri", loc: "Ginza, Tokyo" },
-    { title: "Studio Ghibli Museum & Bar High Five", start: "20270611T110000Z", end: "20270611T223000Z", desc: "Miyazaki animation museum in Mitaka & bespoke cocktails with Ueno-san", loc: "Mitaka / Ginza, Tokyo" },
-    { title: "Radiohead — Live at Saitama Super Arena", start: "20270614T180000Z", end: "20270614T220000Z", desc: "Headline June 2027 arena tour. 30 min direct train via JR Ueno-Tokyo Line from Ginza", loc: "Saitama Super Arena, Saitama" },
-    { title: "Haneda Airport (HND) Flight Home", start: "20270615T163000Z", end: "20270615T200000Z", desc: "Direct Keikyu express to Haneda Terminal 3 for international departure", loc: "Haneda Airport, Tokyo" },
+    { title: "ANA Flight NH011/NH2177: Chicago (ORD) → Osaka Itami (ITM)", start: "20270525T165000Z", end: "20270526T095500Z", desc: "BOOKED — ANA Premium Economy via Narita Terminal 1. Arrive ITM 6:55 PM JST", loc: "Osaka Itami Airport (ITM)" },
+    { title: "Check-in: Caption by Hyatt Namba Osaka", start: "20270526T104500Z", end: "20270526T113000Z", desc: "BOOKED (48k Hyatt pts · $0) — 4-Night Stay beside Kuromon Market & Dotonbori", loc: "Caption by Hyatt Namba Osaka, Chuo Ward, Osaka" },
+    { title: "Kobe Championship Golf & Kobe Beef at Misono", start: "20270526T233000Z", end: "20270527T120000Z", desc: "Thursday golf (Naruo / Kobe GC / Rokko) followed by certified A5 Tajima Kobe beef", loc: "Kobe / Sannomiya" },
+    { title: "Ancient Nara Daytrip (Daibutsu & Sika Deer)", start: "20270528T000000Z", end: "20270528T070000Z", desc: "Todai-ji 15m bronze Buddha, 1,200 bowing deer in Nara Park, Kasuga Taisha", loc: "Nara Park, Nara" },
+    { title: "Hanshin Tigers at Koshien Stadium", start: "20270529T090000Z", end: "20270529T123000Z", desc: "Saturday evening baseball at Japan's historic Koshien Stadium", loc: "Koshien Stadium, Nishinomiya" },
+    { title: "Suntory Yamazaki Tasting & Check-in: Hyatt Place Kyoto", start: "20270530T010000Z", end: "20270530T053000Z", desc: "Whisky tasting en route to Kyoto, then 4 nights at Hyatt Place Kyoto (60k Hyatt pts · $0)", loc: "Hyatt Place Kyoto, Marutamachi" },
+    { title: "Kaiseki at Nakamura (1716)", start: "20270531T103000Z", end: "20270531T130000Z", desc: "300-year-old 3-star Michelin culinary institution near Nishiki", loc: "Nishiki, Kyoto" },
+    { title: "Traditional Shiatsu at RIRAKU Spa & Kikunoi Honten", start: "20270602T063000Z", end: "20270602T140000Z", desc: "Kyoto Shiatsu massage followed by 17-course 3-star farewell kaiseki in Gion", loc: "459 Shimokawaracho, Higashiyama, Kyoto" },
+    { title: "Check-in: Gora Kadan — Suzukake Suite (Hakone)", start: "20270603T060000Z", end: "20270603T070000Z", desc: "BOOKED (¥343,400) — Private open-air stone onsen, steam sauna & in-room Kaiseki", loc: "1300 Gora, Hakone, Kanagawa" },
+    { title: "Check-in: Tokyo Hotel & Ginza Sushi Omakase", start: "20270605T043000Z", end: "20270605T123000Z", desc: "8-Night Tokyo stay + intimate 8-seat hinoki counter sushi omakase", loc: "Ginza, Tokyo" },
+    { title: "Studio Ghibli Museum & Bar High Five", start: "20270609T020000Z", end: "20270609T133000Z", desc: "Miyazaki animation museum in Mitaka & bespoke cocktails with Ueno-san", loc: "Mitaka / Ginza, Tokyo" },
+    { title: "Radiohead — Live at Saitama Super Arena", start: "20270612T090000Z", end: "20270612T130000Z", desc: "30 min direct train via JR Ueno-Tokyo Line", loc: "Saitama Super Arena, Saitama" },
+    { title: "ANA Flight NH012: Tokyo Narita (NRT) → Chicago (ORD)", start: "20270613T080000Z", end: "20270613T195500Z", desc: "BOOKED — ANA Premium Economy departing NRT Terminal 1 at 5:00 PM, landing ORD 2:55 PM", loc: "Narita International Airport Terminal 1" },
   ];
 
   let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Wanderers Sketchbook//Japan 2027//EN\nCALSCALE:GREGORIAN\nMETHOD:PUBLISH\nX-WR-CALNAME:Wanderers Japan Itinerary 2027\n";
@@ -1776,7 +1774,7 @@ const TakkyubinModal: React.FC = () => {
       <div className="docs-page-header">
         <div>
           <h2 className="docs-page-title">📦 Takkyubin Luggage Dispatch Voucher</h2>
-          <p className="docs-page-sub">Day 6 Departure · Forward bags from Tokyo to Conrad Osaka (Hands-Free to Hakone!)</p>
+          <p className="docs-page-sub">Day 9 Departure (Jun 3) · Forward bags from Hyatt Place Kyoto to Tokyo Hotel (Hands-Free to Gora Kadan!)</p>
         </div>
         <button className="docs-close-btn" onClick={toggleTakkyubin}>✕ Close</button>
       </div>
@@ -1812,7 +1810,7 @@ const TakkyubinModal: React.FC = () => {
             </div>
           </div>
           <div style={{ fontSize: "12.5px", color: "#6a5a4a", lineHeight: "1.5" }}>
-            💡 <strong>Estimated Cost:</strong> ~¥2,200–¥2,800 ($15–$18) per large suitcase. Deliveries sent on Day 6 morning will arrive reliably on Day 7 or Day 8 morning directly inside your Conrad Osaka room.
+            💡 <strong>Estimated Cost:</strong> ~¥2,200–¥2,800 ($15–$18) per large suitcase. Deliveries sent from Hyatt Place Kyoto on Day 9 morning (Jun 3) arrive cleanly at your Tokyo hotel for Day 11 check-in (Jun 5), letting you travel hands-free up the mountain to Gora Kadan!
           </div>
         </div>
       </div>
@@ -1845,7 +1843,7 @@ const CurrencyBurnModal: React.FC = () => {
       <div className="docs-page-header">
         <div>
           <h2 className="docs-page-title">💴 Live Currency & Points Burn Tracker</h2>
-          <p className="docs-page-sub">Exchange Rate: 1 USD = {jpyRate} JPY · 220k Hyatt Points Portfolio</p>
+          <p className="docs-page-sub">Exchange Rate: 1 USD = {jpyRate} JPY · 114,330 Hyatt Points Portfolio (BOOKED)</p>
         </div>
         <button className="docs-close-btn" onClick={toggleCurrency}>✕ Close</button>
       </div>
@@ -1879,57 +1877,57 @@ const CurrencyBurnModal: React.FC = () => {
         </div>
 
         <div style={{ background: "rgba(255,255,255,0.7)", borderRadius: "12px", border: "1px solid #d0c8b8", padding: "20px" }}>
-          <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#1e1208", marginBottom: "14px" }}>💳 220k Hyatt Points Portfolio Allocation</h3>
+          <h3 style={{ fontSize: "16px", fontWeight: 700, color: "#1e1208", marginBottom: "14px" }}>💳 114,330 Hyatt Points Portfolio (BOOKED) Allocation</h3>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #c87e18" }}>
               <div>
-                <strong style={{ color: "#1e1208" }}>Tokyo (5 Nights): Hyatt Centric Ginza</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Cat 7 · 30,000 pts/night × 5 nights</div>
+                <strong style={{ color: "#1e1208" }}>Osaka (4 Nights · May 26–30): Caption by Hyatt Namba</strong>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOKED · Cat 3 · 12,000 pts/night × 4 nights</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: 700, color: "#c87e18" }}>150,000 pts</div>
-                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>$0 Cash (Saved ~$2,500)</div>
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #5878a0" }}>
-              <div>
-                <strong style={{ color: "#1e1208" }}>Hakone (2 Nights): Gora Kadan</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Relais & Chateaux Luxury Ryokan (Kaiseki included)</div>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: 700, color: "#5878a0" }}>0 pts</div>
-                <div style={{ fontSize: "11px", color: "#7a6a5a" }}>$2,400 Cash ($1,200/nt)</div>
-              </div>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #b84428" }}>
-              <div>
-                <strong style={{ color: "#1e1208" }}>Osaka (5 Nights): Conrad Osaka</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>5-Star Hilton Luxury Skyline (40F Sky Lobby)</div>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: 700, color: "#b84428" }}>0 pts</div>
-                <div style={{ fontSize: "11px", color: "#7a6a5a" }}>~$1,900 Cash (~$380/nt)</div>
+                <div style={{ fontWeight: 700, color: "#b84428" }}>48,000 pts</div>
+                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>$0 Cash (BOOKED ✓)</div>
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #7a4a88" }}>
               <div>
-                <strong style={{ color: "#1e1208" }}>Kyoto (6 Nights): Hyatt Place / Regency Kyoto</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Cat 3 (12k pts/nt) or Cat 6 (25k pts/nt)</div>
+                <strong style={{ color: "#1e1208" }}>Kyoto (4 Nights · May 30–Jun 3): Hyatt Place Kyoto</strong>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOKED · Cat 4 · 15,000 pts/night × 4 nights</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: 700, color: "#7a4a88" }}>72,000 pts</div>
-                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>$0 Cash (Saved ~$1,500)</div>
+                <div style={{ fontWeight: 700, color: "#7a4a88" }}>60,000 pts</div>
+                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>$0 Cash (BOOKED ✓)</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #5878a0" }}>
+              <div>
+                <strong style={{ color: "#1e1208" }}>Hakone (2 Nights · Jun 3–5): Gora Kadan (Suzukake)</strong>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOKED · Private open-air onsen, sauna & 4 Kaiseki meals</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontWeight: 700, color: "#5878a0" }}>¥343,400</div>
+                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>~$2,250 Cash (BOOKED ✓)</div>
+              </div>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #c87e18" }}>
+              <div>
+                <strong style={{ color: "#1e1208" }}>Tokyo (8 Nights · Jun 5–13): Luxury Hotel (TBD)</strong>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>TO BOOK · Ginza / Toranomon · Use 2026 $200 Amex FHR credit before Dec 31</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontWeight: 700, color: "#c87e18" }}>Cash</div>
+                <div style={{ fontSize: "11px", color: "#7a6a5a" }}>~$2,600–$3,200 Cash</div>
               </div>
             </div>
           </div>
           <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #e0d8c8", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Total Hyatt Points Used: <strong>222,000 pts</strong></div>
-              <div style={{ fontSize: "12px", color: "#4a8a4a" }}>Estimated Value Generated: <strong>~$4,000+ USD (~3.2¢/pt)</strong></div>
+              <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Total Hyatt Points Used: <strong>108,000 / 114,330 pts</strong> (6,330 left)</div>
+              <div style={{ fontSize: "12px", color: "#4a8a4a" }}>Saved on 8 Kansai Nights + Hilton/Amex Preserved for Future Trip</div>
             </div>
             <div style={{ textAlign: "right" }}>
               <div style={{ fontSize: "11px", textTransform: "uppercase", color: "#999", fontWeight: 600 }}>Est. Out-of-Pocket Hotels</div>
-              <div style={{ fontSize: "20px", fontWeight: 800, color: "#1e1208" }}>~$4,300 USD</div>
+              <div style={{ fontSize: "20px", fontWeight: 800, color: "#1e1208" }}>~$4,850–$5,450 USD</div>
             </div>
           </div>
         </div>
@@ -3442,7 +3440,7 @@ const BookingPanel: React.FC = () => {
       <div className="docs-page-header">
         <div>
           <h2 className="docs-page-title">📅 Booking Timeline</h2>
-          <p className="docs-page-sub">Trip: May 28 – Jun 15, 2027 · Today: Jun 21, 2026 · {bookedCount}/{totalItems} confirmed</p>
+          <p className="docs-page-sub">Trip: May 26 – Jun 13, 2027 · Updated: Dec 27, 2026 · {bookedCount}/{totalItems} confirmed</p>
         </div>
         <button className="docs-close-btn" onClick={toggleBooking}>✕ Close</button>
       </div>
@@ -3513,7 +3511,7 @@ const HotelsPanel: React.FC = () => {
       <div className="docs-page-header">
         <div>
           <h2 className="docs-page-title">🏨 Hotel Itinerary</h2>
-          <p className="docs-page-sub">4 properties · 18 nights · May 28 – Jun 15, 2027</p>
+          <p className="docs-page-sub">4 properties · 18 nights · May 26 – Jun 13, 2027 (3 of 4 Booked)</p>
         </div>
         <button className="docs-close-btn" onClick={toggleHotels}>✕ Close</button>
       </div>
@@ -3560,7 +3558,7 @@ const HotelsPanel: React.FC = () => {
         })}
       </div>
       <div style={{ borderTop: '2px solid rgba(0,0,0,0.08)', padding: '14px 24px', background: 'rgba(248,244,236,0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: '13px', color: '#7a6a5a' }}>17 nights · 4 properties · est. accommodation</div>
+        <div style={{ fontSize: '13px', color: '#7a6a5a' }}>18 nights · 4 properties · est. cash accommodation</div>
         <div style={{ fontSize: '22px', fontWeight: 800, color: '#1e1208' }}>
           ${hotelStops.reduce((s, h) => s + h.perNight * h.nights, 0).toLocaleString()}
         </div>
@@ -3572,35 +3570,51 @@ const HotelsPanel: React.FC = () => {
 // ── Flight Panel ──────────────────────────────────────────────────────────────
 const flightLegs = [
   {
-    label: 'Outbound',
+    label: 'Outbound Leg 1 (BOOKED ✓)',
     airline: 'ANA — All Nippon Airways (Star Alliance 5-Star)',
-    flight: 'NH 11',
+    flight: 'NH 011 · 77W',
     route: 'ORD → NRT',
     from: "Chicago O'Hare (ORD)",
     to: 'Tokyo Narita (NRT)',
-    departs: '11:20 AM',
-    arrives: '02:15 PM +1',
-    date: 'Thu, May 13, 2027',
-    arrivalDate: 'Fri, May 14, 2027',
-    duration: '12h 55m · Nonstop',
-    cabin: 'Premium Economy (38" Pitch · Lounge Access · 2-4-2)',
-    terminal: 'ORD Terminal 1 (Star Alliance) · NRT Terminal 1',
+    departs: '11:50 AM',
+    arrives: '03:10 PM +1',
+    date: 'Tue, May 25, 2027',
+    arrivalDate: 'Wed, May 26, 2027',
+    duration: '13h 20m · Nonstop',
+    cabin: 'Premium Economy (38" Pitch · 2-4-2 · ANA Lounge + Showers)',
+    terminal: 'ORD Terminal 1 → NRT Terminal 1 (2h 25m same-terminal connection)',
     color: '#c87e18',
   },
   {
-    label: 'Return',
+    label: 'Outbound Leg 2 (BOOKED ✓)',
+    airline: 'ANA WINGS (Domestic Hop)',
+    flight: 'NH 2177 · 738',
+    route: 'NRT → ITM',
+    from: 'Tokyo Narita (NRT)',
+    to: 'Osaka Itami (ITM)',
+    departs: '05:35 PM',
+    arrives: '06:55 PM',
+    date: 'Wed, May 26, 2027',
+    arrivalDate: 'Wed, May 26, 2027',
+    duration: '1h 20m · Nonstop',
+    cabin: 'Economy Class · Same-Terminal Transfer from NH 011',
+    terminal: 'NRT Terminal 1 → Osaka Itami (30 min to Caption by Hyatt Namba)',
+    color: '#b84428',
+  },
+  {
+    label: 'Return (BOOKED ✓)',
     airline: 'ANA — All Nippon Airways (Star Alliance 5-Star)',
-    flight: 'NH 12',
+    flight: 'NH 012 · 77W',
     route: 'NRT → ORD',
     from: 'Tokyo Narita (NRT)',
     to: "Chicago O'Hare (ORD)",
     departs: '05:00 PM',
-    arrives: '02:45 PM',
-    date: 'Mon, May 31, 2027',
-    arrivalDate: 'Mon, May 31, 2027',
-    duration: '11h 45m · Nonstop',
-    cabin: 'Premium Economy (38" Pitch · Lounge Access · 2-4-2)',
-    terminal: 'NRT Terminal 1 · ORD Terminal 1 (Star Alliance)',
+    arrives: '02:55 PM',
+    date: 'Sun, Jun 13, 2027',
+    arrivalDate: 'Sun, Jun 13, 2027',
+    duration: '11h 55m · Nonstop',
+    cabin: 'Premium Economy (38" Pitch · 2-4-2 · ANA Business Lounge)',
+    terminal: 'NRT Terminal 1 → ORD Terminal 5 (Direct Narita Express from Tokyo)',
     color: '#7a4a88',
   },
 ];
@@ -3614,7 +3628,7 @@ const FlightPanel: React.FC = () => {
       <div className="docs-page-header">
         <div>
           <h2 className="docs-page-title">✈ Flight Itinerary</h2>
-          <p className="docs-page-sub">Roundtrip Nonstop · ORD ↔ NRT · ANA NH 11 / 12 · $3,190 Total for 2 ($1,595/ea · Saved $1,397 vs JAL)</p>
+          <p className="docs-page-sub">BOOKED ✓ · Multi-City ANA Premium Economy · ORD → NRT → ITM / NRT → ORD · $5,494.78 Total for 2 (Amex Platinum 5x)</p>
         </div>
         <button className="docs-close-btn" onClick={toggleFlight}>✕ Close</button>
       </div>
@@ -3682,9 +3696,9 @@ const FlightPanel: React.FC = () => {
           fontSize: '12px', color: '#7a6a5a', lineHeight: '1.6',
           border: '1px solid #e0d8c8',
         }}>
-          <strong style={{ color: '#3a2a1a' }}>Open-jaw routing.</strong> Outbound on NH111 (ORD→HND, nonstop).
-          Return on NH843 (KIX→ORD, nonstop). Book as two separate one-ways on ana.co.jp.
-          Haruka Express from Kyoto Station to KIX takes ~75 minutes — allow 3 hours before departure.
+          <strong style={{ color: '#3a2a1a' }}>Confirmed Multi-City Routing (BOOKED).</strong> Outbound NH011 (ORD→NRT) + NH2177 (NRT→ITM) lands 6:55 PM Wed May 26.
+          Return NH012 (NRT→ORD) departs 5:00 PM Sun Jun 13 — enjoy a full final morning in Tokyo before taking the Narita Express (N'EX, ~60 min) to Terminal 1.
+          Premium Economy includes United Club (ORD), ANA Business Lounge w/ hot showers & noodle bar (NRT Terminal 1 both ways), and 2 checked bags each.
         </div>
       </div>
     </div>
@@ -3733,7 +3747,7 @@ const DocsPage: React.FC = () => {
       </div>
 
       <div className="docs-grid">
-        {Array.from({ length: 18 }, (_, i) => i + 1).map(day => {
+        {Array.from({ length: 19 }, (_, i) => i + 1).map(day => {
           const docs = documents[day] || [];
           const meta = dayMeta[day];
           const region = regionMap[day];
