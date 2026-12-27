@@ -1,0 +1,19 @@
+{
+  "name": "The Wanderer's Sketchbook — Japan 2027",
+  "short_name": "Japan 2027",
+  "description": "Collin & Maddy's 19-Day Japan Honeymoon Itinerary, Offline Travel Wallet, Taxi Cards & Interactive Sketch Map",
+  "start_url": "/wanderers-sketchbook/",
+  "scope": "/wanderers-sketchbook/",
+  "display": "standalone",
+  "background_color": "#f8f4ec",
+  "theme_color": "#2a1810",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
