@@ -1,11 +1,11 @@
 "use client";
 import { create } from "zustand";
 import type { UserEdits, Reservation, DocEntry, Activity } from "@/types";
+import type { FieldGuideCategory, FieldGuideCity } from "@/data/fieldGuide";
 
 const EDITS_KEY = "wanderer_edits_v2";
 const RESERVATIONS_KEY = "wanderer_reservations_v2";
 const AI_KEY = "wanderer_ai_v2";
-const OPTIONS_PICKS_KEY = "wanderer_options_picks_v1";
 
 // Clear legacy v1 localStorage cache if present
 if (typeof window !== "undefined") {
@@ -55,15 +55,17 @@ export interface TravelStore {
   selectedActivity: { key: string; lat: number; lng: number } | null;
   hoveredActivityKey: string | null;
   doneActivities: Record<string, boolean>;
-  optionsPreviewOpen: boolean;
-  pickedOptions: Record<string, boolean>;
-  hoveredOptionId: string | null;
-  selectedOption: { id: string; lat: number; lng: number } | null;
-  toggleOptionsPreview: () => void;
-  toggleOptionPick: (optId: string, groupId: string, mode: "single" | "multi", siblingIds: string[]) => void;
-  clearOptionPicks: () => void;
-  hoverOption: (id: string | null) => void;
-  selectOption: (id: string, lat: number, lng: number) => void;
+  fieldGuideOpen: boolean;
+  fieldGuideCity: FieldGuideCity | "all";
+  fieldGuideCategory: FieldGuideCategory | "all";
+  showSavedPinsOnMap: boolean;
+  focusedFieldSpot: { id: string; lat: number; lng: number } | null;
+  openFieldGuide: (city?: FieldGuideCity | "all", category?: FieldGuideCategory | "all") => void;
+  closeFieldGuide: () => void;
+  setFieldGuideCity: (city: FieldGuideCity | "all") => void;
+  setFieldGuideCategory: (cat: FieldGuideCategory | "all") => void;
+  toggleSavedPinsOnMap: () => void;
+  focusFieldSpot: (spot: { id: string; lat: number; lng: number } | null) => void;
   setActiveDay: (day: number) => void;
   toggleEditMode: () => void;
   togglePhrasebook: () => void;
@@ -116,33 +118,24 @@ export const useStore = create<TravelStore>((set) => ({
   selectedActivity: null,
   hoveredActivityKey: null,
   doneActivities: getLS("wanderer_done_v1", {}),
-  optionsPreviewOpen: true,
-  pickedOptions: getLS(OPTIONS_PICKS_KEY, {}),
-  hoveredOptionId: null,
-  selectedOption: null,
-  toggleOptionsPreview: () => set((s) => ({ optionsPreviewOpen: !s.optionsPreviewOpen })),
-  toggleOptionPick: (optId, _groupId, mode, siblingIds) => set((state) => {
-    const next = { ...state.pickedOptions };
-    const wasPicked = Boolean(next[optId]);
-    if (mode === "single") {
-      siblingIds.forEach((sid) => { delete next[sid]; });
-      if (!wasPicked) next[optId] = true;
-    } else {
-      if (wasPicked) delete next[optId];
-      else next[optId] = true;
-    }
-    if (typeof window !== "undefined") { try { localStorage.setItem(OPTIONS_PICKS_KEY, JSON.stringify(next)); } catch {} }
-    return { pickedOptions: next };
+  fieldGuideOpen: false,
+  fieldGuideCity: "all",
+  fieldGuideCategory: "all",
+  showSavedPinsOnMap: false,
+  focusedFieldSpot: null,
+  openFieldGuide: (city = "all", category = "all") => set({
+    fieldGuideOpen: true,
+    fieldGuideCity: city,
+    fieldGuideCategory: category,
   }),
-  clearOptionPicks: () => set(() => {
-    if (typeof window !== "undefined") { try { localStorage.removeItem(OPTIONS_PICKS_KEY); } catch {} }
-    return { pickedOptions: {} };
-  }),
-  hoverOption: (id) => set({ hoveredOptionId: id }),
-  selectOption: (id, lat, lng) => set((s) => ({
-    selectedActivity: null,
-    selectedOption: s.selectedOption?.id === id ? null : { id, lat, lng },
-  })),
+  closeFieldGuide: () => set({ fieldGuideOpen: false }),
+  setFieldGuideCity: (city) => set({ fieldGuideCity: city }),
+  setFieldGuideCategory: (cat) => set({ fieldGuideCategory: cat }),
+  toggleSavedPinsOnMap: () => set((s) => ({ showSavedPinsOnMap: !s.showSavedPinsOnMap, focusedFieldSpot: null })),
+  focusFieldSpot: (spot) => set(() => spot
+    ? { focusedFieldSpot: spot, showSavedPinsOnMap: true, selectedActivity: null }
+    : { focusedFieldSpot: null }
+  ),
   aiPlannerOpen: false,
   aiSuggestions: getLS(AI_KEY, {}),
   toggleAIPlanner: () => set((s) => ({ aiPlannerOpen: !s.aiPlannerOpen })),
@@ -165,8 +158,8 @@ export const useStore = create<TravelStore>((set) => ({
     if (typeof window !== 'undefined') { try { localStorage.setItem(AI_KEY, JSON.stringify(next)); } catch {} }
     return { aiSuggestions: next };
   }),
-  setActiveDay: (day) => set({ activeDay: day, selectedActivity: null, selectedOption: null }),
-  selectActivity: (key, lat, lng) => set((s) => ({ selectedOption: null, selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
+  setActiveDay: (day) => set({ activeDay: day, selectedActivity: null, focusedFieldSpot: null }),
+  selectActivity: (key, lat, lng) => set((s) => ({ focusedFieldSpot: null, selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
   hoverActivity: (key) => set({ hoveredActivityKey: key }),
   toggleDone: (key) => set((state) => {
     const next = { ...state.doneActivities, [key]: !state.doneActivities[key] };

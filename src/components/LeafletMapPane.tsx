@@ -3,32 +3,28 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useStore } from '@/store/ui';
 import { activities } from '@/data/activities';
-import { getOptionsForDay, type DayOption } from '@/data/dayOptions';
+import {
+  FIELD_GUIDE_CATEGORY_MAP,
+  getCitiesForDay,
+  getSpotsForDay,
+  type FieldGuideSpot,
+} from '@/data/fieldGuide';
 import { hotelAnchors, regionColors, regionMap, typeIcon, typeLabel } from '@/constants';
-
-const parseTimeHours = (str: string): number => {
-  const m = str.match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
-  if (!m) return 12;
-  let h = parseInt(m[1], 10);
-  const min = parseInt(m[2], 10);
-  const p = m[3].toUpperCase();
-  if (p === 'PM' && h !== 12) h += 12;
-  if (p === 'AM' && h === 12) h = 0;
-  return h + min / 60;
-};
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const getOptionPinHtml = (letter: string, picked: boolean, bouncing = false) => {
-  const fill = picked ? '#15803d' : '#6d28d9';
-  const ring = picked ? '#bbf7d0' : '#f5d0fe';
-  const label = picked ? `✓${letter}` : letter;
-  const fontSize = picked ? '8.5' : '11';
-  const anim = bouncing
-    ? 'transform: translateY(-7px) scale(1.18); filter: drop-shadow(0 5px 10px rgba(109,40,217,0.48)); transition: transform 0.18s ease, filter 0.18s ease;'
-    : 'filter: drop-shadow(0 3px 5px rgba(30,18,8,0.35)); transition: transform 0.18s ease, filter 0.18s ease;';
-  return `<div style="width:32px;height:38px;${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 38" width="32" height="38"><path d="M16 2 L29 14 L16 36 L3 14 Z" fill="${fill}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M16 5.5 L25.5 14.3 L16 30.5 L6.5 14.3 Z" fill="none" stroke="${ring}" stroke-width="1" stroke-linejoin="round" opacity="0.8"/><text x="16" y="15.5" font-size="${fontSize}" font-family="sans-serif" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="middle">${label}</text></svg></div>`;
+const getSavedSpotPinHtml = (icon: string, color: string, highlighted = false) => {
+  const scale = highlighted ? 'transform: scale(1.25); box-shadow: 0 4px 12px rgba(0,0,0,0.38);' : 'box-shadow: 0 2px 6px rgba(0,0,0,0.28);';
+  return `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:transform 0.16s ease;${scale}">${icon}</div>`;
+};
+
+const CITY_LABELS: Record<string, string> = {
+  osaka: 'Osaka',
+  kyoto: 'Kyoto',
+  nara: 'Nara',
+  hakone: 'Hakone',
+  tokyo: 'Tokyo',
 };
 
 const getPinIconHtml = (type: string, color: string, num?: number, done = false, bouncing = false) => {
@@ -64,11 +60,9 @@ export const LeafletMapPane: React.FC = () => {
     doneActivities,
     storyDay,
     storyStep,
-    optionsPreviewOpen,
-    toggleOptionsPreview,
-    pickedOptions,
-    hoveredOptionId,
-    selectedOption,
+    showSavedPinsOnMap,
+    toggleSavedPinsOnMap,
+    focusedFieldSpot,
   } = useStore();
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
   const [allJapanMode, setAllJapanMode] = useState(false);
@@ -79,7 +73,7 @@ export const LeafletMapPane: React.FC = () => {
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
-  const previewRouteGroupRef = useRef<L.LayerGroup | null>(null);
+  const savedPinsGroupRef = useRef<L.LayerGroup | null>(null);
   const gpsGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Array<{
     marker: L.Marker;
@@ -88,7 +82,7 @@ export const LeafletMapPane: React.FC = () => {
     color: string;
     seq?: number;
   }>>([]);
-  const optionMarkersRef = useRef<Array<{ marker: L.Marker; opt: DayOption }>>([]);
+  const savedMarkersRef = useRef<Array<{ marker: L.Marker; spot: FieldGuideSpot }>>([]);
   const prevDayRef = useRef(activeDay);
 
   useEffect(() => {
@@ -113,12 +107,12 @@ export const LeafletMapPane: React.FC = () => {
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const tileGroup = L.layerGroup().addTo(map);
     const overlayGroup = L.layerGroup().addTo(map);
-    const previewRouteGroup = L.layerGroup().addTo(map);
+    const savedPinsGroup = L.layerGroup().addTo(map);
     const gpsGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     tileGroupRef.current = tileGroup;
     overlayGroupRef.current = overlayGroup;
-    previewRouteGroupRef.current = previewRouteGroup;
+    savedPinsGroupRef.current = savedPinsGroup;
     gpsGroupRef.current = gpsGroup;
 
     const ro = new ResizeObserver(() => {
@@ -132,7 +126,7 @@ export const LeafletMapPane: React.FC = () => {
       mapRef.current = null;
       tileGroupRef.current = null;
       overlayGroupRef.current = null;
-      previewRouteGroupRef.current = null;
+      savedPinsGroupRef.current = null;
       gpsGroupRef.current = null;
     };
   }, []);
@@ -167,7 +161,6 @@ export const LeafletMapPane: React.FC = () => {
 
     overlayGroup.clearLayers();
     markersRef.current = [];
-    optionMarkersRef.current = [];
 
     if (allJapanMode) {
       const hubPts: L.LatLngExpression[] = JAPAN_HUBS.map((h) => [h.lat, h.lng]);
@@ -282,54 +275,55 @@ export const LeafletMapPane: React.FC = () => {
       }).addTo(overlayGroup);
     }
 
-    // Add option preview pins (distinct violet/emerald diamond markers)
-    if (optionsPreviewOpen) {
-      const dayOpts = getOptionsForDay(activeDay);
-      dayOpts.forEach((opt) => {
-        points.push([opt.lat, opt.lng]);
-        const isPicked = Boolean(pickedOptions[opt.id]);
-        const icon = L.divIcon({
-          className: 'sketch-pin-icon',
-          html: getOptionPinHtml(opt.letter, isPicked, false),
-          iconSize: [32, 38],
-          iconAnchor: [16, 36],
-          popupAnchor: [0, -34],
-        });
-        const srcBadge = opt.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Suggested Option';
-        const pillBg = isPicked ? '#15803d' : '#6d28d9';
-        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${opt.lat},${opt.lng}&travelmode=transit`;
-        const popupHtml = `
-          <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
-            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
-              <span style="background:${pillBg};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:0.3px">Option ${opt.letter}${isPicked ? ' · Picked ✓' : ''}</span>
-              <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:#6d28d9">${srcBadge}</span>
-            </div>
-            <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapeHtml(opt.title)}</div>
-            <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(opt.time)} · ${escapeHtml(opt.price)} · ${escapeHtml(opt.resBadge)}</div>
-            <div style="font-size:11px;color:#3f2e1f;margin-bottom:5px">${escapeHtml(opt.whyItFits)}</div>
-            ${opt.conflictNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;border-radius:6px;padding:4px 6px;margin-bottom:6px">⚠ ${escapeHtml(opt.conflictNote)}</div>` : ''}
-            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${pillBg};text-decoration:none;border-bottom:1px solid ${pillBg}55">🧭 Transit Directions ↗</a>
-          </div>
-        `;
-        const marker = L.marker([opt.lat, opt.lng], { icon, title: `Option ${opt.letter}: ${opt.title}`, zIndexOffset: isPicked ? 200 : 100 }).addTo(overlayGroup);
-        marker.bindPopup(popupHtml, { maxWidth: 275, closeButton: true });
-        optionMarkersRef.current.push({ marker, opt });
-      });
-    }
-
     if (points.length === 1) {
       map.setView(points[0], 14, { animate: true });
     } else if (points.length > 1) {
       const bounds = L.latLngBounds(points);
       map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
     }
-  }, [activeDay, allJapanMode, optionsPreviewOpen]);
+  }, [activeDay, allJapanMode]);
+
+  // Opt-in Saved Pins overlay (separate layer so toggling never zooms out day route)
+  useEffect(() => {
+    const savedGroup = savedPinsGroupRef.current;
+    if (!savedGroup) return;
+    savedGroup.clearLayers();
+    savedMarkersRef.current = [];
+    if (!showSavedPinsOnMap || allJapanMode) return;
+
+    const spots = getSpotsForDay(activeDay);
+    spots.forEach((spot) => {
+      const cat = FIELD_GUIDE_CATEGORY_MAP[spot.category];
+      const icon = L.divIcon({
+        className: 'sketch-pin-icon',
+        html: getSavedSpotPinHtml(cat.icon, cat.color, focusedFieldSpot?.id === spot.id),
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -16],
+      });
+      const srcPill = spot.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Kyoto Dinner Idea';
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=transit`;
+      const popupHtml = `
+        <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
+            <span style="background:${cat.color};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px">${cat.icon} ${escapeHtml(cat.shortLabel)}</span>
+            <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:${spot.source === 'maddy' ? '#9f1239' : '#5b21b6'}">${srcPill}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(spot.name)}</div>
+          <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(spot.neighborhood)} · ${escapeHtml(spot.price)} · ${escapeHtml(spot.resNote)}</div>
+          ${spot.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:3px 6px;margin-bottom:5px">📝 "${escapeHtml(spot.maddyNote)}"</div>` : ''}
+          <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(spot.nearInfo)}</div>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${cat.color};text-decoration:none;border-bottom:1px solid ${cat.color}55">🧭 Transit Directions ↗</a>
+        </div>
+      `;
+      const marker = L.marker([spot.lat, spot.lng], { icon, title: spot.name, zIndexOffset: 150 }).addTo(savedGroup);
+      marker.bindPopup(popupHtml, { maxWidth: 270, closeButton: true });
+      savedMarkersRef.current.push({ marker, spot });
+    });
+  }, [activeDay, allJapanMode, showSavedPinsOnMap]);
 
   useEffect(() => {
-    const previewGroup = previewRouteGroupRef.current;
-    if (previewGroup) previewGroup.clearLayers();
     if (allJapanMode) return;
-
     markersRef.current.forEach(({ marker, actKey, type, color, seq }) => {
       const isDone = Boolean(actKey && actKey !== 'hotel' && doneActivities[actKey]);
       const isHovered = Boolean(hoveredActivityKey && actKey === hoveredActivityKey);
@@ -345,48 +339,7 @@ export const LeafletMapPane: React.FC = () => {
       if (isHovered) marker.setZIndexOffset(500);
       else marker.setZIndexOffset(0);
     });
-
-    if (optionsPreviewOpen) {
-      const pickedForDay: DayOption[] = [];
-      optionMarkersRef.current.forEach(({ marker, opt }) => {
-        const isPicked = Boolean(pickedOptions[opt.id]);
-        const isHovered = hoveredOptionId === opt.id;
-        if (isPicked) pickedForDay.push(opt);
-        marker.setIcon(
-          L.divIcon({
-            className: 'sketch-pin-icon',
-            html: getOptionPinHtml(opt.letter, isPicked, isHovered),
-            iconSize: [32, 38],
-            iconAnchor: [16, 36],
-            popupAnchor: [0, -34],
-          })
-        );
-        marker.setZIndexOffset(isHovered ? 600 : isPicked ? 220 : 100);
-      });
-
-      if (previewGroup && pickedForDay.length > 0) {
-        const dayActs = activities[activeDay] || [];
-        const hotel = hotelAnchors[activeDay];
-        const merged = [
-          ...(hotel ? [{ lat: hotel.lat, lng: hotel.lng, h: 7.5 }] : []),
-          ...dayActs.map((a) => ({ lat: a.lat, lng: a.lng, h: parseTimeHours(a.time) })),
-          ...pickedForDay.map((o) => ({ lat: o.lat, lng: o.lng, h: parseTimeHours(o.time) })),
-        ].sort((a, b) => a.h - b.h);
-        if (merged.length > 1) {
-          L.polyline(
-            merged.map((p) => [p.lat, p.lng] as L.LatLngExpression),
-            {
-              color: '#15803d',
-              weight: 3,
-              opacity: 0.85,
-              dashArray: '4, 7',
-              lineCap: 'round',
-            }
-          ).addTo(previewGroup);
-        }
-      }
-    }
-  }, [hoveredActivityKey, doneActivities, hoveredOptionId, pickedOptions, allJapanMode, optionsPreviewOpen, activeDay]);
+  }, [hoveredActivityKey, doneActivities, allJapanMode]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -400,13 +353,27 @@ export const LeafletMapPane: React.FC = () => {
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selectedOption || allJapanMode) return;
-    map.flyTo([selectedOption.lat, selectedOption.lng], 15, { duration: 0.9 });
-    const match = optionMarkersRef.current.find((m) => m.opt.id === selectedOption.id);
+    if (!map || !focusedFieldSpot || allJapanMode) return;
+    savedMarkersRef.current.forEach(({ marker, spot }) => {
+      const cat = FIELD_GUIDE_CATEGORY_MAP[spot.category];
+      const hi = spot.id === focusedFieldSpot.id;
+      marker.setIcon(
+        L.divIcon({
+          className: 'sketch-pin-icon',
+          html: getSavedSpotPinHtml(cat.icon, cat.color, hi),
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -16],
+        })
+      );
+      marker.setZIndexOffset(hi ? 650 : 150);
+    });
+    map.flyTo([focusedFieldSpot.lat, focusedFieldSpot.lng], 15, { duration: 0.9 });
+    const match = savedMarkersRef.current.find((m) => m.spot.id === focusedFieldSpot.id);
     if (match) {
       setTimeout(() => match.marker.openPopup(), 600);
     }
-  }, [selectedOption, allJapanMode]);
+  }, [focusedFieldSpot, allJapanMode, showSavedPinsOnMap, activeDay]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -493,9 +460,9 @@ export const LeafletMapPane: React.FC = () => {
         className={mapType === 'roadmap' ? 'sketch-map-warm' : ''}
         style={{ width: '100%', height: '100%', zIndex: 1 }}
       />
-      {optionsPreviewOpen && !allJapanMode && getOptionsForDay(activeDay).length > 0 && (() => {
-        const dayOpts = getOptionsForDay(activeDay);
-        const lastLetter = dayOpts[dayOpts.length - 1]?.letter || 'A';
+      {showSavedPinsOnMap && !allJapanMode && (() => {
+        const spots = getSpotsForDay(activeDay);
+        const cityLabel = getCitiesForDay(activeDay).map((c) => CITY_LABELS[c] || c).join(' & ');
         return (
           <div
             style={{
@@ -513,21 +480,9 @@ export const LeafletMapPane: React.FC = () => {
               fontWeight: 700,
               color: '#3b0764',
               boxShadow: '0 3px 10px rgba(30,18,8,0.14)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
             }}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: regionColors[regionMap[activeDay]] || '#c87e18', display: 'inline-block' }} />
-              Stops
-            </span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#6d28d9' }}>
-              ◆ A–{lastLetter} Options
-            </span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span style={{ color: '#15803d' }}>✓ Picked</span>
+            📍 Showing {spots.length} saved spots for {cityLabel}
           </div>
         );
       })()}
@@ -536,12 +491,12 @@ export const LeafletMapPane: React.FC = () => {
         style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '5px', flexWrap: 'wrap', justifyContent: 'flex-end' }}
       >
         <button
-          onClick={toggleOptionsPreview}
-          className={`map-control-btn ${optionsPreviewOpen ? 'active' : ''}`}
-          style={optionsPreviewOpen ? { background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' } : undefined}
-          title="Toggle candidate option pins (A, B, C…) on the map"
+          onClick={toggleSavedPinsOnMap}
+          className={`map-control-btn ${showSavedPinsOnMap ? 'active' : ''}`}
+          style={showSavedPinsOnMap ? { background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' } : undefined}
+          title="Toggle Maddy's saved nearby pins on the map"
         >
-          ✨ Options
+          📍 Saved Pins
         </button>
         <button onClick={() => setAllJapanMode((v) => !v)} className={`map-control-btn ${allJapanMode ? 'active' : ''}`} title="Zoom out to full 19-day Japan route">
           🇯🇵 {allJapanMode ? 'Day View' : 'All Japan'}

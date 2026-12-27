@@ -186,6 +186,18 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Dengama Ceramics & Edo Kiriko',
     station: '田原町駅 (Tawaramachi Sta.)',
   },
+  'Kappabashi Knife Street, Dengama & Edo Kiriko': {
+    jpName: 'かっぱ橋道具街・田窯・江戸切子',
+    jpAddress: '〒111-0035 東京都台東区西浅草1-4-3',
+    enName: 'Kappabashi Knife Street, Dengama & Edo Kiriko',
+    station: '田原町駅 (Tawaramachi Sta.)',
+  },
+  'Ginza Farewell Lunch (Near Luggage)': {
+    jpName: '銀座・東京駅周辺ランチ',
+    jpAddress: '〒104-0061 東京都中央区銀座',
+    enName: 'Ginza Farewell Lunch (Near Hotel & N\'EX)',
+    station: '銀座駅 / 東京駅 (Ginza / Tokyo Sta.)',
+  },
   'Kanda Yabu Soba': {
     jpName: 'かんだやぶそば',
     jpAddress: '〒101-0041 東京都千代田区神田淡路町2-10',

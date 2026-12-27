@@ -5,8 +5,8 @@ import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
-import { OptionsNavigatorBar, OptionsJumpBanner, DayOptionsDeck } from '@/components/DayOptionsDeck';
-import { OPTION_DAYS } from '@/data/dayOptions';
+import { FieldGuideModal, NearbyFieldGuideStrip } from '@/components/FieldGuideModal';
+import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
 import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
 
@@ -66,7 +66,7 @@ const AmbientLayer: React.FC = () => {
 };
 
 const Header: React.FC = () => {
-  const { togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, optionsPreviewOpen, toggleOptionsPreview } = useStore();
+  const { activeDay, togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, openFieldGuide } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   return (
@@ -77,7 +77,7 @@ const Header: React.FC = () => {
       </div>
       <div className="header-actions">
         <div className="header-btns-desktop" style={{ gap: '6px' }}>
-          <button className="docs-trigger-btn" onClick={toggleOptionsPreview} title="Toggle Options Preview Pins on Map" style={{ background: optionsPreviewOpen ? '#6d28d9' : undefined, color: optionsPreviewOpen ? '#fff' : undefined, borderColor: optionsPreviewOpen ? '#6d28d9' : undefined }}><span aria-hidden="true">✨</span><span className="btn-label"> Options</span></button>
+          <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="On-the-Fly Field Guide (Maddy's Saved Spots)" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}><span aria-hidden="true">🧭</span><span className="btn-label"> On-the-Fly</span></button>
           <button className="docs-trigger-btn" onClick={toggleWallet} title="Travel Wallet, Confirmations & Taxi Cards" style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810' }}><span aria-hidden="true">🎒</span><span className="btn-label"> Wallet</span></button>
           <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
@@ -99,7 +99,7 @@ const Header: React.FC = () => {
           </div>
         </div>
         <div className="header-btns-mobile">
-          <button className="docs-trigger-btn" onClick={toggleOptionsPreview} title="Toggle Options Preview" style={{ background: optionsPreviewOpen ? '#6d28d9' : undefined, color: optionsPreviewOpen ? '#fff' : undefined, borderColor: optionsPreviewOpen ? '#6d28d9' : undefined }}>✨</button>
+          <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="On-the-Fly Field Guide" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}>🧭</button>
           <button className="docs-trigger-btn" onClick={toggleRainMode} title="Rain Mode">{rainMode ? '🌧️' : '☀️'}</button>
           <button className="docs-trigger-btn" onClick={toggleCurrency} title="Currency Converter">💴</button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Phrasebook">言葉</button>
@@ -1725,7 +1725,7 @@ const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: str
   4:  { title: "Kuromon Covered Market & Nakanoshima Museum of Art", area: "Osaka", desc: "Kuromon Market's 300 sheltered food stalls plus Osaka's striking modern art museum.", icon: "🎨" },
   5:  { title: "Yamazaki Indoor Tasting Lounge & Teramachi Shotengai", area: "Yamazaki / Kyoto", desc: "Suntory whisky museum library followed by miles of historic covered arcade streets in central Kyoto.", icon: "🥃" },
   6:  { title: "Kyoto National Museum of Modern Art & Hosomi Museum", area: "Okazaki", desc: "Two premier cultural spaces right by Heian Shrine with indoor Japanese gardens and sheltered teahouses.", icon: "🖼️" },
-  7:  { title: "Sanjusangen-do 1,001 Golden Statues & Kyoto Station Atrium", area: "Higashiyama", desc: "An endless 120-meter indoor hall of gilded 12th-century deities and sheltered craft galleries.", icon: "✨" },
+  7:  { title: "Todai-ji Great Buddha Hall (Indoors) & Kyoto Station Atrium", area: "Nara / Kyoto", desc: "The world's largest wooden building protects the 15m bronze Daibutsu, plus sheltered craft galleries and cafés at Kyoto Station.", icon: "✨" },
   8:  { title: "Nishiki Covered Market, Kennin-ji & Ippodo Tea Salon", area: "Central Kyoto / Gion", desc: "Five blocks of covered food stalls, twin dragon ceilings on cedar tatami, and warm matcha at 1717 Ippodo Tea Main Store.", icon: "🍵" },
   9:  { title: "In-Room Suzukake Onsen & Tatami Shiatsu", area: "Gora Kadan", desc: "Watch mountain rain drift across Hakone pines from your private covered terrace stone bath with hot tea and in-room massage.", icon: "♨️" },
   10: { title: "Pola Museum of Art & Hakone Open-Air Picasso Hall", area: "Hakone", desc: "A subterranean glass museum nestled inside a beech forest featuring Monet, Renoir, and sheltered sculpture pavilions.", icon: "🏛️" },
@@ -2704,7 +2704,6 @@ const JournalPane: React.FC = () => {
       <div className="scroll-progress-wrap"><div className="scroll-progress-fill" style={{ width: `${scrollPct}%` }} /></div>
       <div className={animClass} style={{ display: 'flex', flexDirection: 'column', gap: '32px', paddingBottom: '96px' }}>
         <JapanLiveStrip />
-        <OptionsNavigatorBar />
         <div className="region-hero" style={{ background: hero.gradient }}>
           <span className="region-tag">{region} Region</span>
           <h2 className="day-title"><span style={{ color }}>〜</span> {metadata.title}</h2>
@@ -2743,7 +2742,6 @@ const JournalPane: React.FC = () => {
           );
         })()}
         <PhrasebookInline />
-        <OptionsJumpBanner />
         <div className="day-scroll-layout">
           <div className="timeline-container">
             {hotelAnchors[activeDay] && (() => {
@@ -2781,7 +2779,7 @@ const JournalPane: React.FC = () => {
           </div>
           
         </div>
-        <DayOptionsDeck />
+        <NearbyFieldGuideStrip />
         <MealsSection />
         <ReservationsPanel />
       </div>
@@ -3457,7 +3455,7 @@ const DocsPage: React.FC = () => {
 };
 
 const DayNav: React.FC = () => {
-  const { activeDay, setActiveDay, optionsPreviewOpen } = useStore();
+  const { activeDay, setActiveDay } = useStore();
   const activeGroup = regionGroups.find(g => g.days.includes(activeDay)) || regionGroups[0];
 
   const h2r = (hex: string, a: number) => {
@@ -3567,26 +3565,9 @@ const DayNav: React.FC = () => {
               style={{
                 '--rc':  activeGroup.color,
                 '--rcg': h2r(activeGroup.color, 0.48),
-                position: 'relative',
               } as React.CSSProperties}
             >
               {d}
-              {optionsPreviewOpen && OPTION_DAYS.includes(d) && (
-                <span
-                  aria-label="Options available"
-                  style={{
-                    position: 'absolute',
-                    top: '-2px',
-                    right: '-2px',
-                    width: '8px',
-                    height: '8px',
-                    borderRadius: '50%',
-                    background: '#7c3aed',
-                    border: '1.5px solid #faf6ee',
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.28)',
-                  }}
-                />
-              )}
             </button>
           </React.Fragment>
         ))}
@@ -3928,7 +3909,7 @@ const ParticleCanvas: React.FC = () => {
 const App: React.FC = () => {
   const {
     editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
-    bookingOpen, walletOpen, currencyOpen, takkyubinOpen, activeDay, setActiveDay,
+    bookingOpen, walletOpen, currencyOpen, takkyubinOpen, fieldGuideOpen, activeDay, setActiveDay,
     storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet
   } = useStore();
   const touchStartRef = React.useRef(0);
@@ -3945,7 +3926,7 @@ const App: React.FC = () => {
     } catch {}
   }, [setActiveDay]);
 
-  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || currencyOpen || takkyubinOpen;
+  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || currencyOpen || takkyubinOpen || fieldGuideOpen;
 
   return (
     <TaxiContext.Provider value={(info) => setTaxiInfo(info)}>
@@ -3961,6 +3942,7 @@ const App: React.FC = () => {
         {activitiesOpen && <ActivitiesPanel />}
         {bookingOpen && <BookingPanel />}
         {walletOpen && <WalletModal onClose={toggleWallet} onOpenTaxi={(info) => setTaxiInfo(info)} />}
+        {fieldGuideOpen && <FieldGuideModal />}
         {currencyOpen && <CurrencyBurnModal />}
         {takkyubinOpen && <TakkyubinModal />}
         <main className="main-content" style={{ display: docsPageOpen ? 'none' : undefined }}>

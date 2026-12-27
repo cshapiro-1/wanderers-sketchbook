@@ -30,7 +30,7 @@ const DINING_SPOTS: DiningSpot[] = [
   { name: 'Yudofu at Junsei', location: 'Kyoto', dayNum: 6, dayLabel: 'Day 6 · May 31', tier: 'mid', tierLabel: '$$', price: '~$45/pp', specialty: 'Kaiseki & Kyoto', note: 'Silken Kyoto tofu gently simmered in kombu dashi inside Nanzen-ji temple garden.' },
   { name: 'Pontocho Alley & Kamo River Dinner', location: 'Kyoto', dayNum: 7, dayLabel: 'Day 7 · Jun 1', tier: 'mid', tierLabel: '$$', price: '~$45/pp', specialty: 'Wagyu & Charcoal', note: 'Lantern-lit riverside yakitori, grilled river fish & local Kyoto craft sake.' },
   { name: 'Obanzai Dinner, Higashiyama', location: 'Kyoto', dayNum: 5, dayLabel: 'Day 5 · May 30', tier: 'mid', tierLabel: '$$', price: '~$42/pp', specialty: 'Kaiseki & Kyoto', note: 'Kyoto traditional home cooking — pickled mountain greens, simmered tofu & tamago.' },
-  { name: 'Nishiki Market Street Food', location: 'Kyoto', dayNum: 7, dayLabel: 'Day 7 · Jun 1', tier: 'casual', tierLabel: '$', price: '~$15/pp', specialty: 'Street Food & Markets', note: '400-year covered food alley: fresh yuba tofu skin, dashi skewers & pickles.' },
+  { name: 'Nishiki Market Street Food', location: 'Kyoto', dayNum: 8, dayLabel: 'Day 8 · Jun 2', tier: 'casual', tierLabel: '$', price: '~$15/pp', specialty: 'Street Food & Markets', note: '400-year covered food alley at midday peak: fresh yuba tofu skin, dashi skewers & pickles.' },
   { name: 'Inoda Coffee (1940) & Sarasa Nishijin', location: 'Kyoto', dayNum: 6, dayLabel: 'Days 6–7', tier: 'casual', tierLabel: '$', price: '~$14/pp', specialty: 'Bars & Cafés', note: 'Heritage flannel-drip kissaten coffee + 1920s converted bathhouse tile café.' },
 
   // HAKONE (Days 9-10)
@@ -49,7 +49,7 @@ const DINING_SPOTS: DiningSpot[] = [
   { name: 'Tsukiji Outer Market', location: 'Tokyo', dayNum: 12, dayLabel: 'Day 12 · Jun 6', tier: 'casual', tierLabel: '$', price: '~$22/pp', specialty: 'Sushi & Seafood', note: 'Morning grazing: freshly rolled tamagoyaki, grilled scallops & raw uni nigiri.' },
   { name: 'Omurice at Rengatei, Ginza (1900)', location: 'Tokyo', dayNum: 18, dayLabel: 'Day 18 · Jun 12', tier: 'casual', tierLabel: '$', price: '~$22/pp', specialty: 'Noodles & Classics', note: 'Meiji-era birthplace of Japanese omurice served with classic demi-glace.' },
   { name: 'Kanda Yabu Soba (1880)', location: 'Tokyo', dayNum: 13, dayLabel: 'Day 13 · Jun 7', tier: 'casual', tierLabel: '$', price: '~$20/pp', specialty: 'Noodles & Classics', note: 'Handcrafted cold buckwheat zarusoba in a heritage wooden teahouse.' },
-  { name: 'Curry at Nakamura-ya, Shinjuku (1927)', location: 'Tokyo', dayNum: 19, dayLabel: 'Day 19 · Jun 13', tier: 'casual', tierLabel: '$', price: '~$20/pp', specialty: 'Noodles & Classics', note: 'Foundational 1927 Indo-Japanese spiced chicken curry before Narita Express.' },
+  { name: 'Ginza Farewell Lunch (Grill Bon / Tokyo Sta.)', location: 'Tokyo', dayNum: 19, dayLabel: 'Day 19 · Jun 13', tier: 'casual', tierLabel: '$', price: '~$20/pp', specialty: 'Noodles & Classics', note: 'Zero-backtracking final lunch steps from your luggage & direct Narita Express.' },
   { name: 'Midnight Ginza Ramen & Highballs', location: 'Tokyo', dayNum: 18, dayLabel: 'Day 18 · Jun 12', tier: 'casual', tierLabel: '$', price: '~$16/pp', specialty: 'Noodles & Classics', note: 'Late-night steaming ramen bowls and ice-cold Suntory highballs post-concert.' },
   { name: 'Kimuraya Bakery (1869) & Ivy Place', location: 'Tokyo', dayNum: 19, dayLabel: 'Days 16 & 19', tier: 'casual', tierLabel: '$', price: '~$12–$22', specialty: 'Bars & Cafés', note: 'Warm oven-fresh anpan from Japan’s oldest bakery + Daikanyama terrace café.' },
 ];
@@ -357,12 +357,12 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 days: 'Days 5–8',
                 color: '#7a4a88',
                 items: [
-                  { name: 'Higashiyama (Sannen-zaka & Ninenzaka)', day: 5, detail: 'Day 5 · Preserved wooden machiya & Yasaka Pagoda' },
+                  { name: 'Higashiyama (Sannen-zaka & Ninenzaka)', day: 6, detail: 'Day 6 · Preserved wooden machiya & Yasaka Pagoda (calm Monday stroll)' },
                   { name: 'Fushimi Inari Taisha (Dusk Hike)', day: 5, detail: 'Day 5 · 10,000 vermillion torii gates at sunset' },
                   { name: 'Ginkaku-ji, Philosopher’s Path & Nanzen-ji', day: 6, detail: 'Day 6 · Silver Pavilion, canal walk & brick aqueduct' },
                   { name: 'Nara Daytrip: Todai-ji, Sika Deer & Kasuga Taisha', day: 7, detail: 'Day 7 · Direct Kintetsu train from Hyatt Place Kyoto' },
                   { name: 'Arashiyama Bamboo Grove & Tenryu-ji', day: 8, detail: 'Day 8 · Early morning bamboo & 14th-century garden' },
-                  { name: 'Ryoan-ji, Kinkaku-ji & Sanjusangen-do', day: 8, detail: 'Day 8 · 15-stone Zen garden, Gold Pavilion & 1,001 statues' },
+                  { name: 'Ryoan-ji & Kinkaku-ji', day: 8, detail: 'Day 8 · 15-stone Zen garden & Gold Pavilion' },
                 ],
               },
               {
@@ -447,9 +447,8 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 title: 'Craft, Knives, Sake Ware & Shopping',
                 color: '#c87e18',
                 items: [
-                  { name: 'Kappabashi Knife Street (Kamata / Tsubaya)', day: 13, desc: 'Day 13 · Hand-forged Japanese Damascus knives & whetstones' },
-                  { name: 'Dengama & Edo Kiriko Glassware', day: 13, desc: 'Day 13 · Ceramic guinomi sake cups, stoneware & hand-cut crystal' },
-                  { name: 'Komehyo Shinjuku — Vintage Watches', day: 18, desc: 'Day 18 · Authenticated Grand Seiko & Japanese-market luxury watches' },
+                  { name: 'Kappabashi Knives, Dengama & Edo Kiriko', day: 13, desc: 'Day 13 · Merged morning stroll: Damascus knives, sake cups & hand-cut crystal' },
+                  { name: 'Komehyo Shinjuku — Vintage Watches', day: 17, desc: 'Day 17 · Authenticated Grand Seiko & Japanese-market luxury watches (steps from Shinjuku Gyoen)' },
                   { name: 'Daikanyama T-Site & Shimokitazawa Vinyl', day: 16, desc: 'Days 16–17 · Architectural bookstore, Japanese vinyl & vintage Americana' },
                   { name: 'Amerika-mura, Omotesando & Akihabara', day: 3, desc: 'Days 3, 13, 14 · Osaka denim, Cat Street boutiques & retro electronics' },
                 ],
