@@ -5,6 +5,7 @@ import type { UserEdits, Reservation, DocEntry, Activity } from "@/types";
 const EDITS_KEY = "wanderer_edits_v2";
 const RESERVATIONS_KEY = "wanderer_reservations_v2";
 const AI_KEY = "wanderer_ai_v2";
+const OPTIONS_PICKS_KEY = "wanderer_options_picks_v1";
 
 // Clear legacy v1 localStorage cache if present
 if (typeof window !== "undefined") {
@@ -54,6 +55,15 @@ export interface TravelStore {
   selectedActivity: { key: string; lat: number; lng: number } | null;
   hoveredActivityKey: string | null;
   doneActivities: Record<string, boolean>;
+  optionsPreviewOpen: boolean;
+  pickedOptions: Record<string, boolean>;
+  hoveredOptionId: string | null;
+  selectedOption: { id: string; lat: number; lng: number } | null;
+  toggleOptionsPreview: () => void;
+  toggleOptionPick: (optId: string, groupId: string, mode: "single" | "multi", siblingIds: string[]) => void;
+  clearOptionPicks: () => void;
+  hoverOption: (id: string | null) => void;
+  selectOption: (id: string, lat: number, lng: number) => void;
   setActiveDay: (day: number) => void;
   toggleEditMode: () => void;
   togglePhrasebook: () => void;
@@ -106,6 +116,33 @@ export const useStore = create<TravelStore>((set) => ({
   selectedActivity: null,
   hoveredActivityKey: null,
   doneActivities: getLS("wanderer_done_v1", {}),
+  optionsPreviewOpen: true,
+  pickedOptions: getLS(OPTIONS_PICKS_KEY, {}),
+  hoveredOptionId: null,
+  selectedOption: null,
+  toggleOptionsPreview: () => set((s) => ({ optionsPreviewOpen: !s.optionsPreviewOpen })),
+  toggleOptionPick: (optId, _groupId, mode, siblingIds) => set((state) => {
+    const next = { ...state.pickedOptions };
+    const wasPicked = Boolean(next[optId]);
+    if (mode === "single") {
+      siblingIds.forEach((sid) => { delete next[sid]; });
+      if (!wasPicked) next[optId] = true;
+    } else {
+      if (wasPicked) delete next[optId];
+      else next[optId] = true;
+    }
+    if (typeof window !== "undefined") { try { localStorage.setItem(OPTIONS_PICKS_KEY, JSON.stringify(next)); } catch {} }
+    return { pickedOptions: next };
+  }),
+  clearOptionPicks: () => set(() => {
+    if (typeof window !== "undefined") { try { localStorage.removeItem(OPTIONS_PICKS_KEY); } catch {} }
+    return { pickedOptions: {} };
+  }),
+  hoverOption: (id) => set({ hoveredOptionId: id }),
+  selectOption: (id, lat, lng) => set((s) => ({
+    selectedActivity: null,
+    selectedOption: s.selectedOption?.id === id ? null : { id, lat, lng },
+  })),
   aiPlannerOpen: false,
   aiSuggestions: getLS(AI_KEY, {}),
   toggleAIPlanner: () => set((s) => ({ aiPlannerOpen: !s.aiPlannerOpen })),
@@ -128,8 +165,8 @@ export const useStore = create<TravelStore>((set) => ({
     if (typeof window !== 'undefined') { try { localStorage.setItem(AI_KEY, JSON.stringify(next)); } catch {} }
     return { aiSuggestions: next };
   }),
-  setActiveDay: (day) => set({ activeDay: day, selectedActivity: null }),
-  selectActivity: (key, lat, lng) => set((s) => ({ selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
+  setActiveDay: (day) => set({ activeDay: day, selectedActivity: null, selectedOption: null }),
+  selectActivity: (key, lat, lng) => set((s) => ({ selectedOption: null, selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
   hoverActivity: (key) => set({ hoveredActivityKey: key }),
   toggleDone: (key) => set((state) => {
     const next = { ...state.doneActivities, [key]: !state.doneActivities[key] };

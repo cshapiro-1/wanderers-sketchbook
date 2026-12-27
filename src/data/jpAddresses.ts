@@ -122,6 +122,13 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     station: '蹴上駅 (Keage Sta.)',
     phone: '075-761-2311',
   },
+  'Kyoto Afternoon Recharge — Ippodo Tea & Teramachi': {
+    jpName: '一保堂茶舗 京都本店（いっぽどうちゃほ）',
+    jpAddress: '〒604-0915 京都府京都市中京区寺町通二条上ル常盤木町52',
+    enName: 'Ippodo Tea Kyoto Main Store & Teramachi Arcades',
+    station: '京都市役所前駅 / 丸太町駅 (Kyoto Shiyakusho-mae / Marutamachi)',
+    phone: '075-211-3421',
+  },
   'Traditional Kyoto Shiatsu Massage, RIRAKU': {
     jpName: 'ハイアット リージェンシー 京都 RIRAKU スパ',
     jpAddress: '〒605-0941 京都府京都市東山区三十三間堂廻り644-2',

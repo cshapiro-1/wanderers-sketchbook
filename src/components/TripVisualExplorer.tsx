@@ -23,16 +23,14 @@ const DINING_SPOTS: DiningSpot[] = [
   { name: 'Kobe Beef Teppanyaki — Misono', location: 'Osaka & Kobe', dayNum: 2, dayLabel: 'Day 2 · May 27', tier: 'fine', tierLabel: '$$$$', price: '~$150/pp', specialty: 'Wagyu & Charcoal', note: 'Original 1945 teppanyaki counter; certified A5 Tajima Kobe beef seared tableside.' },
   { name: 'Dotonbori & Kushikatsu Daruma', location: 'Osaka & Kobe', dayNum: 1, dayLabel: 'Day 1 · May 26', tier: 'casual', tierLabel: '$', price: '~$25/pp', specialty: 'Street Food & Markets', note: 'Original 1929 crispy golden panko skewers right under the Glico neon canal.' },
   { name: 'Okonomiyaki at Fukutaro', location: 'Osaka & Kobe', dayNum: 3, dayLabel: 'Day 3 · May 28', tier: 'casual', tierLabel: '$', price: '~$22/pp', specialty: 'Street Food & Markets', note: 'Savory Osaka cabbage & pork belly pancake griddled live at the counter.' },
-  { name: 'Kuromon Ichiba Market', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'casual', tierLabel: '$', price: '~$18/pp', specialty: 'Street Food & Markets', note: '3 min from Caption Namba: grilled giant scallops, raw sea urchin & wagyu skewers.' },
+  { name: 'Kuromon Ichiba Market', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'casual', tierLabel: '$', price: '~$18/pp', specialty: 'Street Food & Markets', note: '15 min south via subway from Osaka Station Hotel: grilled giant scallops, raw sea urchin & wagyu skewers.' },
   { name: 'Hozenji Yokocho & Ura-Namba Alley Hopping', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'mid', tierLabel: '$$', price: '~$40/pp', specialty: 'Wagyu & Charcoal', note: 'Proper Saturday night in Osaka: mossy lantern alley kappo, skewers & craft sake.' },
 
   // KYOTO (Days 5-8)
-  { name: 'Farewell Kaiseki — Kikunoi Honten (3★)', location: 'Kyoto', dayNum: 8, dayLabel: 'Day 8 · Jun 2', tier: 'fine', tierLabel: '$$$$', price: '~$185/pp', specialty: 'Kaiseki & Kyoto', note: '17-course 3-Michelin-star capstone Kaiseki banquet in Gion.' },
-  { name: 'Kaiseki at Nakamura (3★ · Est. 1716)', location: 'Kyoto', dayNum: 6, dayLabel: 'Day 6 · May 31', tier: 'fine', tierLabel: '$$$$', price: '~$165/pp', specialty: 'Kaiseki & Kyoto', note: '300-year-old culinary institution highlighting heirloom Kyoto veggies & June hamo.' },
   { name: 'Yudofu at Junsei', location: 'Kyoto', dayNum: 6, dayLabel: 'Day 6 · May 31', tier: 'mid', tierLabel: '$$', price: '~$45/pp', specialty: 'Kaiseki & Kyoto', note: 'Silken Kyoto tofu gently simmered in kombu dashi inside Nanzen-ji temple garden.' },
   { name: 'Pontocho Alley & Kamo River Dinner', location: 'Kyoto', dayNum: 7, dayLabel: 'Day 7 · Jun 1', tier: 'mid', tierLabel: '$$', price: '~$45/pp', specialty: 'Wagyu & Charcoal', note: 'Lantern-lit riverside yakitori, grilled river fish & local Kyoto craft sake.' },
   { name: 'Obanzai Dinner, Higashiyama', location: 'Kyoto', dayNum: 5, dayLabel: 'Day 5 · May 30', tier: 'mid', tierLabel: '$$', price: '~$42/pp', specialty: 'Kaiseki & Kyoto', note: 'Kyoto traditional home cooking — pickled mountain greens, simmered tofu & tamago.' },
-  { name: 'Nishiki Market Street Food', location: 'Kyoto', dayNum: 8, dayLabel: 'Day 8 · Jun 2', tier: 'casual', tierLabel: '$', price: '~$15/pp', specialty: 'Street Food & Markets', note: '400-year covered food alley: fresh yuba tofu skin, dashi skewers & pickles.' },
+  { name: 'Nishiki Market Street Food', location: 'Kyoto', dayNum: 7, dayLabel: 'Day 7 · Jun 1', tier: 'casual', tierLabel: '$', price: '~$15/pp', specialty: 'Street Food & Markets', note: '400-year covered food alley: fresh yuba tofu skin, dashi skewers & pickles.' },
   { name: 'Inoda Coffee (1940) & Sarasa Nishijin', location: 'Kyoto', dayNum: 6, dayLabel: 'Days 6–7', tier: 'casual', tierLabel: '$', price: '~$14/pp', specialty: 'Bars & Cafés', note: 'Heritage flannel-drip kissaten coffee + 1920s converted bathhouse tile café.' },
 
   // HAKONE (Days 9-10)
@@ -469,7 +467,6 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 title: 'Onsen & Shiatsu Wellness',
                 color: '#5878a0',
                 items: [
-                  { name: 'Kyoto Shiatsu at RIRAKU Spa', resKey: 'Traditional Kyoto Shiatsu Massage, RIRAKU', day: 8, desc: 'Day 8 · Wed Jun 2 afternoon meridian acupressure before Kikunoi' },
                   { name: 'Gora Kadan Suzukake Private Onsen', resKey: 'Gora Kadan (Suzukake Suite)', day: 9, desc: 'Days 9–10 · Private open-air stone rotemburo bath + private steam sauna' },
                   { name: 'Gora Kadan In-Room Tatami Shiatsu', resKey: 'In-Room Traditional Shiatsu Massage', day: 9, desc: 'Day 9 · Thu Jun 3 at 5:00 PM right after your first mountain onsen soak' },
                 ],

@@ -3,7 +3,33 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useStore } from '@/store/ui';
 import { activities } from '@/data/activities';
+import { getOptionsForDay, type DayOption } from '@/data/dayOptions';
 import { hotelAnchors, regionColors, regionMap, typeIcon, typeLabel } from '@/constants';
+
+const parseTimeHours = (str: string): number => {
+  const m = str.match(/(\d{1,2}):(\d{2})\s*(am|pm)/i);
+  if (!m) return 12;
+  let h = parseInt(m[1], 10);
+  const min = parseInt(m[2], 10);
+  const p = m[3].toUpperCase();
+  if (p === 'PM' && h !== 12) h += 12;
+  if (p === 'AM' && h === 12) h = 0;
+  return h + min / 60;
+};
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const getOptionPinHtml = (letter: string, picked: boolean, bouncing = false) => {
+  const fill = picked ? '#15803d' : '#6d28d9';
+  const ring = picked ? '#bbf7d0' : '#f5d0fe';
+  const label = picked ? `✓${letter}` : letter;
+  const fontSize = picked ? '8.5' : '11';
+  const anim = bouncing
+    ? 'transform: translateY(-7px) scale(1.18); filter: drop-shadow(0 5px 10px rgba(109,40,217,0.48)); transition: transform 0.18s ease, filter 0.18s ease;'
+    : 'filter: drop-shadow(0 3px 5px rgba(30,18,8,0.35)); transition: transform 0.18s ease, filter 0.18s ease;';
+  return `<div style="width:32px;height:38px;${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 38" width="32" height="38"><path d="M16 2 L29 14 L16 36 L3 14 Z" fill="${fill}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M16 5.5 L25.5 14.3 L16 30.5 L6.5 14.3 Z" fill="none" stroke="${ring}" stroke-width="1" stroke-linejoin="round" opacity="0.8"/><text x="16" y="15.5" font-size="${fontSize}" font-family="sans-serif" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="middle">${label}</text></svg></div>`;
+};
 
 const getPinIconHtml = (type: string, color: string, num?: number, done = false, bouncing = false) => {
   const anim = bouncing ? 'transform: translateY(-6px) scale(1.12); transition: transform 0.2s ease;' : 'transition: transform 0.2s ease;';
@@ -23,14 +49,27 @@ const SAT_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World
 const SAT_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 
 const JAPAN_HUBS = [
-  { name: '1. Osaka & Nara', days: 'Days 1–4 · May 26–30', hotel: 'The Osaka Station Hotel', lat: 34.7003, lng: 135.4950, startDay: 1, color: '#b84428' },
-  { name: '2. Kyoto', days: 'Days 5–8 · May 30–Jun 3', hotel: 'Hyatt Place Kyoto', lat: 35.0161, lng: 135.7595, startDay: 5, color: '#7a4a88' },
+  { name: '1. Osaka & Kobe', days: 'Days 1–4 · May 26–30', hotel: 'The Osaka Station Hotel', lat: 34.7003, lng: 135.4950, startDay: 1, color: '#b84428' },
+  { name: '2. Kyoto & Nara', days: 'Days 5–8 · May 30–Jun 3', hotel: 'Hyatt Place Kyoto', lat: 35.0161, lng: 135.7595, startDay: 5, color: '#7a4a88' },
   { name: '3. Hakone', days: 'Days 9–10 · Jun 3–5', hotel: 'Gora Kadan (Suzukake)', lat: 35.2466, lng: 139.0671, startDay: 9, color: '#5878a0' },
   { name: '4. Tokyo', days: 'Days 11–19 · Jun 5–13', hotel: 'Ginza / Toranomon', lat: 35.6717, lng: 139.7645, startDay: 11, color: '#c87e18' },
 ];
 
 export const LeafletMapPane: React.FC = () => {
-  const { activeDay, setActiveDay, selectedActivity, hoveredActivityKey, doneActivities, storyDay, storyStep } = useStore();
+  const {
+    activeDay,
+    setActiveDay,
+    selectedActivity,
+    hoveredActivityKey,
+    doneActivities,
+    storyDay,
+    storyStep,
+    optionsPreviewOpen,
+    toggleOptionsPreview,
+    pickedOptions,
+    hoveredOptionId,
+    selectedOption,
+  } = useStore();
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
   const [allJapanMode, setAllJapanMode] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -40,6 +79,7 @@ export const LeafletMapPane: React.FC = () => {
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
+  const previewRouteGroupRef = useRef<L.LayerGroup | null>(null);
   const gpsGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Array<{
     marker: L.Marker;
@@ -48,6 +88,7 @@ export const LeafletMapPane: React.FC = () => {
     color: string;
     seq?: number;
   }>>([]);
+  const optionMarkersRef = useRef<Array<{ marker: L.Marker; opt: DayOption }>>([]);
   const prevDayRef = useRef(activeDay);
 
   useEffect(() => {
@@ -72,10 +113,12 @@ export const LeafletMapPane: React.FC = () => {
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const tileGroup = L.layerGroup().addTo(map);
     const overlayGroup = L.layerGroup().addTo(map);
+    const previewRouteGroup = L.layerGroup().addTo(map);
     const gpsGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     tileGroupRef.current = tileGroup;
     overlayGroupRef.current = overlayGroup;
+    previewRouteGroupRef.current = previewRouteGroup;
     gpsGroupRef.current = gpsGroup;
 
     const ro = new ResizeObserver(() => {
@@ -89,6 +132,7 @@ export const LeafletMapPane: React.FC = () => {
       mapRef.current = null;
       tileGroupRef.current = null;
       overlayGroupRef.current = null;
+      previewRouteGroupRef.current = null;
       gpsGroupRef.current = null;
     };
   }, []);
@@ -123,6 +167,7 @@ export const LeafletMapPane: React.FC = () => {
 
     overlayGroup.clearLayers();
     markersRef.current = [];
+    optionMarkersRef.current = [];
 
     if (allJapanMode) {
       const hubPts: L.LatLngExpression[] = JAPAN_HUBS.map((h) => [h.lat, h.lng]);
@@ -237,16 +282,54 @@ export const LeafletMapPane: React.FC = () => {
       }).addTo(overlayGroup);
     }
 
+    // Add option preview pins (distinct violet/emerald diamond markers)
+    if (optionsPreviewOpen) {
+      const dayOpts = getOptionsForDay(activeDay);
+      dayOpts.forEach((opt) => {
+        points.push([opt.lat, opt.lng]);
+        const isPicked = Boolean(pickedOptions[opt.id]);
+        const icon = L.divIcon({
+          className: 'sketch-pin-icon',
+          html: getOptionPinHtml(opt.letter, isPicked, false),
+          iconSize: [32, 38],
+          iconAnchor: [16, 36],
+          popupAnchor: [0, -34],
+        });
+        const srcBadge = opt.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Suggested Option';
+        const pillBg = isPicked ? '#15803d' : '#6d28d9';
+        const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${opt.lat},${opt.lng}&travelmode=transit`;
+        const popupHtml = `
+          <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
+              <span style="background:${pillBg};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:0.3px">Option ${opt.letter}${isPicked ? ' · Picked ✓' : ''}</span>
+              <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:#6d28d9">${srcBadge}</span>
+            </div>
+            <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapeHtml(opt.title)}</div>
+            <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(opt.time)} · ${escapeHtml(opt.price)} · ${escapeHtml(opt.resBadge)}</div>
+            <div style="font-size:11px;color:#3f2e1f;margin-bottom:5px">${escapeHtml(opt.whyItFits)}</div>
+            ${opt.conflictNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;border-radius:6px;padding:4px 6px;margin-bottom:6px">⚠ ${escapeHtml(opt.conflictNote)}</div>` : ''}
+            <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${pillBg};text-decoration:none;border-bottom:1px solid ${pillBg}55">🧭 Transit Directions ↗</a>
+          </div>
+        `;
+        const marker = L.marker([opt.lat, opt.lng], { icon, title: `Option ${opt.letter}: ${opt.title}`, zIndexOffset: isPicked ? 200 : 100 }).addTo(overlayGroup);
+        marker.bindPopup(popupHtml, { maxWidth: 275, closeButton: true });
+        optionMarkersRef.current.push({ marker, opt });
+      });
+    }
+
     if (points.length === 1) {
       map.setView(points[0], 14, { animate: true });
     } else if (points.length > 1) {
       const bounds = L.latLngBounds(points);
       map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
     }
-  }, [activeDay, allJapanMode]);
+  }, [activeDay, allJapanMode, optionsPreviewOpen]);
 
   useEffect(() => {
+    const previewGroup = previewRouteGroupRef.current;
+    if (previewGroup) previewGroup.clearLayers();
     if (allJapanMode) return;
+
     markersRef.current.forEach(({ marker, actKey, type, color, seq }) => {
       const isDone = Boolean(actKey && actKey !== 'hotel' && doneActivities[actKey]);
       const isHovered = Boolean(hoveredActivityKey && actKey === hoveredActivityKey);
@@ -262,7 +345,48 @@ export const LeafletMapPane: React.FC = () => {
       if (isHovered) marker.setZIndexOffset(500);
       else marker.setZIndexOffset(0);
     });
-  }, [hoveredActivityKey, doneActivities, allJapanMode]);
+
+    if (optionsPreviewOpen) {
+      const pickedForDay: DayOption[] = [];
+      optionMarkersRef.current.forEach(({ marker, opt }) => {
+        const isPicked = Boolean(pickedOptions[opt.id]);
+        const isHovered = hoveredOptionId === opt.id;
+        if (isPicked) pickedForDay.push(opt);
+        marker.setIcon(
+          L.divIcon({
+            className: 'sketch-pin-icon',
+            html: getOptionPinHtml(opt.letter, isPicked, isHovered),
+            iconSize: [32, 38],
+            iconAnchor: [16, 36],
+            popupAnchor: [0, -34],
+          })
+        );
+        marker.setZIndexOffset(isHovered ? 600 : isPicked ? 220 : 100);
+      });
+
+      if (previewGroup && pickedForDay.length > 0) {
+        const dayActs = activities[activeDay] || [];
+        const hotel = hotelAnchors[activeDay];
+        const merged = [
+          ...(hotel ? [{ lat: hotel.lat, lng: hotel.lng, h: 7.5 }] : []),
+          ...dayActs.map((a) => ({ lat: a.lat, lng: a.lng, h: parseTimeHours(a.time) })),
+          ...pickedForDay.map((o) => ({ lat: o.lat, lng: o.lng, h: parseTimeHours(o.time) })),
+        ].sort((a, b) => a.h - b.h);
+        if (merged.length > 1) {
+          L.polyline(
+            merged.map((p) => [p.lat, p.lng] as L.LatLngExpression),
+            {
+              color: '#15803d',
+              weight: 3,
+              opacity: 0.85,
+              dashArray: '4, 7',
+              lineCap: 'round',
+            }
+          ).addTo(previewGroup);
+        }
+      }
+    }
+  }, [hoveredActivityKey, doneActivities, hoveredOptionId, pickedOptions, allJapanMode, optionsPreviewOpen, activeDay]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -273,6 +397,16 @@ export const LeafletMapPane: React.FC = () => {
       setTimeout(() => match.marker.openPopup(), 650);
     }
   }, [selectedActivity, allJapanMode]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedOption || allJapanMode) return;
+    map.flyTo([selectedOption.lat, selectedOption.lng], 15, { duration: 0.9 });
+    const match = optionMarkersRef.current.find((m) => m.opt.id === selectedOption.id);
+    if (match) {
+      setTimeout(() => match.marker.openPopup(), 600);
+    }
+  }, [selectedOption, allJapanMode]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -359,10 +493,56 @@ export const LeafletMapPane: React.FC = () => {
         className={mapType === 'roadmap' ? 'sketch-map-warm' : ''}
         style={{ width: '100%', height: '100%', zIndex: 1 }}
       />
+      {optionsPreviewOpen && !allJapanMode && getOptionsForDay(activeDay).length > 0 && (() => {
+        const dayOpts = getOptionsForDay(activeDay);
+        const lastLetter = dayOpts[dayOpts.length - 1]?.letter || 'A';
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              top: '12px',
+              left: '12px',
+              zIndex: 400,
+              pointerEvents: 'none',
+              background: 'rgba(250, 246, 238, 0.94)',
+              border: '1.5px solid #c4b5fd',
+              borderRadius: '999px',
+              padding: '5px 11px',
+              fontSize: '11px',
+              fontFamily: 'sans-serif',
+              fontWeight: 700,
+              color: '#3b0764',
+              boxShadow: '0 3px 10px rgba(30,18,8,0.14)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '7px',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: regionColors[regionMap[activeDay]] || '#c87e18', display: 'inline-block' }} />
+              Stops
+            </span>
+            <span style={{ opacity: 0.4 }}>·</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: '#6d28d9' }}>
+              ◆ A–{lastLetter} Options
+            </span>
+            <span style={{ opacity: 0.4 }}>·</span>
+            <span style={{ color: '#15803d' }}>✓ Picked</span>
+          </div>
+        );
+      })()}
       <div
         className="map-controls-overlay"
         style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '5px', flexWrap: 'wrap', justifyContent: 'flex-end' }}
       >
+        <button
+          onClick={toggleOptionsPreview}
+          className={`map-control-btn ${optionsPreviewOpen ? 'active' : ''}`}
+          style={optionsPreviewOpen ? { background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' } : undefined}
+          title="Toggle candidate option pins (A, B, C…) on the map"
+        >
+          ✨ Options
+        </button>
         <button onClick={() => setAllJapanMode((v) => !v)} className={`map-control-btn ${allJapanMode ? 'active' : ''}`} title="Zoom out to full 19-day Japan route">
           🇯🇵 {allJapanMode ? 'Day View' : 'All Japan'}
         </button>

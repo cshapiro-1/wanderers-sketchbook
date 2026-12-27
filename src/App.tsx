@@ -5,6 +5,8 @@ import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
+import { OptionsNavigatorBar, OptionsJumpBanner, DayOptionsDeck } from '@/components/DayOptionsDeck';
+import { OPTION_DAYS } from '@/data/dayOptions';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
 import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
 
@@ -64,7 +66,7 @@ const AmbientLayer: React.FC = () => {
 };
 
 const Header: React.FC = () => {
-  const { togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin } = useStore();
+  const { togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, optionsPreviewOpen, toggleOptionsPreview } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   return (
@@ -75,6 +77,7 @@ const Header: React.FC = () => {
       </div>
       <div className="header-actions">
         <div className="header-btns-desktop" style={{ gap: '6px' }}>
+          <button className="docs-trigger-btn" onClick={toggleOptionsPreview} title="Toggle Options Preview Pins on Map" style={{ background: optionsPreviewOpen ? '#6d28d9' : undefined, color: optionsPreviewOpen ? '#fff' : undefined, borderColor: optionsPreviewOpen ? '#6d28d9' : undefined }}><span aria-hidden="true">✨</span><span className="btn-label"> Options</span></button>
           <button className="docs-trigger-btn" onClick={toggleWallet} title="Travel Wallet, Confirmations & Taxi Cards" style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810' }}><span aria-hidden="true">🎒</span><span className="btn-label"> Wallet</span></button>
           <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
@@ -96,6 +99,7 @@ const Header: React.FC = () => {
           </div>
         </div>
         <div className="header-btns-mobile">
+          <button className="docs-trigger-btn" onClick={toggleOptionsPreview} title="Toggle Options Preview" style={{ background: optionsPreviewOpen ? '#6d28d9' : undefined, color: optionsPreviewOpen ? '#fff' : undefined, borderColor: optionsPreviewOpen ? '#6d28d9' : undefined }}>✨</button>
           <button className="docs-trigger-btn" onClick={toggleRainMode} title="Rain Mode">{rainMode ? '🌧️' : '☀️'}</button>
           <button className="docs-trigger-btn" onClick={toggleCurrency} title="Currency Converter">💴</button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Phrasebook">言葉</button>
@@ -1715,14 +1719,14 @@ const DayScrollVignette: React.FC<{ acts: Activity[]; day: number }> = ({ acts, 
 
 // ── RAIN MODE ALTERNATIVE SANCTUARIES ─────────────────────────────────────────
 const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: string; icon: string }> = {
-  1:  { title: "Namba Walk Underground City & Dotonbori Covered Arcades", area: "Namba / Osaka", desc: "Walk directly beneath Namba into sheltered kushikatsu counters and neon shopping arcades steps from Caption by Hyatt.", icon: "🏮" },
+  1:  { title: "Namba Walk Underground City & Dotonbori Covered Arcades", area: "Namba / Osaka", desc: "Head down the Midosuji line from Osaka Station Hotel into sheltered kushikatsu counters and neon shopping arcades.", icon: "🏮" },
   2:  { title: "Kobe City Museum & Sannomiya Center Gai Covered Arcade", area: "Kobe", desc: "A 600-meter weatherproof covered shopping street with tea salons, retro kissaten, and sheltered teppanyaki at Misono.", icon: "🛍️" },
-  3:  { title: "Todai-ji Great Buddha Hall & Shinsaibashi Covered Arcade", area: "Nara / Osaka", desc: "The world's largest wooden building protects the 15m bronze Daibutsu, followed by 2km of covered Shinsaibashi shopping.", icon: "🪷" },
-  4:  { title: "Kuromon Covered Market & Nakanoshima Museum of Art", area: "Osaka", desc: "Kuromon Market's 300 sheltered food stalls steps from your hotel plus Osaka's striking modern art museum.", icon: "🎨" },
+  3:  { title: "Osaka Castle Interior & Nakanoshima Museum of Art", area: "Osaka", desc: "Explore Toyotomi Hideyoshi's museum floors indoors, then duck into Osaka's black-box contemporary art museum and covered Shinsaibashi shopping.", icon: "🪷" },
+  4:  { title: "Kuromon Covered Market & Nakanoshima Museum of Art", area: "Osaka", desc: "Kuromon Market's 300 sheltered food stalls plus Osaka's striking modern art museum.", icon: "🎨" },
   5:  { title: "Yamazaki Indoor Tasting Lounge & Teramachi Shotengai", area: "Yamazaki / Kyoto", desc: "Suntory whisky museum library followed by miles of historic covered arcade streets in central Kyoto.", icon: "🥃" },
   6:  { title: "Kyoto National Museum of Modern Art & Hosomi Museum", area: "Okazaki", desc: "Two premier cultural spaces right by Heian Shrine with indoor Japanese gardens and sheltered teahouses.", icon: "🖼️" },
   7:  { title: "Sanjusangen-do 1,001 Golden Statues & Kyoto Station Atrium", area: "Higashiyama", desc: "An endless 120-meter indoor hall of gilded 12th-century deities and sheltered craft galleries.", icon: "✨" },
-  8:  { title: "Nishiki Covered Market, Kennin-ji & RIRAKU Spa", area: "Central Kyoto / Gion", desc: "Five blocks of covered food stalls, twin dragon ceilings on cedar tatami, and warm camellia oil Shiatsu before Kikunoi.", icon: "💆" },
+  8:  { title: "Nishiki Covered Market, Kennin-ji & Ippodo Tea Salon", area: "Central Kyoto / Gion", desc: "Five blocks of covered food stalls, twin dragon ceilings on cedar tatami, and warm matcha at 1717 Ippodo Tea Main Store.", icon: "🍵" },
   9:  { title: "In-Room Suzukake Onsen & Tatami Shiatsu", area: "Gora Kadan", desc: "Watch mountain rain drift across Hakone pines from your private covered terrace stone bath with hot tea and in-room massage.", icon: "♨️" },
   10: { title: "Pola Museum of Art & Hakone Open-Air Picasso Hall", area: "Hakone", desc: "A subterranean glass museum nestled inside a beech forest featuring Monet, Renoir, and sheltered sculpture pavilions.", icon: "🏛️" },
   11: { title: "Ginza Six & Mitsukoshi Depachika", area: "Ginza", desc: "Skip the rain outside by exploring Ginza's underground luxury food halls — gourmet pastries, seasonal fruit, and warm dashi broth counters.", icon: "🏬" },
@@ -1745,8 +1749,6 @@ const downloadIcsCalendar = () => {
     { title: "Ancient Nara Daytrip from Kyoto (Daibutsu & Sika Deer)", start: "20270601T000000Z", end: "20270601T063000Z", desc: "Direct Kintetsu train from Hyatt Place Kyoto — Todai-ji 15m bronze Buddha, 1,200 bowing deer, Kasuga Taisha", loc: "Nara Park, Nara" },
     { title: "Saturday Night: Hozenji Yokocho & Ura-Namba", start: "20270529T093000Z", end: "20270529T123000Z", desc: "Mossy lantern-alley izakayas, takoyaki & Osaka craft sake", loc: "Hozenji Yokocho, Namba, Osaka" },
     { title: "Suntory Yamazaki Tasting & Check-in: Hyatt Place Kyoto", start: "20270530T010000Z", end: "20270530T053000Z", desc: "Whisky tasting en route to Kyoto, then 4 nights at Hyatt Place Kyoto (60k Hyatt pts · $0)", loc: "Hyatt Place Kyoto, Marutamachi" },
-    { title: "Kaiseki at Nakamura (1716)", start: "20270531T103000Z", end: "20270531T130000Z", desc: "300-year-old 3-star Michelin culinary institution near Nishiki", loc: "Nishiki, Kyoto" },
-    { title: "Traditional Shiatsu at RIRAKU Spa & Kikunoi Honten", start: "20270602T063000Z", end: "20270602T140000Z", desc: "Kyoto Shiatsu massage followed by 17-course 3-star farewell kaiseki in Gion", loc: "459 Shimokawaracho, Higashiyama, Kyoto" },
     { title: "Check-in: Gora Kadan — Suzukake Suite (Hakone)", start: "20270603T060000Z", end: "20270603T070000Z", desc: "BOOKED (¥343,400) — Private open-air stone onsen, steam sauna & in-room Kaiseki", loc: "1300 Gora, Hakone, Kanagawa" },
     { title: "Check-in: Tokyo Hotel & Ginza Sushi Omakase", start: "20270605T043000Z", end: "20270605T123000Z", desc: "8-Night Tokyo stay + intimate 8-seat hinoki counter sushi omakase", loc: "Ginza, Tokyo" },
     { title: "Studio Ghibli Museum & Bar High Five", start: "20270609T020000Z", end: "20270609T133000Z", desc: "Miyazaki animation museum in Mitaka & bespoke cocktails with Ueno-san", loc: "Mitaka / Ginza, Tokyo" },
@@ -2702,6 +2704,7 @@ const JournalPane: React.FC = () => {
       <div className="scroll-progress-wrap"><div className="scroll-progress-fill" style={{ width: `${scrollPct}%` }} /></div>
       <div className={animClass} style={{ display: 'flex', flexDirection: 'column', gap: '32px', paddingBottom: '96px' }}>
         <JapanLiveStrip />
+        <OptionsNavigatorBar />
         <div className="region-hero" style={{ background: hero.gradient }}>
           <span className="region-tag">{region} Region</span>
           <h2 className="day-title"><span style={{ color }}>〜</span> {metadata.title}</h2>
@@ -2740,6 +2743,7 @@ const JournalPane: React.FC = () => {
           );
         })()}
         <PhrasebookInline />
+        <OptionsJumpBanner />
         <div className="day-scroll-layout">
           <div className="timeline-container">
             {hotelAnchors[activeDay] && (() => {
@@ -2777,6 +2781,7 @@ const JournalPane: React.FC = () => {
           </div>
           
         </div>
+        <DayOptionsDeck />
         <MealsSection />
         <ReservationsPanel />
       </div>
@@ -3256,7 +3261,7 @@ const flightLegs = [
     arrivalDate: 'Wed, May 26, 2027',
     duration: '1h 20m · Nonstop',
     cabin: 'Economy Class · Same-Terminal Transfer from NH 011',
-    terminal: 'NRT Terminal 1 → Osaka Itami (30 min to Caption by Hyatt Namba)',
+    terminal: 'NRT Terminal 1 → Osaka Itami (25 min to The Osaka Station Hotel)',
     color: '#b84428',
   },
   {
@@ -3452,7 +3457,7 @@ const DocsPage: React.FC = () => {
 };
 
 const DayNav: React.FC = () => {
-  const { activeDay, setActiveDay } = useStore();
+  const { activeDay, setActiveDay, optionsPreviewOpen } = useStore();
   const activeGroup = regionGroups.find(g => g.days.includes(activeDay)) || regionGroups[0];
 
   const h2r = (hex: string, a: number) => {
@@ -3562,9 +3567,26 @@ const DayNav: React.FC = () => {
               style={{
                 '--rc':  activeGroup.color,
                 '--rcg': h2r(activeGroup.color, 0.48),
+                position: 'relative',
               } as React.CSSProperties}
             >
               {d}
+              {optionsPreviewOpen && OPTION_DAYS.includes(d) && (
+                <span
+                  aria-label="Options available"
+                  style={{
+                    position: 'absolute',
+                    top: '-2px',
+                    right: '-2px',
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                    background: '#7c3aed',
+                    border: '1.5px solid #faf6ee',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.28)',
+                  }}
+                />
+              )}
             </button>
           </React.Fragment>
         ))}
