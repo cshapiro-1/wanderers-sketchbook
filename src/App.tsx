@@ -1741,14 +1741,14 @@ const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: str
   7:  { title: "Todai-ji Great Buddha Hall (Indoors) & Kyoto Station Atrium", area: "Nara / Kyoto", desc: "The world's largest wooden building protects the 15m bronze Daibutsu, plus sheltered craft galleries and cafés at Kyoto Station.", icon: "✨" },
   8:  { title: "Nishiki Covered Market, Kennin-ji & Ippodo Tea Salon", area: "Central Kyoto / Gion", desc: "Five blocks of covered food stalls, twin dragon ceilings on cedar tatami, and warm matcha at 1717 Ippodo Tea Main Store.", icon: "🍵" },
   9:  { title: "In-Room Suzukake Onsen & Tatami Shiatsu", area: "Gora Kadan", desc: "Watch mountain rain drift across Hakone pines from your private covered terrace stone bath with hot tea and in-room massage.", icon: "♨️" },
-  10: { title: "Pola Museum of Art & Hakone Open-Air Picasso Hall", area: "Hakone", desc: "A subterranean glass museum nestled inside a beech forest featuring Monet, Renoir, and sheltered sculpture pavilions.", icon: "🏛️" },
+  10: { title: "Hakone Lalique Museum, Pola Museum & Picasso Hall", area: "Hakone", desc: "Art Nouveau glasswork + 1928 Orient Express tea at Lalique, plus Pola's subterranean Monet/Renoir gallery and sheltered Open-Air sculpture halls.", icon: "🏛️" },
   11: { title: "Ginza Six & Mitsukoshi Depachika", area: "Ginza", desc: "Skip the rain outside by exploring Ginza's underground luxury food halls — gourmet pastries, seasonal fruit, and warm dashi broth counters.", icon: "🏬" },
   12: { title: "Tokyo Skytree Solamachi & Sumida Aquarium", area: "East Tokyo", desc: "Over 300 covered shops, dining halls, and indoor ocean galleries beneath Tokyo Skytree.", icon: "🦈" },
   13: { title: "Akihabara Radio Kaikan & Kanda Soba", area: "Akihabara / Kanda", desc: "Multi-floor indoor retro electronics cathedrals, Kappabashi covered sidewalks, and historic 1880 sheltered dining.", icon: "🎮" },
   14: { title: "Omotesando Hills & Kengo Kuma's Nezu Museum", area: "Harajuku / Omotesando", desc: "Tadao Ando's spiral Omotesando Hills complex, sheltered boutique cafes, and Nezu Museum's tranquil glass-walled café.", icon: "☕" },
   15: { title: "Studio Ghibli Museum & Harmonica Yokocho Arcades", area: "Mitaka / Kichijoji", desc: "Hayao Miyazaki's whimsical indoor animation mansion followed by covered post-war alleyways in Kichijoji.", icon: "🎨" },
-  16: { title: "Daikanyama T-Site & Roppongi Hills Mori Art Museum", area: "Daikanyama / Roppongi", desc: "Sheltered architectural bookstore labyrinth followed by 53rd-floor contemporary art galleries overlooking the skyline.", icon: "📚" },
-  17: { title: "Isetan Shinjuku B1/B2 Food Hall & Seiko Museum", area: "Shinjuku / Ginza", desc: "Japan's most celebrated subterranean food market followed by Grand Seiko horology gallery floors under glass.", icon: "🍰" },
+  16: { title: "teamLab Borderless, Yushukan/Showa-kan & Mori Art", area: "Azabudai / Chiyoda / Roppongi", desc: "All-indoor powerhouse: Azabudai Hills digital art, contrasting WWII museums at Kudanshita, Daikanyama T-Site & 53F Mori Art views.", icon: "📚" },
+  17: { title: "Nakano Broadway & Isetan Shinjuku B2 Food Hall", area: "Nakano / Shinjuku", desc: "Four floors of covered vintage anime/manga & watches (Jackroad) plus Japan's most celebrated subterranean food hall.", icon: "🍰" },
   18: { title: "Ginza Six, Seiko Museum & Mitsukoshi Depachika", area: "Ginza", desc: "Six floors of Japanese horology under glass, Itoya's 12-floor flagship stationery store, and Ginza's legendary underground food halls.", icon: "⌚" },
   19: { title: "Narita Express & ANA Business Lounge (Terminal 1)", area: "Transit", desc: "Completely sheltered rail transit straight into Narita Terminal 1 for ANA's made-to-order noodle bar and draft beer before NH012.", icon: "🚄" },
 };
@@ -1879,7 +1879,7 @@ const CurrencyBurnModal: React.FC = () => {
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #c87e18" }}>
               <div>
                 <strong style={{ color: "#1e1208" }}>Tokyo (8 Nights · Jun 5–13): Luxury Hotel (TBD)</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>TO BOOK · Ginza / Toranomon · Use 2026 $200 Amex FHR credit before Dec 31</div>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOK JAN 2027 · Triggers 1H 2027 -$300 Amex Platinum Hotel Credit (Osaka captured 2H 2026 -$300!)</div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontWeight: 700, color: "#c87e18" }}>Cash</div>
@@ -1890,7 +1890,7 @@ const CurrencyBurnModal: React.FC = () => {
           <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #e0d8c8", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Total Hyatt Points Used: <strong>60,000 / 114,330 pts</strong> (54,330 left for Tokyo/future!)</div>
-              <div style={{ fontSize: "12px", color: "#4a8a4a" }}>Saved on 8 Kansai Nights + Hilton/Amex Preserved for Future Trip</div>
+              <div style={{ fontSize: "12px", color: "#4a8a4a" }}>Kyoto 100% on Hyatt pts · 54,330 Hyatt pts + incoming 5x Amex Flight/Hotel pts ready for Tokyo!</div>
             </div>
             <div style={{ textAlign: "right" }}>
               <div style={{ fontSize: "11px", textTransform: "uppercase", color: "#999", fontWeight: 600 }}>Est. Out-of-Pocket Hotels</div>
