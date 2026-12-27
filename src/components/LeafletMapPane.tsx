@@ -18,9 +18,9 @@ const getPinIconHtml = (type: string, color: string, num?: number, done = false,
   return `<div style="width:28px;height:36px;filter:drop-shadow(0 2px 3px rgba(30,18,8,0.35));${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="28" height="36"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="${pinColor}" stroke="#fff" stroke-width="1.2"/>${label}</svg></div>`;
 };
 
-const SKETCH_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+const SKETCH_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
 const SAT_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-const SAT_LABELS_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png';
+const SAT_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 
 export const LeafletMapPane: React.FC = () => {
   const { activeDay, selectedActivity, hoveredActivityKey, doneActivities, storyDay, storyStep } = useStore();
@@ -88,9 +88,8 @@ export const LeafletMapPane: React.FC = () => {
     tileGroup.clearLayers();
     if (mapType === 'roadmap') {
       L.tileLayer(SKETCH_TILE_URL, {
-        maxZoom: 19,
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri',
       }).addTo(tileGroup);
     } else {
       L.tileLayer(SAT_TILE_URL, {
@@ -98,8 +97,7 @@ export const LeafletMapPane: React.FC = () => {
         attribution: 'Tiles &copy; Esri',
       }).addTo(tileGroup);
       L.tileLayer(SAT_LABELS_URL, {
-        maxZoom: 19,
-        subdomains: 'abcd',
+        maxZoom: 18,
         opacity: 0.9,
       }).addTo(tileGroup);
     }
