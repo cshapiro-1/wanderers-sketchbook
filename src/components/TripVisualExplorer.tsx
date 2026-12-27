@@ -344,29 +344,27 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '14px' }}>
             {[
               {
-                city: 'Osaka, Kobe & Nara',
+                city: 'Osaka & Kobe',
                 days: 'Days 1–4',
                 color: '#b84428',
                 items: [
-                  { name: 'Todai-ji Temple & Great Buddha', day: 3, detail: 'Day 3 · Colossal 15m 8th-century bronze Daibutsu' },
-                  { name: 'Nara Park (Bowing Sika Deer)', day: 3, detail: 'Day 3 · 1,200 free-roaming sacred deer' },
-                  { name: 'Kasuga Taisha Lantern Shrine', day: 3, detail: 'Day 3 · Thousands of bronze & stone lanterns' },
-                  { name: 'Osaka Castle & Nishinomaru Garden', day: 4, detail: 'Day 4 · Hideyoshi’s stone ramparts & moat gardens' },
+                  { name: 'Osaka Castle & Nishinomaru Garden', day: 3, detail: 'Day 3 · Hideyoshi’s stone ramparts & moat gardens' },
+                  { name: 'Nakanoshima Museum of Art & River Walk', day: 3, detail: 'Day 3 · Iconic black-box art museum & riverfront cafés' },
+                  { name: 'Nakazakicho Retro Alleys & Umeda Sky', day: 4, detail: 'Day 4 · Pre-war wooden indie cafés beside Umeda' },
                   { name: 'Kobe Kitano Hillside Quarter', day: 2, detail: 'Day 2 · Historic merchant district above Kobe Harbor' },
                 ],
               },
               {
-                city: 'Kyoto',
+                city: 'Kyoto & Nara',
                 days: 'Days 5–8',
                 color: '#7a4a88',
                 items: [
                   { name: 'Higashiyama (Sannen-zaka & Ninenzaka)', day: 5, detail: 'Day 5 · Preserved wooden machiya & Yasaka Pagoda' },
                   { name: 'Fushimi Inari Taisha (Dusk Hike)', day: 5, detail: 'Day 5 · 10,000 vermillion torii gates at sunset' },
                   { name: 'Ginkaku-ji, Philosopher’s Path & Nanzen-ji', day: 6, detail: 'Day 6 · Silver Pavilion, canal walk & brick aqueduct' },
-                  { name: 'Arashiyama Bamboo Grove & Tenryu-ji', day: 7, detail: 'Day 7 · Early morning bamboo & 14th-century garden' },
-                  { name: 'Ryoan-ji & Kinkaku-ji Golden Pavilion', day: 7, detail: 'Day 7 · Iconic 15-stone Zen garden & gold-leaf pond' },
-                  { name: 'Sanjusangen-do (1,001 Statues)', day: 7, detail: 'Day 7 · 120m hall of gilded 12th-century Kannon' },
-                  { name: 'Kyoto Imperial Palace & Gion Canal', day: 8, detail: 'Day 8 · Pine gravel park across from Hyatt Place + twilight Gion' },
+                  { name: 'Nara Daytrip: Todai-ji, Sika Deer & Kasuga Taisha', day: 7, detail: 'Day 7 · Direct Kintetsu train from Hyatt Place Kyoto' },
+                  { name: 'Arashiyama Bamboo Grove & Tenryu-ji', day: 8, detail: 'Day 8 · Early morning bamboo & 14th-century garden' },
+                  { name: 'Ryoan-ji, Kinkaku-ji & Sanjusangen-do', day: 8, detail: 'Day 8 · 15-stone Zen garden, Gold Pavilion & 1,001 statues' },
                 ],
               },
               {
