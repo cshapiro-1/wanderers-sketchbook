@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import type { UserEdits, Reservation, DocEntry, Activity } from "@/types";
 import type { FieldGuideCategory, FieldGuideCity } from "@/data/fieldGuide";
+import type { GuideCategory } from "@/data/dayGuide";
 
 const EDITS_KEY = "wanderer_edits_v2";
 const RESERVATIONS_KEY = "wanderer_reservations_v2";
@@ -66,6 +67,14 @@ export interface TravelStore {
   setFieldGuideCategory: (cat: FieldGuideCategory | "all") => void;
   toggleSavedPinsOnMap: () => void;
   focusFieldSpot: (spot: { id: string; lat: number; lng: number } | null) => void;
+  dayGuideCategory: GuideCategory | "all";
+  showAreaPinsOnMap: boolean;
+  hoveredGuideId: string | null;
+  selectedGuideSpot: { id: string; lat: number; lng: number } | null;
+  setDayGuideCategory: (cat: GuideCategory | "all") => void;
+  toggleAreaPinsOnMap: () => void;
+  hoverGuideItem: (id: string | null) => void;
+  selectGuideItem: (id: string, lat: number, lng: number) => void;
   setActiveDay: (day: number) => void;
   toggleEditMode: () => void;
   togglePhrasebook: () => void;
@@ -133,9 +142,22 @@ export const useStore = create<TravelStore>((set) => ({
   setFieldGuideCategory: (cat) => set({ fieldGuideCategory: cat }),
   toggleSavedPinsOnMap: () => set((s) => ({ showSavedPinsOnMap: !s.showSavedPinsOnMap, focusedFieldSpot: null })),
   focusFieldSpot: (spot) => set(() => spot
-    ? { focusedFieldSpot: spot, showSavedPinsOnMap: true, selectedActivity: null }
+    ? { focusedFieldSpot: spot, showSavedPinsOnMap: true, selectedActivity: null, selectedGuideSpot: null }
     : { focusedFieldSpot: null }
   ),
+  dayGuideCategory: "all",
+  showAreaPinsOnMap: true,
+  hoveredGuideId: null,
+  selectedGuideSpot: null,
+  setDayGuideCategory: (cat) => set({ dayGuideCategory: cat }),
+  toggleAreaPinsOnMap: () => set((s) => ({ showAreaPinsOnMap: !s.showAreaPinsOnMap, selectedGuideSpot: null })),
+  hoverGuideItem: (id) => set({ hoveredGuideId: id }),
+  selectGuideItem: (id, lat, lng) => set((s) => ({
+    selectedActivity: null,
+    focusedFieldSpot: null,
+    showAreaPinsOnMap: true,
+    selectedGuideSpot: s.selectedGuideSpot?.id === id ? null : { id, lat, lng },
+  })),
   aiPlannerOpen: false,
   aiSuggestions: getLS(AI_KEY, {}),
   toggleAIPlanner: () => set((s) => ({ aiPlannerOpen: !s.aiPlannerOpen })),
@@ -158,8 +180,8 @@ export const useStore = create<TravelStore>((set) => ({
     if (typeof window !== 'undefined') { try { localStorage.setItem(AI_KEY, JSON.stringify(next)); } catch {} }
     return { aiSuggestions: next };
   }),
-  setActiveDay: (day) => set({ activeDay: day, selectedActivity: null, focusedFieldSpot: null }),
-  selectActivity: (key, lat, lng) => set((s) => ({ focusedFieldSpot: null, selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
+  setActiveDay: (day) => set({ activeDay: day, dayGuideCategory: "all", selectedActivity: null, selectedGuideSpot: null, focusedFieldSpot: null }),
+  selectActivity: (key, lat, lng) => set((s) => ({ focusedFieldSpot: null, selectedGuideSpot: null, selectedActivity: s.selectedActivity?.key === key ? null : { key, lat, lng } })),
   hoverActivity: (key) => set({ hoveredActivityKey: key }),
   toggleDone: (key) => set((state) => {
     const next = { ...state.doneActivities, [key]: !state.doneActivities[key] };

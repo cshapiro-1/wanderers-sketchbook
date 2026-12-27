@@ -3,9 +3,9 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useStore } from '@/store/ui';
 import { activities } from '@/data/activities';
+import { GUIDE_CATEGORY_MAP, getDayGuide, type GuideItem } from '@/data/dayGuide';
 import {
   FIELD_GUIDE_CATEGORY_MAP,
-  getCitiesForDay,
   getSpotsForDay,
   type FieldGuideSpot,
 } from '@/data/fieldGuide';
@@ -13,19 +13,6 @@ import { hotelAnchors, regionColors, regionMap, typeIcon, typeLabel } from '@/co
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-const getSavedSpotPinHtml = (icon: string, color: string, highlighted = false) => {
-  const scale = highlighted ? 'transform: scale(1.25); box-shadow: 0 4px 12px rgba(0,0,0,0.38);' : 'box-shadow: 0 2px 6px rgba(0,0,0,0.28);';
-  return `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:transform 0.16s ease;${scale}">${icon}</div>`;
-};
-
-const CITY_LABELS: Record<string, string> = {
-  osaka: 'Osaka',
-  kyoto: 'Kyoto',
-  nara: 'Nara',
-  hakone: 'Hakone',
-  tokyo: 'Tokyo',
-};
 
 const getPinIconHtml = (type: string, color: string, num?: number, done = false, bouncing = false) => {
   const anim = bouncing ? 'transform: translateY(-6px) scale(1.12); transition: transform 0.2s ease;' : 'transition: transform 0.2s ease;';
@@ -37,7 +24,17 @@ const getPinIconHtml = (type: string, color: string, num?: number, done = false,
   const label = isHotel
     ? '<text x="14" y="12.5" font-size="9.5" font-family="Georgia,serif" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">H</text>'
     : (num !== undefined ? `<text x="14" y="12.5" font-size="9" font-family="Georgia,serif" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">${num}</text>` : '');
-  return `<div style="width:28px;height:36px;filter:drop-shadow(0 2px 3px rgba(30,18,8,0.35));${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="28" height="36"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="${pinColor}" stroke="#fff" stroke-width="1.2"/>${label}</svg></div>`;
+  return `<div style="width:30px;height:38px;filter:drop-shadow(0 2px 4px rgba(30,18,8,0.4));${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="30" height="38"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="${pinColor}" stroke="#fff" stroke-width="1.4"/>${label}</svg></div>`;
+};
+
+const getCirclePinHtml = (icon: string, color: string, highlighted = false, done = false) => {
+  if (done) {
+    return `<div style="width:28px;height:28px;border-radius:50%;background:#b82820;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-family:serif;font-weight:900;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.28);">済</div>`;
+  }
+  const scale = highlighted
+    ? 'transform: translateY(-4px) scale(1.26); box-shadow: 0 5px 14px rgba(0,0,0,0.38);'
+    : 'box-shadow: 0 2px 6px rgba(0,0,0,0.26);';
+  return `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:transform 0.16s ease, box-shadow 0.16s ease;${scale}">${icon}</div>`;
 };
 
 const SKETCH_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
@@ -60,6 +57,11 @@ export const LeafletMapPane: React.FC = () => {
     doneActivities,
     storyDay,
     storyStep,
+    dayGuideCategory,
+    showAreaPinsOnMap,
+    toggleAreaPinsOnMap,
+    hoveredGuideId,
+    selectedGuideSpot,
     showSavedPinsOnMap,
     toggleSavedPinsOnMap,
     focusedFieldSpot,
@@ -73,6 +75,7 @@ export const LeafletMapPane: React.FC = () => {
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
+  const areaGuideGroupRef = useRef<L.LayerGroup | null>(null);
   const savedPinsGroupRef = useRef<L.LayerGroup | null>(null);
   const gpsGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Array<{
@@ -82,6 +85,7 @@ export const LeafletMapPane: React.FC = () => {
     color: string;
     seq?: number;
   }>>([]);
+  const areaGuideMarkersRef = useRef<Array<{ marker: L.Marker; item: GuideItem }>>([]);
   const savedMarkersRef = useRef<Array<{ marker: L.Marker; spot: FieldGuideSpot }>>([]);
   const prevDayRef = useRef(activeDay);
 
@@ -107,11 +111,13 @@ export const LeafletMapPane: React.FC = () => {
     L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const tileGroup = L.layerGroup().addTo(map);
     const overlayGroup = L.layerGroup().addTo(map);
+    const areaGuideGroup = L.layerGroup().addTo(map);
     const savedPinsGroup = L.layerGroup().addTo(map);
     const gpsGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     tileGroupRef.current = tileGroup;
     overlayGroupRef.current = overlayGroup;
+    areaGuideGroupRef.current = areaGuideGroup;
     savedPinsGroupRef.current = savedPinsGroup;
     gpsGroupRef.current = gpsGroup;
 
@@ -126,6 +132,7 @@ export const LeafletMapPane: React.FC = () => {
       mapRef.current = null;
       tileGroupRef.current = null;
       overlayGroupRef.current = null;
+      areaGuideGroupRef.current = null;
       savedPinsGroupRef.current = null;
       gpsGroupRef.current = null;
     };
@@ -153,7 +160,7 @@ export const LeafletMapPane: React.FC = () => {
     }
   }, [mapType]);
 
-  // Render either All-Japan Journey Overview OR activeDay route pins
+  // Effect 1: Render Hotel + Locked-In Anchor pins & fit bounds using anchors + non-excluded Area Guide spots
   useEffect(() => {
     const map = mapRef.current;
     const overlayGroup = overlayGroupRef.current;
@@ -200,7 +207,8 @@ export const LeafletMapPane: React.FC = () => {
     const dayActs = activities[activeDay] || [];
     const hotel = hotelAnchors[activeDay];
     const segColor = regionColors[regionMap[activeDay]] || '#c87e18';
-    const points: L.LatLngExpression[] = [];
+    const anchorPoints: L.LatLngExpression[] = [];
+    const boundsPoints: L.LatLngExpression[] = [];
 
     let pinSeq = 0;
 
@@ -214,38 +222,37 @@ export const LeafletMapPane: React.FC = () => {
       actKey: string,
       extra: { time?: string; duration?: string; desc?: string } = {}
     ) => {
-      points.push([lat, lng]);
+      anchorPoints.push([lat, lng]);
+      boundsPoints.push([lat, lng]);
       const seq = isHotelPin ? undefined : ++pinSeq;
       const isDone = Boolean(actKey && actKey !== 'hotel' && doneActivities[actKey]);
       const icon = L.divIcon({
         className: 'sketch-pin-icon',
         html: getPinIconHtml(type, color, seq, isDone, false),
-        iconSize: [28, 36],
-        iconAnchor: [14, 34],
-        popupAnchor: [0, -32],
+        iconSize: [30, 38],
+        iconAnchor: [15, 36],
+        popupAnchor: [0, -34],
       });
 
-      const escapedTitle = title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       const rawDesc = extra.desc || '';
-      const shortDesc = rawDesc.length > 140 ? rawDesc.slice(0, 140) + '…' : rawDesc;
-      const escapedDesc = shortDesc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const shortDesc = rawDesc.length > 145 ? rawDesc.slice(0, 145) + '…' : rawDesc;
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit`;
 
       const popupHtml = `
-        <div style="font-family:Georgia,serif;max-width:235px;line-height:1.45;color:#2a1a0a">
+        <div style="font-family:Georgia,serif;max-width:240px;line-height:1.45;color:#2a1a0a">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-            <span style="font-size:14px">${typeIcon[type] || '📍'}</span>
-            <span style="font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#9a8870;font-family:sans-serif">${typeLabel[type] || type}</span>
+            <span style="font-size:13px">${isHotelPin ? '🏨' : '🔒'}</span>
+            <span style="font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:${isHotelPin ? '#7a3018' : segColor};font-family:sans-serif">${isHotelPin ? 'Home Base Hotel' : 'Locked-In Anchor · ' + (typeLabel[type] || type)}</span>
           </div>
-          <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapedTitle}</div>
-          ${extra.time ? `<div style="font-size:10.5px;color:#8a7a68;font-family:sans-serif;margin-bottom:5px">${extra.time}${extra.duration ? ' · ' + extra.duration : ''}</div>` : ''}
-          ${escapedDesc ? `<div style="font-size:11px;color:#5a4a38;margin-bottom:7px">${escapedDesc}</div>` : ''}
+          <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapeHtml(title)}</div>
+          ${extra.time ? `<div style="font-size:10.5px;color:#8a7a68;font-family:sans-serif;margin-bottom:5px">${escapeHtml(extra.time)}${extra.duration ? ' · ' + escapeHtml(extra.duration) : ''}</div>` : ''}
+          ${shortDesc ? `<div style="font-size:11px;color:#5a4a38;margin-bottom:7px">${escapeHtml(shortDesc)}</div>` : ''}
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${segColor};text-decoration:none;border-bottom:1px solid ${segColor}55">🧭 Transit Directions ↗</a>
         </div>
       `;
 
-      const marker = L.marker([lat, lng], { icon, title }).addTo(overlayGroup);
-      marker.bindPopup(popupHtml, { maxWidth: 260, closeButton: true });
+      const marker = L.marker([lat, lng], { icon, title, zIndexOffset: isHotelPin ? 300 : 350 }).addTo(overlayGroup);
+      marker.bindPopup(popupHtml, { maxWidth: 265, closeButton: true });
       markersRef.current.push({ marker, actKey, type, color, seq });
     };
 
@@ -260,30 +267,83 @@ export const LeafletMapPane: React.FC = () => {
       });
     });
 
-    const routePts: L.LatLngExpression[] = [...points];
-    if (hotel && hotel.loop && points.length > 1) {
-      routePts.push([hotel.lat, hotel.lng]);
-    }
-
-    if (routePts.length > 1) {
-      L.polyline(routePts, {
+    if (anchorPoints.length > 1) {
+      L.polyline(anchorPoints, {
         color: segColor,
         weight: 3,
-        opacity: 0.72,
+        opacity: 0.78,
         dashArray: '8, 7',
         lineCap: 'round',
       }).addTo(overlayGroup);
     }
 
-    if (points.length === 1) {
-      map.setView(points[0], 14, { animate: true });
-    } else if (points.length > 1) {
-      const bounds = L.latLngBounds(points);
-      map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
+    // Include non-excluded Area Guide spots in fitBounds so open days frame their exact neighborhood cleanly
+    const guideItems = getDayGuide(activeDay).items;
+    guideItems.forEach((item) => {
+      if (!item.excludeFromBounds) {
+        boundsPoints.push([item.lat, item.lng]);
+      }
+    });
+
+    if (boundsPoints.length === 1) {
+      map.setView(boundsPoints[0], 14, { animate: true });
+    } else if (boundsPoints.length > 1) {
+      map.fitBounds(L.latLngBounds(boundsPoints), { padding: [55, 55], maxZoom: 15, animate: true });
     }
   }, [activeDay, allJapanMode]);
 
-  // Opt-in Saved Pins overlay (separate layer so toggling never zooms out day route)
+  // Effect 2: Today's Area Guide category pins (live-synced with dayGuideCategory; NO fitBounds so filter never jumps!)
+  useEffect(() => {
+    const group = areaGuideGroupRef.current;
+    if (!group) return;
+    group.clearLayers();
+    areaGuideMarkersRef.current = [];
+    if (!showAreaPinsOnMap || allJapanMode) return;
+
+    const items = getDayGuide(activeDay).items.filter(
+      (i) => dayGuideCategory === 'all' || i.category === dayGuideCategory
+    );
+
+    items.forEach((item) => {
+      const cat = GUIDE_CATEGORY_MAP[item.category];
+      const pinIcon = item.pinIcon || cat.icon;
+      const isDone = doneActivities[`guide_${item.id}`] === true;
+      const isHi = hoveredGuideId === item.id || selectedGuideSpot?.id === item.id;
+      const icon = L.divIcon({
+        className: 'sketch-pin-icon',
+        html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone),
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -16],
+      });
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=transit`;
+      const srcPill =
+        item.source === 'maddy'
+          ? `<span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:#9f1239">📍 Maddy's Map</span>`
+          : item.source === 'dinner_idea'
+          ? `<span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:#5b21b6">⭐ Dinner Idea</span>`
+          : '';
+      const popupHtml = `
+        <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
+            <span style="background:${cat.color};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px">${pinIcon} ${escapeHtml(cat.shortLabel)}</span>
+            ${srcPill}
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(item.title)}</div>
+          <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:4px">${escapeHtml(item.neighborhood)} · ${escapeHtml(item.price)} · ${escapeHtml(item.resNote)}</div>
+          ${item.timingTip ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">⏰ ${escapeHtml(item.timingTip)}</div>` : ''}
+          ${item.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:800;color:#78350f;background:#fde68a;border:1px solid #f59e0b;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">📝 "${escapeHtml(item.maddyNote)}"</div>` : ''}
+          <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(item.desc)}</div>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${cat.color};text-decoration:none;border-bottom:1px solid ${cat.color}55">🧭 Transit Directions ↗</a>
+        </div>
+      `;
+      const marker = L.marker([item.lat, item.lng], { icon, title: item.title, zIndexOffset: isHi ? 600 : 140 }).addTo(group);
+      marker.bindPopup(popupHtml, { maxWidth: 270, closeButton: true });
+      areaGuideMarkersRef.current.push({ marker, item });
+    });
+  }, [activeDay, allJapanMode, showAreaPinsOnMap, dayGuideCategory]);
+
+  // Optional All-City Saved Pins overlay (from All-Japan Field Guide modal)
   useEffect(() => {
     const savedGroup = savedPinsGroupRef.current;
     if (!savedGroup) return;
@@ -296,18 +356,17 @@ export const LeafletMapPane: React.FC = () => {
       const cat = FIELD_GUIDE_CATEGORY_MAP[spot.category];
       const icon = L.divIcon({
         className: 'sketch-pin-icon',
-        html: getSavedSpotPinHtml(cat.icon, cat.color, focusedFieldSpot?.id === spot.id),
+        html: getCirclePinHtml(cat.icon, cat.color, focusedFieldSpot?.id === spot.id, false),
         iconSize: [28, 28],
         iconAnchor: [14, 14],
         popupAnchor: [0, -16],
       });
-      const srcPill = spot.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Kyoto Dinner Idea';
       const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=transit`;
       const popupHtml = `
         <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
             <span style="background:${cat.color};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px">${cat.icon} ${escapeHtml(cat.shortLabel)}</span>
-            <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:${spot.source === 'maddy' ? '#9f1239' : '#5b21b6'}">${srcPill}</span>
+            <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:${spot.source === 'maddy' ? '#9f1239' : '#5b21b6'}">${spot.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Kyoto Dinner Idea'}</span>
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(spot.name)}</div>
           <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(spot.neighborhood)} · ${escapeHtml(spot.price)} · ${escapeHtml(spot.resNote)}</div>
@@ -316,12 +375,13 @@ export const LeafletMapPane: React.FC = () => {
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${cat.color};text-decoration:none;border-bottom:1px solid ${cat.color}55">🧭 Transit Directions ↗</a>
         </div>
       `;
-      const marker = L.marker([spot.lat, spot.lng], { icon, title: spot.name, zIndexOffset: 150 }).addTo(savedGroup);
+      const marker = L.marker([spot.lat, spot.lng], { icon, title: spot.name, zIndexOffset: 160 }).addTo(savedGroup);
       marker.bindPopup(popupHtml, { maxWidth: 270, closeButton: true });
       savedMarkersRef.current.push({ marker, spot });
     });
   }, [activeDay, allJapanMode, showSavedPinsOnMap]);
 
+  // Effect 3: Hover & Done icon updates (ZERO fitBounds!)
   useEffect(() => {
     if (allJapanMode) return;
     markersRef.current.forEach(({ marker, actKey, type, color, seq }) => {
@@ -331,26 +391,55 @@ export const LeafletMapPane: React.FC = () => {
         L.divIcon({
           className: 'sketch-pin-icon',
           html: getPinIconHtml(type, color, seq, isDone, isHovered),
-          iconSize: [28, 36],
-          iconAnchor: [14, 34],
-          popupAnchor: [0, -32],
+          iconSize: [30, 38],
+          iconAnchor: [15, 36],
+          popupAnchor: [0, -34],
         })
       );
-      if (isHovered) marker.setZIndexOffset(500);
-      else marker.setZIndexOffset(0);
+      marker.setZIndexOffset(isHovered ? 620 : type === 'hotel' ? 300 : 350);
     });
-  }, [hoveredActivityKey, doneActivities, allJapanMode]);
 
+    areaGuideMarkersRef.current.forEach(({ marker, item }) => {
+      const cat = GUIDE_CATEGORY_MAP[item.category];
+      const pinIcon = item.pinIcon || cat.icon;
+      const isDone = doneActivities[`guide_${item.id}`] === true;
+      const isHi = hoveredGuideId === item.id || selectedGuideSpot?.id === item.id;
+      marker.setIcon(
+        L.divIcon({
+          className: 'sketch-pin-icon',
+          html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone),
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -16],
+        })
+      );
+      marker.setZIndexOffset(isHi ? 600 : 140);
+    });
+  }, [hoveredActivityKey, hoveredGuideId, selectedGuideSpot, doneActivities, allJapanMode]);
+
+  // Effect 4: Fly to selected anchor
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !selectedActivity || allJapanMode) return;
-    map.flyTo([selectedActivity.lat, selectedActivity.lng], 15, { duration: 1.0 });
+    map.flyTo([selectedActivity.lat, selectedActivity.lng], 15, { duration: 0.9 });
     const match = markersRef.current.find((m) => m.actKey === selectedActivity.key);
     if (match) {
-      setTimeout(() => match.marker.openPopup(), 650);
+      setTimeout(() => match.marker.openPopup(), 550);
     }
   }, [selectedActivity, allJapanMode]);
 
+  // Effect 5: Fly to selected Area Guide spot
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedGuideSpot || allJapanMode) return;
+    map.flyTo([selectedGuideSpot.lat, selectedGuideSpot.lng], 15, { duration: 0.9 });
+    const match = areaGuideMarkersRef.current.find((m) => m.item.id === selectedGuideSpot.id);
+    if (match) {
+      setTimeout(() => match.marker.openPopup(), 550);
+    }
+  }, [selectedGuideSpot, allJapanMode, showAreaPinsOnMap, dayGuideCategory, activeDay]);
+
+  // Fly to focused spot from All-Japan Field Guide modal
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !focusedFieldSpot || allJapanMode) return;
@@ -360,13 +449,13 @@ export const LeafletMapPane: React.FC = () => {
       marker.setIcon(
         L.divIcon({
           className: 'sketch-pin-icon',
-          html: getSavedSpotPinHtml(cat.icon, cat.color, hi),
+          html: getCirclePinHtml(cat.icon, cat.color, hi, false),
           iconSize: [28, 28],
           iconAnchor: [14, 14],
           popupAnchor: [0, -16],
         })
       );
-      marker.setZIndexOffset(hi ? 650 : 150);
+      marker.setZIndexOffset(hi ? 650 : 160);
     });
     map.flyTo([focusedFieldSpot.lat, focusedFieldSpot.lng], 15, { duration: 0.9 });
     const match = savedMarkersRef.current.find((m) => m.spot.id === focusedFieldSpot.id);
@@ -379,10 +468,11 @@ export const LeafletMapPane: React.FC = () => {
     const map = mapRef.current;
     if (!map || storyDay === null) return;
     const acts = activities[storyDay] || [];
-    const act = acts[storyStep];
-    if (act && act.lat && act.lng) {
+    const fallback = getDayGuide(storyDay).items;
+    const item = acts.length > 0 ? acts[storyStep] : fallback[storyStep];
+    if (item && item.lat && item.lng) {
       setAllJapanMode(false);
-      map.flyTo([act.lat, act.lng], 15, { duration: 1.1 });
+      map.flyTo([item.lat, item.lng], 15, { duration: 1.0 });
     }
   }, [storyDay, storyStep]);
 
@@ -414,18 +504,24 @@ export const LeafletMapPane: React.FC = () => {
 
   const openDayInGoogleMaps = () => {
     const dayActs = activities[activeDay] || [];
-    if (!dayActs.length) return;
+    const guideFallback = getDayGuide(activeDay).items.filter((i) => !i.excludeFromBounds);
+    const pts = dayActs.length > 0
+      ? dayActs.map((a) => ({ lat: a.lat, lng: a.lng }))
+      : guideFallback.slice(0, 6).map((g) => ({ lat: g.lat, lng: g.lng }));
+    if (!pts.length) return;
     const origin = hotelAnchors[activeDay]
       ? `${hotelAnchors[activeDay]!.lat},${hotelAnchors[activeDay]!.lng}`
-      : `${dayActs[0].lat},${dayActs[0].lng}`;
-    const dest = `${dayActs[dayActs.length - 1].lat},${dayActs[dayActs.length - 1].lng}`;
-    const waypoints = dayActs
-      .slice(0, -1)
-      .map((a) => `${a.lat},${a.lng}`)
-      .join('|');
+      : `${pts[0].lat},${pts[0].lng}`;
+    const dest = `${pts[pts.length - 1].lat},${pts[pts.length - 1].lng}`;
+    const waypoints = pts.slice(0, -1).map((a) => `${a.lat},${a.lng}`).join('|');
     const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ''}&travelmode=transit`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
+
+  const anchorCount = (activities[activeDay] || []).length;
+  const visibleGuideCount = showAreaPinsOnMap
+    ? getDayGuide(activeDay).items.filter((i) => dayGuideCategory === 'all' || i.category === dayGuideCategory).length
+    : 0;
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', isolation: 'isolate', zIndex: 1 }}>
@@ -460,43 +556,54 @@ export const LeafletMapPane: React.FC = () => {
         className={mapType === 'roadmap' ? 'sketch-map-warm' : ''}
         style={{ width: '100%', height: '100%', zIndex: 1 }}
       />
-      {showSavedPinsOnMap && !allJapanMode && (() => {
-        const spots = getSpotsForDay(activeDay);
-        const cityLabel = getCitiesForDay(activeDay).map((c) => CITY_LABELS[c] || c).join(' & ');
-        return (
-          <div
-            style={{
-              position: 'absolute',
-              top: '12px',
-              left: '12px',
-              zIndex: 400,
-              pointerEvents: 'none',
-              background: 'rgba(250, 246, 238, 0.94)',
-              border: '1.5px solid #c4b5fd',
-              borderRadius: '999px',
-              padding: '5px 11px',
-              fontSize: '11px',
-              fontFamily: 'sans-serif',
-              fontWeight: 700,
-              color: '#3b0764',
-              boxShadow: '0 3px 10px rgba(30,18,8,0.14)',
-            }}
-          >
-            📍 Showing {spots.length} saved spots for {cityLabel}
-          </div>
-        );
-      })()}
+      {!allJapanMode && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '12px',
+            left: '12px',
+            zIndex: 400,
+            pointerEvents: 'none',
+            background: 'rgba(250, 246, 238, 0.94)',
+            border: '1px solid #d8cbb8',
+            borderRadius: '999px',
+            padding: '5px 11px',
+            fontSize: '11px',
+            fontFamily: 'sans-serif',
+            fontWeight: 700,
+            color: '#2a1a0a',
+            boxShadow: '0 3px 10px rgba(30,18,8,0.12)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+          }}
+        >
+          <span><strong style={{ color: '#7a3018' }}>H</strong> Hotel</span>
+          <span style={{ opacity: 0.35 }}>·</span>
+          <span>● {anchorCount} Locked</span>
+          <span style={{ opacity: 0.35 }}>·</span>
+          <span style={{ color: '#5b21b6' }}>📍 {visibleGuideCount} Area Spots</span>
+        </div>
+      )}
       <div
         className="map-controls-overlay"
         style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '5px', flexWrap: 'wrap', justifyContent: 'flex-end' }}
       >
         <button
+          onClick={toggleAreaPinsOnMap}
+          className={`map-control-btn ${showAreaPinsOnMap ? 'active' : ''}`}
+          style={showAreaPinsOnMap ? { background: '#2a1810', color: '#fff', borderColor: '#2a1810' } : undefined}
+          title="Toggle Today's Area Guide category pins"
+        >
+          📍 Area Pins
+        </button>
+        <button
           onClick={toggleSavedPinsOnMap}
           className={`map-control-btn ${showSavedPinsOnMap ? 'active' : ''}`}
           style={showSavedPinsOnMap ? { background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' } : undefined}
-          title="Toggle Maddy's saved nearby pins on the map"
+          title="Toggle all saved city-wide Field Guide pins"
         >
-          📍 Saved Pins
+          All City Pins
         </button>
         <button onClick={() => setAllJapanMode((v) => !v)} className={`map-control-btn ${allJapanMode ? 'active' : ''}`} title="Zoom out to full 19-day Japan route">
           🇯🇵 {allJapanMode ? 'Day View' : 'All Japan'}

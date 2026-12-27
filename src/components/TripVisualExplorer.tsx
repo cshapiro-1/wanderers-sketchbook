@@ -50,7 +50,7 @@ const DINING_SPOTS: DiningSpot[] = [
   { name: 'Omurice at Rengatei, Ginza (1900)', location: 'Tokyo', dayNum: 18, dayLabel: 'Day 18 · Jun 12', tier: 'casual', tierLabel: '$', price: '~$22/pp', specialty: 'Noodles & Classics', note: 'Meiji-era birthplace of Japanese omurice served with classic demi-glace.' },
   { name: 'Kanda Yabu Soba (1880)', location: 'Tokyo', dayNum: 13, dayLabel: 'Day 13 · Jun 7', tier: 'casual', tierLabel: '$', price: '~$20/pp', specialty: 'Noodles & Classics', note: 'Handcrafted cold buckwheat zarusoba in a heritage wooden teahouse.' },
   { name: 'Ginza Farewell Lunch (Grill Bon / Tokyo Sta.)', location: 'Tokyo', dayNum: 19, dayLabel: 'Day 19 · Jun 13', tier: 'casual', tierLabel: '$', price: '~$20/pp', specialty: 'Noodles & Classics', note: 'Zero-backtracking final lunch steps from your luggage & direct Narita Express.' },
-  { name: 'Midnight Ginza Ramen & Highballs', location: 'Tokyo', dayNum: 18, dayLabel: 'Day 18 · Jun 12', tier: 'casual', tierLabel: '$', price: '~$16/pp', specialty: 'Noodles & Classics', note: 'Late-night steaming ramen bowls and ice-cold Suntory highballs post-concert.' },
+  { name: 'Midnight Ginza Ramen & Highballs', location: 'Tokyo', dayNum: 18, dayLabel: 'Day 18 · Jun 12', tier: 'casual', tierLabel: '$', price: '~$16/pp', specialty: 'Noodles & Classics', note: 'Final Saturday nightcap in Ginza — steaming ramen bowls and ice-cold Suntory highballs.' },
   { name: 'Kimuraya Bakery (1869) & Ivy Place', location: 'Tokyo', dayNum: 19, dayLabel: 'Days 16 & 19', tier: 'casual', tierLabel: '$', price: '~$12–$22', specialty: 'Bars & Cafés', note: 'Warm oven-fresh anpan from Japan’s oldest bakery + Daikanyama terrace café.' },
 ];
 
@@ -459,7 +459,6 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 items: [
                   { name: 'Kobe Golf (Naruo / Kobe GC / Rokko)', resKey: 'Kobe Championship Golf (Naruo / Rokko)', day: 2, desc: 'Day 2 · Thu May 27 morning round with caddie (C.H. Alison letter)' },
                   { name: 'Yakult Swallows at Meiji Jingu Stadium', resKey: 'Tokyo Yakult Swallows at Meiji Jingu Stadium', day: 14, desc: 'Day 14 · Tue Jun 8 historic 1926 open-air ballpark (Tokyo Dome rain backup)' },
-                  { name: 'Radiohead — Saitama Super Arena', resKey: 'Radiohead — Live at Saitama Super Arena', day: 18, desc: 'Day 18 · Sat Jun 12 headline arena show (30 min from Tokyo)' },
                 ],
               },
               {

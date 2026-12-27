@@ -5,7 +5,9 @@ import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
-import { FieldGuideModal, NearbyFieldGuideStrip } from '@/components/FieldGuideModal';
+import { FieldGuideModal } from '@/components/FieldGuideModal';
+import { DayAreaGuide } from '@/components/DayAreaGuide';
+import { getDayGuide } from '@/data/dayGuide';
 import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
 import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
@@ -77,7 +79,7 @@ const Header: React.FC = () => {
       </div>
       <div className="header-actions">
         <div className="header-btns-desktop" style={{ gap: '6px' }}>
-          <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="On-the-Fly Field Guide (Maddy's Saved Spots)" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}><span aria-hidden="true">🧭</span><span className="btn-label"> On-the-Fly</span></button>
+          <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="All-Japan Field Guide (Maddy's Saved Spots)" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}><span aria-hidden="true">🧭</span><span className="btn-label"> All-Japan Guide</span></button>
           <button className="docs-trigger-btn" onClick={toggleWallet} title="Travel Wallet, Confirmations & Taxi Cards" style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810' }}><span aria-hidden="true">🎒</span><span className="btn-label"> Wallet</span></button>
           <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
@@ -1736,7 +1738,7 @@ const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: str
   15: { title: "Studio Ghibli Museum & Harmonica Yokocho Arcades", area: "Mitaka / Kichijoji", desc: "Hayao Miyazaki's whimsical indoor animation mansion followed by covered post-war alleyways in Kichijoji.", icon: "🎨" },
   16: { title: "Daikanyama T-Site & Roppongi Hills Mori Art Museum", area: "Daikanyama / Roppongi", desc: "Sheltered architectural bookstore labyrinth followed by 53rd-floor contemporary art galleries overlooking the skyline.", icon: "📚" },
   17: { title: "Isetan Shinjuku B1/B2 Food Hall & Seiko Museum", area: "Shinjuku / Ginza", desc: "Japan's most celebrated subterranean food market followed by Grand Seiko horology gallery floors under glass.", icon: "🍰" },
-  18: { title: "Saitama Super Arena Indoor Arena & Shinjuku Komehyo", area: "Saitama / Shinjuku", desc: "Massive state-of-the-art indoor arena complex for Radiohead, preceded by covered luxury vintage watch galleries.", icon: "🎸" },
+  18: { title: "Ginza Six, Seiko Museum & Mitsukoshi Depachika", area: "Ginza", desc: "Six floors of Japanese horology under glass, Itoya's 12-floor flagship stationery store, and Ginza's legendary underground food halls.", icon: "⌚" },
   19: { title: "Narita Express & ANA Business Lounge (Terminal 1)", area: "Transit", desc: "Completely sheltered rail transit straight into Narita Terminal 1 for ANA's made-to-order noodle bar and draft beer before NH012.", icon: "🚄" },
 };
 
@@ -1752,7 +1754,6 @@ const downloadIcsCalendar = () => {
     { title: "Check-in: Gora Kadan — Suzukake Suite (Hakone)", start: "20270603T060000Z", end: "20270603T070000Z", desc: "BOOKED (¥343,400) — Private open-air stone onsen, steam sauna & in-room Kaiseki", loc: "1300 Gora, Hakone, Kanagawa" },
     { title: "Check-in: Tokyo Hotel & Ginza Sushi Omakase", start: "20270605T043000Z", end: "20270605T123000Z", desc: "8-Night Tokyo stay + intimate 8-seat hinoki counter sushi omakase", loc: "Ginza, Tokyo" },
     { title: "Studio Ghibli Museum & Bar High Five", start: "20270609T020000Z", end: "20270609T133000Z", desc: "Miyazaki animation museum in Mitaka & bespoke cocktails with Ueno-san", loc: "Mitaka / Ginza, Tokyo" },
-    { title: "Radiohead — Live at Saitama Super Arena", start: "20270612T090000Z", end: "20270612T130000Z", desc: "30 min direct train via JR Ueno-Tokyo Line", loc: "Saitama Super Arena, Saitama" },
     { title: "ANA Flight NH012: Tokyo Narita (NRT) → Chicago (ORD)", start: "20270613T080000Z", end: "20270613T195500Z", desc: "BOOKED — ANA Premium Economy departing NRT Terminal 1 at 5:00 PM, landing ORD 2:55 PM", loc: "Narita International Airport Terminal 1" },
   ];
 
@@ -2664,6 +2665,7 @@ const ReturnTransitCard: React.FC<{ data: ReturnTransitData; hotelName: string }
 
 const JournalPane: React.FC = () => {
   const { activeDay, doneActivities, openStory, aiSuggestions, rainMode } = useStore();
+  const openTaxiCard = React.useContext(TaxiContext);
   const region = regionMap[activeDay];
   const color = regionColors[region];
   const hero = REGION_HEROES[region] || REGION_HEROES.tokyo;
@@ -2720,66 +2722,119 @@ const JournalPane: React.FC = () => {
         </div>
         {rainMode && <RainModeDayCard day={activeDay} />}
 
-        {/* Compact schedule timeline */}
-        <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '5px', border: '1px solid var(--paper-fold)' }}>
-          <DayScheduleTimeline day={activeDay} color={color} />
-        </div>
-        {(() => {
-          const totalActs = _acts.length;
-          const doneCount = _acts.filter((_: any, i: number) => doneActivities[`${activeDay}_${i}`]).length;
-          if (doneCount === 0) return null;
-          const pct = (doneCount / totalActs) * 100;
-          return (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-display)', letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--ink-fade)', marginBottom: '5px' }}>
-                <span>{doneCount} of {totalActs} completed</span>
-                <span style={{ color }}>{Math.round(pct)}%</span>
-              </div>
-              <div style={{ height: '3px', background: 'var(--paper-fold)', borderRadius: '2px', overflow: 'hidden' }}>
-                <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: '2px', transition: 'width 0.5s ease' }} />
+        <PhrasebookInline />
+
+        {/* ── SECTION 1: LOCKED-IN SCHEDULE (Times, Tickets & Reservations) ── */}
+        <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', borderBottom: `2px solid ${color}30`, paddingBottom: '6px' }}>
+            <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e1208', fontFamily: 'Georgia, serif' }}>
+              🔒 Locked-In Schedule
+              <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#6a5a48', fontFamily: 'sans-serif', marginLeft: '8px' }}>
+                Times, Tickets &amp; Reservations
+              </span>
+            </h3>
+            <span
+              style={{
+                fontSize: '10.5px',
+                fontWeight: 800,
+                fontFamily: 'sans-serif',
+                padding: '3px 9px',
+                borderRadius: '999px',
+                background: _acts.length === 0 ? '#dcfce7' : `${color}15`,
+                color: _acts.length === 0 ? '#166534' : color,
+                border: `1px solid ${_acts.length === 0 ? '#86efac' : `${color}35`}`,
+              }}
+            >
+              {_acts.length === 0 ? '100% Flexible' : `${_acts.length} locked-in`}
+            </span>
+          </div>
+
+          {_acts.length === 0 ? (
+            <div
+              style={{
+                padding: '15px 17px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, rgba(220,252,231,0.65) 0%, rgba(240,253,244,0.85) 100%)',
+                border: '1.5px solid #86efac',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <span style={{ fontSize: '22px', flexShrink: 0 }}>✨</span>
+              <div>
+                <div style={{ fontSize: '14px', fontWeight: 800, color: '#166534' }}>
+                  100% Open Day — No Timed Bookings!
+                </div>
+                <div style={{ fontSize: '12px', color: '#14532d', marginTop: '2px' }}>
+                  Wander at your own pace — pick from today&apos;s neighborhood guide below.
+                </div>
               </div>
             </div>
-          );
-        })()}
-        <PhrasebookInline />
-        <div className="day-scroll-layout">
-          <div className="timeline-container">
-            {hotelAnchors[activeDay] && (() => {
-              const hotel = hotelAnchors[activeDay]!;
-              const outbound = transits[activeDay]?.[0];
-              return (
-                <div style={{ marginBottom: '16px', padding: '10px 14px', background: 'rgba(0,0,0,0.025)', borderRadius: '7px', border: '1px solid var(--paper-fold)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px', flexShrink: 0 }}>🏨</span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color, fontFamily: 'var(--font-display)', marginBottom: '2px' }}>Departing from</div>
-                    <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hotel.name}</div>
-                  </div>
-                  {outbound && (
-                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                      <div style={{ fontSize: '12px', color: 'var(--ink-light)' }}>{outbound.icon} {outbound.mode}</div>
-                      <div style={{ fontSize: '11px', color, fontWeight: 600, marginTop: '2px' }}>{outbound.time}</div>
+          ) : (
+            <>
+              <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '5px', border: '1px solid var(--paper-fold)' }}>
+                <DayScheduleTimeline day={activeDay} color={color} />
+              </div>
+              {(() => {
+                const totalActs = _acts.length;
+                const doneCount = _acts.filter((_: any, i: number) => doneActivities[`${activeDay}_${i}`]).length;
+                if (doneCount === 0) return null;
+                const pct = (doneCount / totalActs) * 100;
+                return (
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', fontFamily: 'var(--font-display)', letterSpacing: '1px', textTransform: 'uppercase', color: 'var(--ink-fade)', marginBottom: '5px' }}>
+                      <span>{doneCount} of {totalActs} completed</span>
+                      <span style={{ color }}>{Math.round(pct)}%</span>
                     </div>
+                    <div style={{ height: '3px', background: 'var(--paper-fold)', borderRadius: '2px', overflow: 'hidden' }}>
+                      <div style={{ height: '100%', width: `${pct}%`, background: color, borderRadius: '2px', transition: 'width 0.5s ease' }} />
+                    </div>
+                  </div>
+                );
+              })()}
+              <div className="day-scroll-layout">
+                <div className="timeline-container">
+                  {hotelAnchors[activeDay] && (() => {
+                    const hotel = hotelAnchors[activeDay]!;
+                    const outbound = transits[activeDay]?.[0];
+                    return (
+                      <div style={{ marginBottom: '16px', padding: '10px 14px', background: 'rgba(0,0,0,0.025)', borderRadius: '7px', border: '1px solid var(--paper-fold)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ fontSize: '18px', flexShrink: 0 }}>🏨</span>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color, fontFamily: 'var(--font-display)', marginBottom: '2px' }}>Departing from</div>
+                          <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hotel.name}</div>
+                        </div>
+                        {outbound && (
+                          <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                            <div style={{ fontSize: '12px', color: 'var(--ink-light)' }}>{outbound.icon} {outbound.mode}</div>
+                            <div style={{ fontSize: '11px', color, fontWeight: 600, marginTop: '2px' }}>{outbound.time}</div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
+                  {_acts.map((act: any, idx: number) => (
+                    <ActivityItem key={idx} activity={act} index={idx}
+                      transit={idx > 0 ? (transits[activeDay]?.[idx] ?? undefined) : undefined} />
+                  ))}
+                  {aiSuggestions[activeDay]?.map((act, idx) => (
+                    <div key={`ai_${idx}`} className="ai-timeline-item" style={{ borderColor: `${color}60` }}>
+                      <span className="ai-timeline-badge" style={{ background: color }}>✦ AI</span>
+                      <ActivityItem activity={act} index={9000 + idx} />
+                    </div>
+                  ))}
+                  {returnTransits[activeDay] && hotelAnchors[activeDay] && (
+                    <ReturnTransitCard data={returnTransits[activeDay]} hotelName={hotelAnchors[activeDay]!.name} />
                   )}
                 </div>
-              );
-            })()}
-            {_acts.map((act: any, idx: number) => (
-              <ActivityItem key={idx} activity={act} index={idx}
-                transit={idx > 0 ? (transits[activeDay]?.[idx] ?? undefined) : undefined} />
-            ))}
-            {aiSuggestions[activeDay]?.map((act, idx) => (
-              <div key={`ai_${idx}`} className="ai-timeline-item" style={{ borderColor: `${color}60` }}>
-                <span className="ai-timeline-badge" style={{ background: color }}>✦ AI</span>
-                <ActivityItem activity={act} index={9000 + idx} />
               </div>
-            ))}
-            {returnTransits[activeDay] && hotelAnchors[activeDay] && (
-              <ReturnTransitCard data={returnTransits[activeDay]} hotelName={hotelAnchors[activeDay]!.name} />
-            )}
-          </div>
-          
-        </div>
-        <NearbyFieldGuideStrip />
+            </>
+          )}
+        </section>
+
+        {/* ── SECTION 2: TODAY'S AREA GUIDE (Location-Based, No Fake Times) ── */}
+        <DayAreaGuide onOpenTaxi={(info) => openTaxiCard(info)} />
         <MealsSection />
         <ReservationsPanel />
       </div>
@@ -2809,7 +2864,24 @@ const StoryOverlay: React.FC = () => {
   const touchStartX = React.useRef<number | null>(null);
   const flyInDoneRef = React.useRef(false);
 
-  const acts: any[] = storyDay !== null ? ((activities as any)[storyDay] || []) : [];
+  const acts: any[] = storyDay !== null
+    ? (((activities as any)[storyDay]?.length ?? 0) > 0
+        ? (activities as any)[storyDay]
+        : getDayGuide(storyDay).items.map((g) => ({
+            lat: g.lat,
+            lng: g.lng,
+            title: g.title,
+            time: g.timingTip || g.neighborhood,
+            type: g.category === 'restaurants' || g.category === 'cafes_bars'
+              ? 'restaurant'
+              : g.category === 'museums'
+              ? 'museum'
+              : g.category === 'shopping'
+              ? 'shop'
+              : 'nature',
+            desc: g.desc,
+          })))
+    : [];
   const act = acts[storyStep] ?? null;
   const region = storyDay !== null ? (regionMap[storyDay] || 'tokyo') : 'tokyo';
   const color = regionColors[region];

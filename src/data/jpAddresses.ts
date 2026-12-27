@@ -223,11 +223,17 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Rengatei Ginza (Est. 1900)',
     station: '銀座駅 (Ginza Sta.)',
   },
-  'Radiohead — Live at Saitama Super Arena': {
-    jpName: 'さいたまスーパーアリーナ',
-    jpAddress: '〒330-9111 埼玉県さいたま市中央区新都心8',
-    enName: 'Saitama Super Arena',
-    station: 'さいたま新都心駅 (Saitama-Shintoshin Sta.)',
+  'Narita Express (N\'EX) — Tokyo Sta. → NRT T1': {
+    jpName: '東京駅 成田エクスプレス乗り場（N\'EX）',
+    jpAddress: '〒100-0005 東京都千代田区丸の内1-9-1 東京駅',
+    enName: 'Tokyo Station — Narita Express Platform',
+    station: '東京駅 総武地下ホーム (Sobu Underground Platform)',
+  },
+  'Narita International Airport (NRT) — ANA NH012': {
+    jpName: '成田国際空港 第1ターミナル（ANA国際線）',
+    jpAddress: '〒282-0011 千葉県成田市三里塚御料牧場1-1 第1旅客ターミナル',
+    enName: 'Narita Airport Terminal 1 (ANA NH012)',
+    station: '成田空港駅 (Narita Express Terminal 1)',
   },
   'Narita International Airport (NRT)': {
     jpName: '成田国際空港 第1ターミナル（ANA国際線）',

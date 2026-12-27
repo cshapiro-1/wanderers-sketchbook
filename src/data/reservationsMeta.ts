@@ -14,11 +14,11 @@ export const reservationMeta: Record<string, ResBadgeInfo> = {
   'Gora Kadan (Suzukake Suite)':             { status: 'booked', label: 'Booked ✓', window: 'Jun 3–5 Confirmed' },
   'Kaiseki Dinner, Gora Kadan':              { status: 'booked', label: 'Included ✓', window: 'In-Room Kaiseki' },
   'Narita International Airport (NRT)':      { status: 'booked', label: 'Booked ✓', window: 'ANA NH012 5:00 PM' },
+  'Narita International Airport (NRT) — ANA NH012': { status: 'booked', label: 'Booked ✓', window: 'Departs 5:00 PM' },
 
   // STRICT LOTTERY / TIMED RELEASE
   'Suntory Yamazaki Distillery':             { status: 'lottery', label: 'Lottery Req.', window: 'Early Mar 2027' },
   'Studio Ghibli Museum, Mitaka':            { status: 'lottery', label: 'Timed Ticket', window: 'May 9, 8 PM CT' },
-  'Radiohead — Live at Saitama Super Arena': { status: 'lottery', label: 'Lottery Req.', window: 'Winter 2026–27' },
 
   // RESERVATION / TICKET REQUIRED
   'Tokyo Luxury Hotel Check-in':             { status: 'required', label: 'Book Jan 2027', window: '1H 2027 -$300 Amex' },
@@ -45,6 +45,10 @@ export const reservationMeta: Record<string, ResBadgeInfo> = {
   'Tempura Daikokuya, Asakusa (1887)':       { status: 'recommended', label: 'Res. Recommended', window: 'Or Queue Early' },
   'Robata Dining, Roppongi':                 { status: 'recommended', label: 'Res. Recommended', window: '2–4 Wks Out' },
   'Seiko Museum Ginza':                      { status: 'recommended', label: 'Free Time Slot', window: 'Online 2 Wks Out' },
+  'Open Kyoto Special Dinner Slot (TBD)':    { status: 'recommended', label: 'Res. if Booking', window: 'Decide Anytime' },
+  'Open Kyoto Farewell Dinner Slot (TBD)':   { status: 'recommended', label: 'Res. if Booking', window: 'Decide Anytime' },
+  'Arashio Stable — Sumo Morning Practice':  { status: 'recommended', label: 'Specific AM Window', window: '7:30–9:30 AM' },
+  'Narita Express (N\'EX) — Tokyo Sta. → NRT T1': { status: 'required', label: 'Seat Res.', window: 'Book on Arrival' },
 };
 
 export function getResBadge(title: string): ResBadgeInfo {
