@@ -8,7 +8,7 @@ import { hotelAnchors, regionColors, regionMap, typeIcon, typeLabel } from '@/co
 const getPinIconHtml = (type: string, color: string, num?: number, done = false, bouncing = false) => {
   const anim = bouncing ? 'transform: translateY(-6px) scale(1.12); transition: transform 0.2s ease;' : 'transition: transform 0.2s ease;';
   if (done) {
-    return `<div style="width:28px;height:36px;${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="28" height="36"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="#b0a898" stroke="#fff" stroke-width="1.2"/><text x="14" y="12.5" font-size="11" font-family="Georgia,serif" fill="#fff" text-anchor="middle" dominant-baseline="middle">✓</text></svg></div>`;
+    return `<div style="width:28px;height:36px;${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="28" height="36"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="#b82820" stroke="#fff" stroke-width="1.3"/><text x="14" y="13" font-size="10.5" font-family="serif" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="middle">済</text></svg></div>`;
   }
   const isHotel = type === 'hotel';
   const pinColor = isHotel ? '#7a3018' : color;
@@ -22,15 +22,25 @@ const SKETCH_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Wo
 const SAT_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const SAT_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 
+const JAPAN_HUBS = [
+  { name: '1. Osaka & Nara', days: 'Days 1–4 · May 26–30', hotel: 'Caption by Hyatt Namba', lat: 34.6648, lng: 135.5059, startDay: 1, color: '#b84428' },
+  { name: '2. Kyoto', days: 'Days 5–8 · May 30–Jun 3', hotel: 'Hyatt Place Kyoto', lat: 35.0161, lng: 135.7595, startDay: 5, color: '#7a4a88' },
+  { name: '3. Hakone', days: 'Days 9–10 · Jun 3–5', hotel: 'Gora Kadan (Suzukake)', lat: 35.2466, lng: 139.0671, startDay: 9, color: '#5878a0' },
+  { name: '4. Tokyo', days: 'Days 11–19 · Jun 5–13', hotel: 'Ginza / Toranomon', lat: 35.6717, lng: 139.7645, startDay: 11, color: '#c87e18' },
+];
+
 export const LeafletMapPane: React.FC = () => {
-  const { activeDay, selectedActivity, hoveredActivityKey, doneActivities, storyDay, storyStep } = useStore();
+  const { activeDay, setActiveDay, selectedActivity, hoveredActivityKey, doneActivities, storyDay, storyStep } = useStore();
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
+  const [allJapanMode, setAllJapanMode] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [fading, setFading] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileGroupRef = useRef<L.LayerGroup | null>(null);
   const overlayGroupRef = useRef<L.LayerGroup | null>(null);
+  const gpsGroupRef = useRef<L.LayerGroup | null>(null);
   const markersRef = useRef<Array<{
     marker: L.Marker;
     actKey: string;
@@ -40,12 +50,12 @@ export const LeafletMapPane: React.FC = () => {
   }>>([]);
   const prevDayRef = useRef(activeDay);
 
-  // Subtle parchment transition on day change
   useEffect(() => {
     if (prevDayRef.current !== activeDay) {
+      setAllJapanMode(false);
       setFading(true);
       prevDayRef.current = activeDay;
-      const t = setTimeout(() => setFading(false), 650);
+      const t = setTimeout(() => setFading(false), 550);
       return () => clearTimeout(t);
     }
   }, [activeDay]);
@@ -62,11 +72,12 @@ export const LeafletMapPane: React.FC = () => {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     const tileGroup = L.layerGroup().addTo(map);
     const overlayGroup = L.layerGroup().addTo(map);
+    const gpsGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     tileGroupRef.current = tileGroup;
     overlayGroupRef.current = overlayGroup;
+    gpsGroupRef.current = gpsGroup;
 
-    // Handle container resize cleanly (e.g. switching mobile tabs or window resize)
     const ro = new ResizeObserver(() => {
       map.invalidateSize();
     });
@@ -78,6 +89,7 @@ export const LeafletMapPane: React.FC = () => {
       mapRef.current = null;
       tileGroupRef.current = null;
       overlayGroupRef.current = null;
+      gpsGroupRef.current = null;
     };
   }, []);
 
@@ -103,7 +115,7 @@ export const LeafletMapPane: React.FC = () => {
     }
   }, [mapType]);
 
-  // Plot pins and route polylines whenever activeDay changes
+  // Render either All-Japan Journey Overview OR activeDay route pins
   useEffect(() => {
     const map = mapRef.current;
     const overlayGroup = overlayGroupRef.current;
@@ -111,6 +123,41 @@ export const LeafletMapPane: React.FC = () => {
 
     overlayGroup.clearLayers();
     markersRef.current = [];
+
+    if (allJapanMode) {
+      const hubPts: L.LatLngExpression[] = JAPAN_HUBS.map((h) => [h.lat, h.lng]);
+      L.polyline(hubPts, {
+        color: '#b84428',
+        weight: 3.5,
+        opacity: 0.85,
+        dashArray: '10, 8',
+        lineCap: 'round',
+      }).addTo(overlayGroup);
+
+      JAPAN_HUBS.forEach((hub) => {
+        const icon = L.divIcon({
+          className: 'sketch-pin-icon',
+          html: `<div style="background:${hub.color};color:#fff;padding:5px 10px;border-radius:16px;font-family:Georgia,serif;font-size:11.5px;font-weight:700;white-space:nowrap;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.28);transform:translate(-50%,-50%);cursor:pointer">${hub.name}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+        });
+        const m = L.marker([hub.lat, hub.lng], { icon }).addTo(overlayGroup);
+        m.bindPopup(
+          `<div style="font-family:Georgia,serif;color:#2a1a0a;min-width:170px">
+            <div style="font-weight:800;font-size:14px;color:${hub.color}">${hub.name}</div>
+            <div style="font-size:11.5px;color:#6a5a48;margin:2px 0 4px">${hub.days}</div>
+            <div style="font-size:12px;font-weight:700">🏨 ${hub.hotel}</div>
+          </div>`
+        );
+        m.on('click', () => {
+          setActiveDay(hub.startDay);
+          setAllJapanMode(false);
+        });
+      });
+
+      map.fitBounds(L.latLngBounds(hubPts), { padding: [70, 70], maxZoom: 8, animate: true });
+      return;
+    }
 
     const dayActs = activities[activeDay] || [];
     const hotel = hotelAnchors[activeDay];
@@ -144,7 +191,7 @@ export const LeafletMapPane: React.FC = () => {
       const rawDesc = extra.desc || '';
       const shortDesc = rawDesc.length > 140 ? rawDesc.slice(0, 140) + '…' : rawDesc;
       const escapedDesc = shortDesc.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(title + ' Japan')}`;
+      const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit`;
 
       const popupHtml = `
         <div style="font-family:Georgia,serif;max-width:235px;line-height:1.45;color:#2a1a0a">
@@ -155,7 +202,7 @@ export const LeafletMapPane: React.FC = () => {
           <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapedTitle}</div>
           ${extra.time ? `<div style="font-size:10.5px;color:#8a7a68;font-family:sans-serif;margin-bottom:5px">${extra.time}${extra.duration ? ' · ' + extra.duration : ''}</div>` : ''}
           ${escapedDesc ? `<div style="font-size:11px;color:#5a4a38;margin-bottom:7px">${escapedDesc}</div>` : ''}
-          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${segColor};text-decoration:none;border-bottom:1px solid ${segColor}55">Open in Google Maps ↗</a>
+          <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${segColor};text-decoration:none;border-bottom:1px solid ${segColor}55">🧭 Transit Directions ↗</a>
         </div>
       `;
 
@@ -196,10 +243,10 @@ export const LeafletMapPane: React.FC = () => {
       const bounds = L.latLngBounds(points);
       map.fitBounds(bounds, { padding: [55, 55], maxZoom: 15, animate: true });
     }
-  }, [activeDay]);
+  }, [activeDay, allJapanMode]);
 
-  // Update pin visual states on hover or completion
   useEffect(() => {
+    if (allJapanMode) return;
     markersRef.current.forEach(({ marker, actKey, type, color, seq }) => {
       const isDone = Boolean(actKey && actKey !== 'hotel' && doneActivities[actKey]);
       const isHovered = Boolean(hoveredActivityKey && actKey === hoveredActivityKey);
@@ -215,31 +262,55 @@ export const LeafletMapPane: React.FC = () => {
       if (isHovered) marker.setZIndexOffset(500);
       else marker.setZIndexOffset(0);
     });
-  }, [hoveredActivityKey, doneActivities]);
+  }, [hoveredActivityKey, doneActivities, allJapanMode]);
 
-  // Fly to selected activity when clicked in the Journal Pane
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !selectedActivity) return;
+    if (!map || !selectedActivity || allJapanMode) return;
     map.flyTo([selectedActivity.lat, selectedActivity.lng], 15, { duration: 1.0 });
     const match = markersRef.current.find((m) => m.actKey === selectedActivity.key);
     if (match) {
       setTimeout(() => match.marker.openPopup(), 650);
     }
-  }, [selectedActivity]);
+  }, [selectedActivity, allJapanMode]);
 
-  // Sync map with StoryOverlay steps
   useEffect(() => {
     const map = mapRef.current;
     if (!map || storyDay === null) return;
     const acts = activities[storyDay] || [];
     const act = acts[storyStep];
     if (act && act.lat && act.lng) {
+      setAllJapanMode(false);
       map.flyTo([act.lat, act.lng], 15, { duration: 1.1 });
     }
   }, [storyDay, storyStep]);
 
-  // Open full day route in Google Maps button
+  const handleLocateMe = () => {
+    if (!navigator.geolocation || !mapRef.current || !gpsGroupRef.current) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { latitude, longitude } = pos.coords;
+        gpsGroupRef.current?.clearLayers();
+        const gpsIcon = L.divIcon({
+          className: 'sketch-pin-icon',
+          html: '<div class="gps-pulse-dot"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+        });
+        L.marker([latitude, longitude], { icon: gpsIcon })
+          .bindPopup('<strong style="font-family:sans-serif;font-size:12px">📍 You are here</strong>')
+          .addTo(gpsGroupRef.current!);
+        mapRef.current?.flyTo([latitude, longitude], 15, { duration: 1.0 });
+      },
+      () => {
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   const openDayInGoogleMaps = () => {
     const dayActs = activities[activeDay] || [];
     if (!dayActs.length) return;
@@ -274,6 +345,14 @@ export const LeafletMapPane: React.FC = () => {
         .leaflet-popup-tip {
           background: #faf6ee !important;
         }
+        .gps-pulse-dot {
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #2563eb;
+          border: 3px solid #fff;
+          box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.28);
+        }
       `}</style>
       <div
         ref={containerRef}
@@ -282,16 +361,22 @@ export const LeafletMapPane: React.FC = () => {
       />
       <div
         className="map-controls-overlay"
-        style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '6px' }}
+        style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '5px', flexWrap: 'wrap', justifyContent: 'flex-end' }}
       >
+        <button onClick={() => setAllJapanMode((v) => !v)} className={`map-control-btn ${allJapanMode ? 'active' : ''}`} title="Zoom out to full 19-day Japan route">
+          🇯🇵 {allJapanMode ? 'Day View' : 'All Japan'}
+        </button>
         <button onClick={() => setMapType('roadmap')} className={`map-control-btn ${mapType === 'roadmap' ? 'active' : ''}`}>
-          Sketch Map
+          Sketch
         </button>
         <button onClick={() => setMapType('hybrid')} className={`map-control-btn ${mapType === 'hybrid' ? 'active' : ''}`}>
           Satellite
         </button>
-        <button onClick={openDayInGoogleMaps} className="map-control-btn" title="Open today's stops in Google Maps">
-          Google Maps ↗
+        <button onClick={handleLocateMe} className="map-control-btn" title="Show my current GPS location on map">
+          {locating ? '…' : '📍 GPS'}
+        </button>
+        <button onClick={openDayInGoogleMaps} className="map-control-btn" title="Open today's stops in Google Maps transit">
+          GMaps ↗
         </button>
       </div>
       {fading && (
@@ -302,7 +387,7 @@ export const LeafletMapPane: React.FC = () => {
             zIndex: 500,
             pointerEvents: 'none',
             background: 'var(--paper)',
-            animation: 'mapDayFade 0.65s ease-out forwards',
+            animation: 'mapDayFade 0.55s ease-out forwards',
           }}
         />
       )}

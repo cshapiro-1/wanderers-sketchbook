@@ -2,6 +2,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LeafletMapPane } from '@/components/LeafletMapPane';
 import { TripVisualExplorer } from '@/components/TripVisualExplorer';
+import { TaxiCardModal } from '@/components/TaxiCardModal';
+import { WalletModal } from '@/components/WalletModal';
+import { JapanLiveStrip } from '@/components/JapanLiveStrip';
+import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
+
+const TaxiContext = React.createContext<(info: JpAddressInfo) => void>(() => {});
 import { Plus, Trash, BookOpen, ChevronDown, ChevronUp, Edit3, Check } from 'lucide-react';
 
 // ── Shared types, store, constants, data ──────────────────────────────────────
@@ -57,8 +63,9 @@ const AmbientLayer: React.FC = () => {
 };
 
 const Header: React.FC = () => {
-  const { togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleActivities, toggleBooking, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin } = useStore();
+  const { togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const [toolsOpen, setToolsOpen] = React.useState(false);
   return (
     <header className="app-header">
       <div className="header-left">
@@ -66,37 +73,42 @@ const Header: React.FC = () => {
         <p>19 Days (18 Nights) · Osaka, Kyoto, Hakone &amp; Tokyo · May 26 – Jun 13, 2027</p>
       </div>
       <div className="header-actions">
-        <div className="header-btns-desktop">
-          <button className={`docs-trigger-btn ${rainMode ? 'active' : ''}`} onClick={toggleRainMode} title="Rain Mode: Weather Alternative Engine" style={{ background: rainMode ? '#5878a0' : undefined, color: rainMode ? '#fff' : undefined }}><span aria-hidden="true">{rainMode ? '🌧️' : '☀️'}</span><span className="btn-label">{rainMode ? ' Rain' : ' Sun'}</span></button>
-          <button className="docs-trigger-btn" onClick={toggleCurrency} title="Live Currency & Points Burn"><span aria-hidden="true">💴</span><span className="btn-label"> Rates</span></button>
-          <button className="docs-trigger-btn" onClick={toggleTakkyubin} title="Luggage Forwarding (Takkyubin)"><span aria-hidden="true">📦</span><span className="btn-label"> Luggage</span></button>
-          <button className="docs-trigger-btn" onClick={downloadIcsCalendar} title="Export Itinerary to Calendar (.ics)"><span aria-hidden="true">📅</span><span className="btn-label"> Export</span></button>
-          <button className="docs-trigger-btn" onClick={toggleDocsPage} title="Documents"><span aria-hidden="true">📎</span><span className="btn-label"> Docs</span></button>
-          <button className="docs-trigger-btn" onClick={toggleHotels} title="Hotels"><span aria-hidden="true">🏨</span><span className="btn-label"> Hotels</span></button>
-          <button className="docs-trigger-btn" onClick={toggleFlight} title="Flights"><span aria-hidden="true">✈</span><span className="btn-label"> Flights</span></button>
-          <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Restaurants"><span aria-hidden="true">🍜</span><span className="btn-label"> Dining</span></button>
-          <button className="docs-trigger-btn" onClick={toggleActivities} title="Activities"><span aria-hidden="true">🗺</span><span className="btn-label"> Activities</span></button>
+        <div className="header-btns-desktop" style={{ gap: '6px' }}>
+          <button className="docs-trigger-btn" onClick={toggleWallet} title="Travel Wallet, Confirmations & Taxi Cards" style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810' }}><span aria-hidden="true">🎒</span><span className="btn-label"> Wallet</span></button>
+          <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
-          <button className="docs-trigger-btn ai-trigger-btn" onClick={toggleAIPlanner} title="AI Live Planner"><span aria-hidden="true">✦</span><span className="btn-label"> AI</span></button>
+          <button className={`docs-trigger-btn ${rainMode ? 'active' : ''}`} onClick={toggleRainMode} title="Rain Mode: Weather Alternative Engine" style={{ background: rainMode ? '#5878a0' : undefined, color: rainMode ? '#fff' : undefined }}><span aria-hidden="true">{rainMode ? '🌧️' : '☀️'}</span><span className="btn-label">{rainMode ? ' Rain' : ' Sun'}</span></button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Japanese Phrasebook">言葉</button>
+          <div style={{ position: 'relative' }}>
+            <button className="docs-trigger-btn" onClick={() => setToolsOpen(v => !v)} title="More Trip Tools">🧰 <span className="btn-label">Tools ▾</span></button>
+            {toolsOpen && (
+              <div className="mobile-menu-dropdown" style={{ right: 0, minWidth: '195px' }} onClick={() => setToolsOpen(false)}>
+                <button onClick={toggleHotels}>🏨 Hotels (4 Stops)</button>
+                <button onClick={toggleFlight}>✈ ANA Flights (Booked)</button>
+                <button onClick={toggleCurrency}>💴 Rates &amp; Points Budget</button>
+                <button onClick={toggleTakkyubin}>📦 Luggage (Takkyubin)</button>
+                <button onClick={downloadIcsCalendar}>📅 Export Calendar (.ics)</button>
+                <button onClick={toggleDocsPage}>📎 Documents Vault</button>
+                <button onClick={toggleAIPlanner}>✦ AI Live Planner</button>
+              </div>
+            )}
+          </div>
         </div>
         <div className="header-btns-mobile">
-          <button className="docs-trigger-btn" onClick={toggleRainMode}>{rainMode ? '🌧️' : '☀️'}</button>
-          <button className="docs-trigger-btn" onClick={toggleCurrency}>💴</button>
-          <button className="docs-trigger-btn ai-trigger-btn" onClick={toggleAIPlanner}>✦ AI</button>
-          <button className="pb-trigger-btn" onClick={togglePhrasebook}>言葉</button>
+          <button className="docs-trigger-btn" onClick={toggleRainMode} title="Rain Mode">{rainMode ? '🌧️' : '☀️'}</button>
+          <button className="docs-trigger-btn" onClick={toggleCurrency} title="Currency Converter">💴</button>
+          <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Phrasebook">言葉</button>
           <div style={{ position: 'relative' }}>
             <button className="mobile-menu-btn" onClick={() => setMenuOpen(v => !v)}>⋯</button>
             {menuOpen && (
               <div className="mobile-menu-dropdown" onClick={() => setMenuOpen(false)}>
+                <button onClick={toggleBooking}>📅 Booking Timeline</button>
                 <button onClick={toggleHotels}>🏨 Hotels</button>
-                <button onClick={toggleFlight}>✈ Flights</button>
-                <button onClick={toggleRestaurants}>🍜 Dining</button>
-                <button onClick={toggleActivities}>🗺 Activities</button>
-                <button onClick={toggleBooking}>📅 Booking</button>
+                <button onClick={toggleFlight}>✈ ANA Flights</button>
                 <button onClick={toggleTakkyubin}>📦 Luggage (Takkyubin)</button>
-                <button onClick={downloadIcsCalendar}>📅 Export to Calendar (.ics)</button>
-                <button onClick={toggleDocsPage}>📎 Docs</button>
+                <button onClick={downloadIcsCalendar}>📅 Export Calendar (.ics)</button>
+                <button onClick={toggleDocsPage}>📎 Docs Vault</button>
+                <button onClick={toggleAIPlanner}>✦ AI Live Planner</button>
               </div>
             )}
           </div>
@@ -1958,6 +1970,7 @@ const RainModeDayCard: React.FC<{ day: number }> = ({ day }) => {
 
 const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: string; mode: string; time: string } }> = ({ activity, index, transit }) => {
   const { activeDay, editMode, userEdits, updateActivityEdit, updateNoteEdit, selectedActivity, selectActivity, hoverActivity, doneActivities, toggleDone } = useStore();
+  const openTaxiCard = React.useContext(TaxiContext);
   const dayHaikus = haikus[activeDay] || [];
   const savedKey = `${activeDay}_${index}`;
   const isSelected = selectedActivity?.key === savedKey;
@@ -1970,7 +1983,7 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
   const editedNote = userEdits.activities[savedKey]?.note;
   const displayNote = editedNote !== undefined ? editedNote : (activity.desc || "");
 
-  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${activity.lat},${activity.lng}`;
+  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${activity.lat},${activity.lng}&travelmode=transit`;
 
   const typeColor = TYPE_COLORS[activity.type] || 'var(--rc)';
   return (
@@ -1992,7 +2005,7 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
         cursor: editMode ? 'default' : 'pointer',
         borderLeft: `3px solid ${TYPE_COLORS[activity.type] || 'var(--rc)'}${isSelected ? '' : '90'}`,
         background: isSelected ? `${TYPE_BG[activity.type] || 'rgba(0,0,0,0.04)'}` : TYPE_BG[activity.type] || 'transparent',
-        opacity: isDone ? 0.48 : 1,
+        opacity: isDone ? 0.82 : 1,
         transition: 'border-left 0.2s, background 0.2s, opacity 0.3s, transform 0.18s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease',
         paddingLeft: '12px',
       }}
@@ -2009,7 +2022,35 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
           }
         }}
     >
-      <div className="timeline-item-main">
+      <div className="timeline-item-main" style={{ position: 'relative' }}>
+      {isDone && (
+        <div
+          aria-label="Completed stamp"
+          style={{
+            position: 'absolute',
+            top: '2px',
+            right: '6px',
+            width: '34px',
+            height: '34px',
+            borderRadius: '50%',
+            border: '2.5px solid #b82820',
+            color: '#b82820',
+            fontFamily: 'serif',
+            fontWeight: 900,
+            fontSize: '16px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            transform: 'rotate(-14deg)',
+            opacity: 0.9,
+            background: 'rgba(184, 40, 32, 0.06)',
+            pointerEvents: 'none',
+            boxShadow: 'inset 0 0 0 1.5px rgba(184, 40, 32, 0.35)',
+          }}
+        >
+          済
+        </div>
+      )}
       <span className="timeline-bullet" style={{
         background: TYPE_COLORS[activity.type] || 'var(--rc)',
         borderColor: TYPE_COLORS[activity.type] || 'var(--rc)',
@@ -2063,8 +2104,16 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
         <>
         <a href={navUrl} target="_blank" rel="noopener noreferrer" className="navigate-btn"
           onClick={e => e.stopPropagation()}>
-          ↗ Navigate
+          🧭 Directions
         </a>
+        <button
+          className="navigate-btn"
+          style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810', cursor: 'pointer' }}
+          onClick={(e) => { e.stopPropagation(); openTaxiCard(getTaxiCardInfo(displayTitle, activity.lat, activity.lng)); }}
+          title="Full-screen Japanese address card for taxi drivers"
+        >
+          🚕 Taxi Card
+        </button>
         {activityUrls[activity.title] && (
           <a
             href={activityUrls[activity.title]}
@@ -2080,7 +2129,7 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
           className={`done-stamp-btn${isDone ? ' done-stamp-btn--done' : ''}`}
           onClick={(e) => { e.stopPropagation(); toggleDone(savedKey); }}
         >
-          {isDone ? '✓ Done' : '◯ Mark done'}
+          {isDone ? '印 Stamped (済)' : '◯ Stamp Done'}
         </button>
         </>
       )}
@@ -2626,6 +2675,7 @@ const JournalPane: React.FC = () => {
     <div className="journal-pane" style={{ '--rc': color } as React.CSSProperties}>
       <div className="scroll-progress-wrap"><div className="scroll-progress-fill" style={{ width: `${scrollPct}%` }} /></div>
       <div className={animClass} style={{ display: 'flex', flexDirection: 'column', gap: '32px', paddingBottom: '96px' }}>
+        <JapanLiveStrip />
         <div className="region-hero" style={{ background: hero.gradient }}>
           <span className="region-tag">{region} Region</span>
           <h2 className="day-title"><span style={{ color }}>〜</span> {metadata.title}</h2>
@@ -3086,7 +3136,7 @@ const BookingPanel: React.FC = () => {
 
 const HotelsPanel: React.FC = () => {
   const { hotelsOpen, toggleHotels } = useStore();
-  const [confirmations, setConfirmations] = React.useState<Record<string, string>>({});
+  const [confirmations, setConfirmations] = React.useState<Record<string, string>>(() => { try { return JSON.parse(localStorage.getItem('wanderer_hotel_confs_v1') || '{}'); } catch { return {}; } });
   if (!hotelsOpen) return null;
   return (
     <div className="docs-page">
@@ -3129,7 +3179,7 @@ const HotelsPanel: React.FC = () => {
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <input type="text" placeholder="Confirmation number"
                     value={confirmations[`hotel_${i}`] || ''}
-                    onChange={e => setConfirmations(prev => ({ ...prev, [`hotel_${i}`]: e.target.value }))}
+                    onChange={e => setConfirmations(prev => { const next = { ...prev, [`hotel_${i}`]: e.target.value }; try { localStorage.setItem('wanderer_hotel_confs_v1', JSON.stringify(next)); } catch {} return next; })}
                     style={{ flex: 1, fontSize: '13px', padding: '6px 10px', borderRadius: '6px', border: '1.5px solid #d0c8b8', background: 'rgba(255,255,255,0.8)', outline: 'none', fontFamily: 'inherit' }}
                   />
                   {confirmations[`hotel_${i}`] && <span style={{ fontSize: '11px', color: '#4a8a4a', fontWeight: 600 }}>✓</span>}
@@ -3203,7 +3253,7 @@ const flightLegs = [
 
 const FlightPanel: React.FC = () => {
   const { flightOpen, toggleFlight } = useStore();
-  const [notes, setNotes] = React.useState<Record<number, string>>({});
+  const [notes, setNotes] = React.useState<Record<number, string>>(() => { try { return JSON.parse(localStorage.getItem('wanderer_flight_confs_v1') || '{}'); } catch { return {}; } });
   if (!flightOpen) return null;
   return (
     <div className="docs-page">
@@ -3261,7 +3311,7 @@ const FlightPanel: React.FC = () => {
                   type="text"
                   placeholder="Confirmation / record locator"
                   value={notes[i] || ''}
-                  onChange={e => setNotes(prev => ({ ...prev, [i]: e.target.value }))}
+                  onChange={e => setNotes(prev => { const next = { ...prev, [i]: e.target.value }; try { localStorage.setItem('wanderer_flight_confs_v1', JSON.stringify(next)); } catch {} return next; })}
                   style={{
                     flex: 1, fontSize: '13px', padding: '7px 10px', borderRadius: '6px',
                     border: '1.5px solid #d0c8b8', background: 'rgba(255,255,255,0.8)',
@@ -3828,23 +3878,41 @@ const ParticleCanvas: React.FC = () => {
 
 
 const App: React.FC = () => {
-  const { editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen, bookingOpen, currencyOpen, takkyubinOpen, activeDay, setActiveDay, storyDay, aiPlannerOpen } = useStore();
+  const {
+    editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
+    bookingOpen, walletOpen, currencyOpen, takkyubinOpen, activeDay, setActiveDay,
+    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet
+  } = useStore();
   const touchStartRef = React.useRef(0);
   const [mobileTab, setMobileTab] = React.useState<'journal'|'map'>('journal');
+  const [taxiInfo, setTaxiInfo] = React.useState<JpAddressInfo | null>(null);
+
+  // Auto-jump to today's trip day if opened during May 26 – Jun 13, 2027 (JST)
+  React.useEffect(() => {
+    try {
+      const nowJst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
+      const start = new Date(2027, 4, 26);
+      const diff = Math.floor((nowJst.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+      if (diff >= 1 && diff <= 19) setActiveDay(diff);
+    } catch {}
+  }, [setActiveDay]);
+
+  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || currencyOpen || takkyubinOpen;
+
   return (
-    <>
+    <TaxiContext.Provider value={(info) => setTaxiInfo(info)}>
       <div className={`app-container mobile-view-${mobileTab}${storyDay !== null ? ' story-mode' : ''}`}>
         <AmbientLayer />
         <ParticleCanvas />
         <Header />
         <DayNav />
-        {/* region groups now shown in DayNav */}
         {docsPageOpen && <DocsPage />}
         {hotelsOpen && <HotelsPanel />}
         {flightOpen && <FlightPanel />}
         {restaurantsOpen && <RestaurantsPanel />}
         {activitiesOpen && <ActivitiesPanel />}
         {bookingOpen && <BookingPanel />}
+        {walletOpen && <WalletModal onClose={toggleWallet} onOpenTaxi={(info) => setTaxiInfo(info)} />}
         {currencyOpen && <CurrencyBurnModal />}
         {takkyubinOpen && <TakkyubinModal />}
         <main className="main-content" style={{ display: docsPageOpen ? 'none' : undefined }}>
@@ -3869,18 +3937,51 @@ const App: React.FC = () => {
         <PhrasebookDrawer />
         <StoryOverlay />
         {aiPlannerOpen && <AIPlanner />}
+        <TaxiCardModal info={taxiInfo} onClose={() => setTaxiInfo(null)} />
       </div>
 
-      {/* Mobile bottom tab bar */}
+      {/* Upgraded 4-Tab Mobile Bottom Bar */}
       <nav className="mobile-tab-bar">
-        <button className={`mobile-tab-btn${mobileTab==='journal'?' active':''}`} onClick={()=>setMobileTab('journal')}>
-          <span>📔</span><span className="mobile-tab-label">Journal</span>
+        <button
+          className={`mobile-tab-btn${!anyModalOpen && mobileTab==='journal'?' active':''}`}
+          onClick={() => {
+            if (restaurantsOpen) toggleRestaurants();
+            if (walletOpen) toggleWallet();
+            setMobileTab('journal');
+          }}
+        >
+          <span>📔</span><span className="mobile-tab-label">Today</span>
         </button>
-        <button className={`mobile-tab-btn${mobileTab==='map'?' active':''}`} onClick={()=>setMobileTab('map')}>
-          <span>🗺</span><span className="mobile-tab-label">Map</span>
+        <button
+          className={`mobile-tab-btn${!anyModalOpen && mobileTab==='map'?' active':''}`}
+          onClick={() => {
+            if (restaurantsOpen) toggleRestaurants();
+            if (walletOpen) toggleWallet();
+            setMobileTab('map');
+          }}
+        >
+          <span>🗺️</span><span className="mobile-tab-label">Map</span>
+        </button>
+        <button
+          className={`mobile-tab-btn${restaurantsOpen?' active':''}`}
+          onClick={() => {
+            if (walletOpen) toggleWallet();
+            toggleRestaurants();
+          }}
+        >
+          <span>🍜</span><span className="mobile-tab-label">Guide</span>
+        </button>
+        <button
+          className={`mobile-tab-btn${walletOpen?' active':''}`}
+          onClick={() => {
+            if (restaurantsOpen) toggleRestaurants();
+            toggleWallet();
+          }}
+        >
+          <span>🎒</span><span className="mobile-tab-label">Wallet</span>
         </button>
       </nav>
-    </>
+    </TaxiContext.Provider>
   );
 };
 

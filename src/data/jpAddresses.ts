@@ -1,0 +1,218 @@
+export interface JpAddressInfo {
+  jpName: string;
+  jpAddress: string;
+  enName: string;
+  station?: string;
+  phone?: string;
+  lat?: number;
+  lng?: number;
+}
+
+export const jpAddresses: Record<string, JpAddressInfo> = {
+  // HOTELS
+  'Caption by Hyatt Namba Osaka': {
+    jpName: 'キャプション by Hyatt なんば 大阪',
+    jpAddress: '〒542-0073 大阪府大阪市中央区日本橋2-7-5',
+    enName: 'Caption by Hyatt Namba Osaka',
+    station: '日本橋駅 (Nippombashi Sta.) / なんば駅',
+    phone: '06-6567-8234',
+    lat: 34.6648,
+    lng: 135.5059,
+  },
+  'Hyatt Place Kyoto': {
+    jpName: 'ハイアット プレイス 京都',
+    jpAddress: '〒604-0862 京都府京都市中京区烏丸通夷川上る少将井町240',
+    enName: 'Hyatt Place Kyoto',
+    station: '丸太町駅 6番出口直結 (Marutamachi Sta. Exit 6)',
+    phone: '075-241-1234',
+    lat: 35.0161,
+    lng: 135.7595,
+  },
+  'Gora Kadan (Suzukake Suite)': {
+    jpName: '強羅花壇（ごうらかだん）',
+    jpAddress: '〒250-0408 神奈川県足柄下郡箱根町強羅1300',
+    enName: 'Gora Kadan Ryokan, Hakone',
+    station: '強羅駅 (Gora Sta. — 3 min shuttle)',
+    phone: '0460-82-3331',
+    lat: 35.2466,
+    lng: 139.0671,
+  },
+  'Tokyo Luxury Hotel Check-in': {
+    jpName: '銀座・虎ノ門エリア ホテル（確定後に更新）',
+    jpAddress: '東京都中央区銀座 / 港区虎ノ門',
+    enName: 'Tokyo Hotel (Ginza / Toranomon)',
+    station: '銀座駅 (Ginza Sta.) / 虎ノ門ヒルズ駅',
+    lat: 35.6717,
+    lng: 139.7645,
+  },
+
+  // KEY RESTAURANTS & SIGHTS
+  'Osaka Itami Airport (ITM)': {
+    jpName: '大阪国際空港（伊丹空港）',
+    jpAddress: '〒560-0036 大阪府豊中市蛍池西町3-555',
+    enName: 'Osaka Itami Airport (ITM)',
+    station: '大阪空港駅',
+  },
+  'Dotonbori & Kushikatsu Daruma': {
+    jpName: '串かつだるま 道頓堀店',
+    jpAddress: '〒542-0071 大阪府大阪市中央区道頓堀1-6-8',
+    enName: 'Kushikatsu Daruma Dotonbori',
+    station: 'なんば駅 (Namba Sta.)',
+  },
+  'Kobe Beef Teppanyaki, Misono': {
+    jpName: '元祖鉄板焼ステーキ みその 神戸本店',
+    jpAddress: '〒650-0011 兵庫県神戸市中央区下山手通1-1-2 みそのビル7・8F',
+    enName: 'Misono Kobe Main Branch (7F/8F)',
+    station: '三宮駅 (Sannomiya Sta.)',
+    phone: '078-331-2890',
+  },
+  'Okonomiyaki at Fukutaro': {
+    jpName: '福太郎 本店（お好み焼き）',
+    jpAddress: '〒542-0074 大阪府大阪市中央区千日前2-3-17',
+    enName: 'Fukutaro Okonomiyaki Main Shop',
+    station: '日本橋駅 / なんば駅',
+  },
+  'Kuromon Ichiba Market': {
+    jpName: '黒門市場',
+    jpAddress: '〒542-0073 大阪府大阪市中央区日本橋2-4-1',
+    enName: 'Kuromon Ichiba Market',
+    station: '日本橋駅 (Nippombashi Sta.)',
+  },
+  'Hanshin Tigers at Koshien Stadium': {
+    jpName: '阪神甲子園球場',
+    jpAddress: '〒663-8152 兵庫県西宮市甲子園町1-82',
+    enName: 'Hanshin Koshien Stadium',
+    station: '甲子園駅 (Koshien Sta.)',
+  },
+  'Suntory Yamazaki Distillery': {
+    jpName: 'サントリー山崎蒸溜所',
+    jpAddress: '〒618-0001 大阪府三島郡島本町山崎5-2-1',
+    enName: 'Suntory Yamazaki Distillery',
+    station: 'JR山崎駅 (JR Yamazaki Sta.)',
+  },
+  'Fushimi Inari Taisha': {
+    jpName: '伏見稲荷大社',
+    jpAddress: '〒612-0882 京都府京都市伏見区深草薮之内町68',
+    enName: 'Fushimi Inari Taisha',
+    station: 'JR稲荷駅 (JR Inari Sta.)',
+  },
+  'Kaiseki at Nakamura': {
+    jpName: '一子相伝 なかむら（懐石料理）',
+    jpAddress: '〒604-8093 京都府京都市中京区富小路御池下ル松下町136',
+    enName: 'Isshi Soden Nakamura (Est. 1716)',
+    station: '京都市役所前駅 (Kyoto Shiyakusho-mae)',
+    phone: '075-221-5511',
+  },
+  'Yudofu at Junsei': {
+    jpName: '南禅寺 順正（湯豆腐）',
+    jpAddress: '〒606-8437 京都府京都市左京区南禅寺草川町60',
+    enName: 'Nanzen-ji Junsei Yudofu',
+    station: '蹴上駅 (Keage Sta.)',
+    phone: '075-761-2311',
+  },
+  'Traditional Kyoto Shiatsu Massage, RIRAKU': {
+    jpName: 'ハイアット リージェンシー 京都 RIRAKU スパ',
+    jpAddress: '〒605-0941 京都府京都市東山区三十三間堂廻り644-2',
+    enName: 'RIRAKU Spa (Hyatt Regency Kyoto)',
+    station: '七条駅 (Shichijo Sta.)',
+    phone: '075-541-3180',
+  },
+  'Farewell Kaiseki, Kikunoi Honten': {
+    jpName: '菊乃井 本店（きくのい ほんてん）',
+    jpAddress: '〒605-0825 京都府京都市東山区下河原通八坂鳥居前下る下河原町459',
+    enName: 'Kikunoi Honten (3-Star Michelin)',
+    station: '祇園四条駅 (Gion-Shijo Sta.)',
+    phone: '075-561-0015',
+  },
+  'Nishiki Market': {
+    jpName: '錦市場商店街',
+    jpAddress: '〒604-8054 京都府京都市中京区西大文字町609',
+    enName: 'Nishiki Market',
+    station: '四条駅 / 烏丸駅',
+  },
+  'Sushi Counter Omakase, Ginza': {
+    jpName: '銀座 寿司カウンター（おまかせ）',
+    jpAddress: '〒104-0061 東京都中央区銀座',
+    enName: 'Ginza Sushi Omakase Counter',
+    station: '銀座駅 (Ginza Sta.)',
+  },
+  'Tsukiji Outer Market': {
+    jpName: '築地場外市場',
+    jpAddress: '〒104-0045 東京都中央区築地4-16-2',
+    enName: 'Tsukiji Outer Market',
+    station: '築地市場駅 / 築地駅',
+  },
+  'Tempura Daikokuya, Asakusa': {
+    jpName: '大黒家天麩羅 本店（浅草）',
+    jpAddress: '〒111-0032 東京都台東区浅草1-38-10',
+    enName: 'Tempura Daikokuya Asakusa',
+    station: '浅草駅 (Asakusa Sta.)',
+    phone: '03-3844-1111',
+  },
+  'Arashio Stable — Sumo Morning Practice': {
+    jpName: '荒汐部屋（あらしおべや）',
+    jpAddress: '〒103-0007 東京都中央区日本橋浜町2-47-2',
+    enName: 'Arashio Sumo Stable',
+    station: '浜町駅 (Hamacho Sta.)',
+  },
+  'Kappabashi Knife Street': {
+    jpName: 'かっぱ橋道具街（釜浅商店・つば屋包丁店）',
+    jpAddress: '〒111-0036 東京都台東区松が谷3-18-2',
+    enName: 'Kappabashi Dougu Street',
+    station: '田原町駅 (Tawaramachi Sta.)',
+  },
+  'Dengama & Edo Kiriko — Sake Cups, Ceramics & Glassware': {
+    jpName: '田窯（でんがま）・かっぱ橋 江戸切子',
+    jpAddress: '〒111-0035 東京都台東区西浅草1-4-3',
+    enName: 'Dengama Ceramics & Edo Kiriko',
+    station: '田原町駅 (Tawaramachi Sta.)',
+  },
+  'Kanda Yabu Soba': {
+    jpName: 'かんだやぶそば',
+    jpAddress: '〒101-0041 東京都千代田区神田淡路町2-10',
+    enName: 'Kanda Yabu Soba (Est. 1880)',
+    station: '淡路町駅 / 新御茶ノ水駅',
+  },
+  'Studio Ghibli Museum, Mitaka': {
+    jpName: '三鷹の森ジブリ美術館',
+    jpAddress: '〒181-0013 東京都三鷹市下連雀1-1-83',
+    enName: 'Studio Ghibli Museum, Mitaka',
+    station: '三鷹駅 (JR Mitaka Sta.)',
+  },
+  'Bar High Five, Ginza': {
+    jpName: 'BAR HIGH FIVE（バー・ハイファイブ）',
+    jpAddress: '〒104-0061 東京都中央区銀座5-4-15 エフローレ銀座5ビル B1F',
+    enName: 'Bar High Five, Ginza (B1F)',
+    station: '銀座駅 B6出口 (Ginza Sta. Exit B6)',
+    phone: '03-3571-5815',
+  },
+  'Omurice at Rengatei, Ginza': {
+    jpName: '銀座 煉瓦亭（れんがてい）',
+    jpAddress: '〒104-0061 東京都中央区銀座3-5-16',
+    enName: 'Rengatei Ginza (Est. 1900)',
+    station: '銀座駅 (Ginza Sta.)',
+  },
+  'Radiohead — Live at Saitama Super Arena': {
+    jpName: 'さいたまスーパーアリーナ',
+    jpAddress: '〒330-9111 埼玉県さいたま市中央区新都心8',
+    enName: 'Saitama Super Arena',
+    station: 'さいたま新都心駅 (Saitama-Shintoshin Sta.)',
+  },
+  'Narita International Airport (NRT)': {
+    jpName: '成田国際空港 第1ターミナル（ANA国際線）',
+    jpAddress: '〒282-0011 千葉県成田市三里塚御料牧場1-1 第1旅客ターミナル',
+    enName: 'Narita Airport Terminal 1 (ANA NH012)',
+    station: '成田空港駅 (Narita Express Terminal 1)',
+  },
+};
+
+export function getTaxiCardInfo(title: string, lat?: number, lng?: number): JpAddressInfo {
+  if (jpAddresses[title]) return { ...jpAddresses[title], lat: jpAddresses[title].lat ?? lat, lng: jpAddresses[title].lng ?? lng };
+  return {
+    jpName: title,
+    jpAddress: lat && lng ? `GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}` : 'Japan',
+    enName: title,
+    lat,
+    lng,
+  };
+}
