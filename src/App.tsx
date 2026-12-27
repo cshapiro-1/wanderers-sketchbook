@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { APIProvider, Map, useMap, MapControl, ControlPosition } from '@vis.gl/react-google-maps';
+import { LeafletMapPane } from '@/components/LeafletMapPane';
+import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { Plus, Trash, BookOpen, ChevronDown, ChevronUp, Edit3, Check } from 'lucide-react';
 
 // ── Shared types, store, constants, data ──────────────────────────────────────
@@ -62,7 +63,7 @@ const Header: React.FC = () => {
     <header className="app-header">
       <div className="header-left">
         <h1>The Wanderer's Sketchbook</h1>
-        <p>A 19-Day Journey (18 Nights) Through Kyoto, Osaka, Hakone &amp; Tokyo</p>
+        <p>19 Days (18 Nights) · Osaka, Kyoto, Hakone &amp; Tokyo · May 26 – Jun 13, 2027</p>
       </div>
       <div className="header-actions">
         <div className="header-btns-desktop">
@@ -2723,7 +2724,6 @@ const getPinIconUrl = (type: string, color: string, num?: number, done = false) 
 
 const StoryOverlay: React.FC = () => {
   const { storyDay, storyStep, closeStory, setStoryStep } = useStore();
-  const googleMap = useMap('travel_map');
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [dir, setDir] = React.useState<'fwd' | 'back'>('fwd');
   const [animKey, setAnimKey] = React.useState(0);
@@ -2736,35 +2736,7 @@ const StoryOverlay: React.FC = () => {
   const color = regionColors[region];
   const hero = REGION_HEROES[region] || REGION_HEROES.tokyo;
 
-  // ── Cinematic fly-in when story opens ──────────────────────────────────────
-  const REGION_CENTERS: Record<string, {lat:number;lng:number}> = {
-    tokyo:  {lat:35.68,  lng:139.77},
-    hakone: {lat:35.25,  lng:139.10},
-    osaka:  {lat:34.70,  lng:135.50},
-    kyoto:  {lat:35.01,  lng:135.77},
-  };
-  React.useEffect(() => {
-    if (storyDay === null) { flyInDoneRef.current = false; return; }
-    if (flyInDoneRef.current || !googleMap || !act) return;
-    flyInDoneRef.current = true;
-    const g = (window as any).google;
-    const city = REGION_CENTERS[region] || {lat:35.68, lng:139.77};
-    const target = { lat: act.lat, lng: act.lng };
-    // Kick off sequence
-    setTimeout(() => {
-      g?.maps?.event?.trigger(googleMap, 'resize');
-      googleMap.setCenter({lat:36.2, lng:138.0});
-      googleMap.setZoom(5); googleMap.setTilt(0);
-    }, 50);
-    setTimeout(() => {
-      googleMap.panTo(city);
-      _animVal(5, 10, 800, z => googleMap.setZoom(z));
-    }, 300);
-    setTimeout(() => {
-      googleMap.panTo(target);
-      _animVal(10, 15.5, 900, z => googleMap.setZoom(z), () => googleMap.setTilt(45));
-    }, 1200);
-  }, [storyDay]);
+  // Map fly-in & step tracking handled automatically by LeafletMapPane
 
   const goTo = React.useCallback((step: number, d: 'fwd' | 'back') => {
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -2782,7 +2754,6 @@ const StoryOverlay: React.FC = () => {
 
   React.useEffect(() => {
     if (!act || storyDay === null) return;
-    if (googleMap && act.lat && act.lng) { googleMap.panTo({ lat: act.lat, lng: act.lng }); googleMap.setZoom(15); }
     timerRef.current = setTimeout(goNext, 6000);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [storyStep, storyDay]);
@@ -2904,314 +2875,7 @@ const StoryOverlay: React.FC = () => {
 };
 
 
-const MapEngine: React.FC<{ activeDay: number; tilt3d?: boolean }> = ({ activeDay }) => {
-  const googleMap = useMap('travel_map');
-  const { selectedActivity, hoveredActivityKey, doneActivities } = useStore();
-  const [markerData, setMarkerData] = useState<Array<{ marker: any; iw: any; lat: number; lng: number; actKey: string; originalIconUrl: string }>>([]);
-  const [polyline, setPolyline] = useState<any>(null);
-  const [transitLines, setTransitLines] = useState<any[]>([]);
-  const openIwRef = React.useRef<any>(null);
-  const animFrameRef = React.useRef<number>(0);
-
-  useEffect(() => {
-    if (!googleMap) return;
-    const google = (window as any).google;
-    if (!google) return;
-
-    markerData.forEach(({ marker }) => marker.setMap(null));
-    if (polyline) polyline.setMap(null);
-    transitLines.forEach(p => p.setMap(null));
-    setTransitLines([]);
-    if (openIwRef.current) { openIwRef.current.close(); openIwRef.current = null; }
-    if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-
-    const dayActs = activities[activeDay] || [];
-    const hotel = hotelAnchors[activeDay];
-    const pathCoordinates: any[] = [];
-    const bounds = new google.maps.LatLngBounds();
-    const newMarkerData: typeof markerData = [];
-
-
-    // Track segments with type for transit styling
-    interface MapSeg { from: {lat:number;lng:number}; to: {lat:number;lng:number}; kind: 'normal'|'transit'|'longhaul'; }
-    const mapSegs: MapSeg[] = [];
-    const coordTypes: string[] = [];
-    const coordTitles: string[] = [];
-
-    let pinSeq = 0;
-    const addPin = (
-      loc: { lat: number; lng: number },
-      title: string, type: string, color: string,
-      isHotelPin = false, actKey = '',
-      extra: { time?: string; duration?: string; desc?: string } = {}
-    ) => {
-      bounds.extend(loc);
-      pathCoordinates.push(loc);
-      const seq = isHotelPin ? undefined : ++pinSeq;
-      const iconUrl = getPinIconUrl(type, color, seq);
-      const marker = new google.maps.Marker({
-        position: loc, map: googleMap, title,
-        icon: { url: iconUrl, scaledSize: new google.maps.Size(28, 36) }
-      });
-      const icon = typeIcon[type] || '📍';
-      const label = typeLabel[type] || type;
-      const rawDesc = extra.desc || '';
-      const shortDesc = rawDesc.substring(0, 130);
-      const isCut = rawDesc.length > 130;
-      const escapedTitle = title.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      const escapedDesc = shortDesc.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      const iwContent = `<div style="font-family:Georgia,serif;max-width:230px;padding:10px 13px;line-height:1.5;color:#2a1a0a">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-          <span style="font-size:15px">${icon}</span>
-          <span style="font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#9a8870;font-family:sans-serif">${label}</span>
-        </div>
-        <div style="font-size:13px;font-weight:700;margin-bottom:4px">${escapedTitle}</div>
-        ${extra.time ? `<div style="font-size:10px;color:#8a7a68;font-family:sans-serif;margin-bottom:6px">${extra.time}${extra.duration ? ' · ' + extra.duration : ''}</div>` : ''}
-        ${escapedDesc ? `<div style="font-size:11px;color:#5a4a38;line-height:1.55">${escapedDesc}${isCut ? '…' : ''}</div>` : ''}
-      </div>`;
-      const iw = new google.maps.InfoWindow({ content: iwContent });
-      marker.addListener('click', () => {
-        if (openIwRef.current) openIwRef.current.close();
-        iw.open(googleMap, marker);
-        openIwRef.current = iw;
-      });
-      newMarkerData.push({ marker, iw, lat: loc.lat, lng: loc.lng, actKey, originalIconUrl: iconUrl });
-    };
-
-    if (hotel) {
-      addPin({ lat: hotel.lat, lng: hotel.lng }, hotel.name, 'hotel', '#b83020', true, 'hotel');
-      coordTypes.push('hotel'); coordTitles.push(hotel.name);
-    }
-    dayActs.forEach((act: any, i: number) => {
-      addPin(
-        { lat: act.lat, lng: act.lng }, act.title, act.type, '#c87e18', false, `${activeDay}_${i}`,
-        { time: act.time, duration: act.duration, desc: act.desc }
-      );
-      coordTypes.push(act.type); coordTitles.push(act.title);
-    });
-    if (hotel && hotel.loop) {
-      pathCoordinates.push({ lat: hotel.lat, lng: hotel.lng });
-      coordTypes.push('hotel'); coordTitles.push(hotel.name);
-    }
-
-    // Build typed segments for transit styling
-    for (let i = 0; i < pathCoordinates.length - 1; i++) {
-      const t = coordTypes[i + 1] || coordTypes[i];
-      const title = coordTitles[i + 1] || '';
-      const isLong = t === 'transit' && (
-        title.includes('Shinkansen') || title.includes('Haruka') ||
-        title.includes('Express') || title.includes('Odakyu')
-      );
-      mapSegs.push({ from: pathCoordinates[i], to: pathCoordinates[i + 1], kind: t === 'transit' ? (isLong ? 'longhaul' : 'transit') : 'normal' });
-    }
-
-    setMarkerData(newMarkerData);
-
-    if (pathCoordinates.length > 1) {
-      const segColor = regionColors[regionMap[activeDay]] || '#c87e18';
-      // Normal animated path (transit segments drawn transparently so only normal segments show)
-      const normalPath = pathCoordinates.filter((_, i) =>
-        i === 0 || mapSegs[i - 1]?.kind === 'normal'
-      );
-      const newPolyline = new google.maps.Polyline({
-        path: [],
-        strokeColor: segColor,
-        strokeOpacity: 0.5,
-        strokeWeight: 2.5,
-        geodesic: true,
-        icons: [{ icon: { path: 'M 0,-1 0,1', strokeOpacity: 0.85, scale: 3, strokeColor: segColor }, offset: '0', repeat: '14px' }],
-        map: googleMap,
-      });
-      setPolyline(newPolyline);
-
-      // Transit overlays — dashed, styled by kind, drawn immediately
-      const newTransitLines: any[] = [];
-      mapSegs.forEach(seg => {
-        if (seg.kind === 'normal') return;
-        const isLong = seg.kind === 'longhaul';
-        const segColor = isLong ? '#c84428' : '#4a80c8';
-        const tl = new google.maps.Polyline({
-          path: [seg.from, seg.to],
-          strokeOpacity: 0,
-          strokeWeight: isLong ? 4 : 2.5,
-          geodesic: true,
-          icons: [{
-            icon: {
-              path: 'M 0,-1 0,1',
-              strokeOpacity: 0.9,
-              scale: isLong ? 5 : 3,
-              strokeColor: segColor,
-              strokeWeight: isLong ? 3 : 2,
-            },
-            offset: '0',
-            repeat: isLong ? '20px' : '13px',
-          }],
-          map: googleMap,
-        });
-        newTransitLines.push(tl);
-      });
-      setTransitLines(newTransitLines);
-
-      const totalPath = [...pathCoordinates];
-      const duration = 1800;
-      const startTime = performance.now();
-      const easeOut = (t: number) => 1 - Math.pow(1 - t, 2);
-      const animatePath = (now: number) => {
-        const t = Math.min((now - startTime) / duration, 1);
-        const e = easeOut(t);
-        const len = totalPath.length - 1;
-        const pos = e * len;
-        const idx = Math.floor(pos);
-        const frac = pos - idx;
-        const partial = totalPath.slice(0, idx + 1);
-        if (idx < len) {
-          partial.push({
-            lat: totalPath[idx].lat + (totalPath[idx + 1].lat - totalPath[idx].lat) * frac,
-            lng: totalPath[idx].lng + (totalPath[idx + 1].lng - totalPath[idx].lng) * frac,
-          });
-        }
-        // Only animate normal segments
-        const partialNormal = partial.filter((_, i) => i === 0 || mapSegs[i - 1]?.kind === 'normal');
-        newPolyline.setPath(partialNormal.length > 1 ? partialNormal : partial);
-        if (t < 1) { animFrameRef.current = requestAnimationFrame(animatePath); }
-      };
-      animFrameRef.current = requestAnimationFrame(animatePath);
-    }
-    if (pathCoordinates.length > 0) {
-      const savedMap = googleMap;
-      const savedBounds = bounds;
-      setTimeout(() => savedMap.fitBounds(savedBounds, 60), 250);
-    }
-  }, [activeDay, googleMap]);
-
-  useEffect(() => {
-    if (!googleMap) return;
-    const google = (window as any).google;
-    if (!google) return;
-    markerData.forEach(({ marker, actKey }) => {
-      if (hoveredActivityKey && actKey === hoveredActivityKey) {
-        marker.setAnimation(google.maps.Animation.BOUNCE);
-      } else {
-        if (marker.getAnimation() !== null) marker.setAnimation(null);
-      }
-    });
-  }, [hoveredActivityKey, markerData]);
-
-  useEffect(() => {
-    markerData.forEach(({ marker, actKey, originalIconUrl }) => {
-      const isDone = actKey && actKey !== 'hotel' && doneActivities[actKey];
-      marker.setIcon({ url: isDone ? getPinIconUrl('', '', undefined, true) : originalIconUrl, scaledSize: new (window as any).google.maps.Size(28, 36) });
-    });
-  }, [doneActivities, markerData]);
-
-  useEffect(() => {
-    if (!googleMap || !selectedActivity) return;
-    const google = (window as any).google;
-    if (!google) return;
-    const { lat, lng } = selectedActivity;
-    const startCenter = googleMap.getCenter();
-    if (!startCenter) { googleMap.panTo({ lat, lng }); googleMap.setZoom(15); return; }
-    const startLat = startCenter.lat();
-    const startLng = startCenter.lng();
-    const startZoom = googleMap.getZoom() ?? 11;
-    const targetZoom = 15;
-    const midZoom = Math.max(9, Math.min(startZoom, targetZoom) - 2);
-    const duration = 2200;
-    const startTime = performance.now();
-    const easeInOut = (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    const easeOut = (t: number) => 1 - Math.pow(1 - t, 2);
-    const easeIn = (t: number) => t * t * t;
-    const animate = (now: number) => {
-      const t = Math.min((now - startTime) / duration, 1);
-      const panE = easeInOut(t);
-      const zoom = t < 0.4
-        ? startZoom + (midZoom - startZoom) * easeOut(t / 0.4)
-        : midZoom + (targetZoom - midZoom) * easeIn((t - 0.4) / 0.6);
-      googleMap.moveCamera({
-        center: { lat: startLat + (lat - startLat) * panE, lng: startLng + (lng - startLng) * panE },
-        zoom,
-      });
-      if (t < 1) requestAnimationFrame(animate);
-    };
-    requestAnimationFrame(animate);
-    if (openIwRef.current) { openIwRef.current.close(); openIwRef.current = null; }
-    markerData.forEach(({ marker, iw, actKey }) => {
-      if (actKey === selectedActivity.key) {
-        setTimeout(() => {
-          if (openIwRef.current !== iw) { iw.open(googleMap, marker); openIwRef.current = iw; }
-        }, 1800);
-      }
-    });
-  }, [selectedActivity]);
-
-  return null;
-};
-
-const PARCHMENT_MAP_STYLE: any[] = [
-  { elementType: 'geometry', stylers: [{ saturation: -42 }, { lightness: 8 }, { gamma: 1.05 }] },
-  { featureType: 'water', stylers: [{ color: '#a8bfcc' }, { saturation: -25 }] },
-  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#e8d4a0' }] },
-  { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#f2e4c0' }] },
-  { featureType: 'road.local', elementType: 'geometry', stylers: [{ color: '#f8f0de' }] },
-  { featureType: 'landscape.natural', stylers: [{ color: '#ede4d0' }] },
-  { featureType: 'landscape.man_made', stylers: [{ color: '#e8dcc8' }] },
-  { featureType: 'poi.park', stylers: [{ color: '#cad8b8' }] },
-  { featureType: 'poi.business', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit.line', elementType: 'geometry', stylers: [{ color: '#c8b888' }, { weight: 1.5 }] },
-  { featureType: 'administrative', elementType: 'labels.text.fill', stylers: [{ color: '#7a5a38' }] },
-  { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#5a3c1e' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4a6878' }] },
-];
-
-const MapPane: React.FC = () => {
-  const { activeDay } = useStore();
-  const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
-  const [tilt3d, setTilt3d] = useState(false);
-  const [fading, setFading] = useState(false);
-  const prevDayRef = React.useRef(activeDay);
-  React.useEffect(() => {
-    if (prevDayRef.current !== activeDay) {
-      setFading(true);
-      prevDayRef.current = activeDay;
-      const t = setTimeout(() => setFading(false), 1100);
-      return () => clearTimeout(t);
-    }
-  }, [activeDay]);
-  return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
-      <Map
-        id="travel_map"
-        defaultCenter={{ lat: 35.6762, lng: 139.6503 }}
-        defaultZoom={11}
-        mapTypeId={mapType}
-        styles={mapType === 'roadmap' ? PARCHMENT_MAP_STYLE : undefined}
-        disableDefaultUI={true}
-        zoomControl={true}
-        gestureHandling="greedy"
-        clickableIcons={false}
-        style={{ width: '100%', height: '100%' }}
-      >
-        <MapEngine activeDay={activeDay} tilt3d={tilt3d} />
-        <MapControl position={ControlPosition.TOP_RIGHT}>
-          <div className="map-controls-overlay">
-            <button onClick={() => setMapType('roadmap')} className={`map-control-btn ${mapType === 'roadmap' ? 'active' : ''}`}>Sketch Map</button>
-            <button onClick={() => setMapType('hybrid')} className={`map-control-btn ${mapType === 'hybrid' ? 'active' : ''}`}>Satellite</button>
-          </div>
-        </MapControl>
-      </Map>
-      {fading && (
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 5, pointerEvents: 'none',
-          background: 'var(--paper)',
-          animation: 'mapDayFade 1.1s ease-out forwards',
-        }} />
-      )}
-    </div>
-  );
-};
-
-
+const MapPane: React.FC = () => <LeafletMapPane />;
 
 const PhrasebookDrawer: React.FC = () => {
   const { phrasebookOpen, togglePhrasebook } = useStore();
@@ -3305,100 +2969,18 @@ const ActivityRow: React.FC<{ act: any; day: number; price?: number; note?: stri
   );
 };
 
-// ── Restaurants Panel ─────────────────────────────────────────────────────────
+// ── Visual Food & Sights Explorer (Dining + Parks/Temples + Museums + Misc) ──
 const RestaurantsPanel: React.FC = () => {
   const { restaurantsOpen, toggleRestaurants } = useStore();
   if (!restaurantsOpen) return null;
-  const rows: { day: number; act: any }[] = [];
-  Object.entries(activities).forEach(([d, acts]) => {
-    (acts as any[]).forEach(act => {
-      if (act.type === 'restaurant') rows.push({ day: Number(d), act });
-    });
-  });
-  rows.sort((a, b) => a.day - b.day || 0);
-  const totalPerPerson = rows.reduce((s, { act }) => s + (restaurantPrices[act.title] ?? 0), 0);
-  return (
-    <div className="docs-page">
-      <div className="docs-page-header">
-        <div>
-          <h2 className="docs-page-title">🍜 Dining Itinerary</h2>
-          <p className="docs-page-sub">{rows.length} meals across 18 days · est. per person</p>
-        </div>
-        <button className="docs-close-btn" onClick={toggleRestaurants}>✕ Close</button>
-      </div>
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        {rows.map(({ day, act }, i) => (
-          <ActivityRow key={i} act={act} day={day}
-            price={restaurantPrices[act.title]}
-            note={restaurantNotes[act.title]}
-          />
-        ))}
-      </div>
-      <div style={{ borderTop: '2px solid rgba(0,0,0,0.08)', padding: '14px 24px', background: 'rgba(248,244,236,0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: '13px', color: '#7a6a5a' }}>{rows.length} meals · est. dining per person</div>
-        <div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#1e1208', textAlign: 'right' }}>${totalPerPerson.toLocaleString()}</div>
-          <div style={{ fontSize: '11px', color: '#aaa', textAlign: 'right' }}>${(totalPerPerson * 2).toLocaleString()} for 2</div>
-        </div>
-      </div>
-    </div>
-  );
+  return <TripVisualExplorer initialTab="dining" onClose={toggleRestaurants} />;
 };
 
-// ── Activities Panel ──────────────────────────────────────────────────────────
 const ActivitiesPanel: React.FC = () => {
   const { activitiesOpen, toggleActivities } = useStore();
-  const [filter, setFilter] = React.useState<string>('all');
   if (!activitiesOpen) return null;
-  const rows: { day: number; act: any }[] = [];
-  Object.entries(activities).forEach(([d, acts]) => {
-    (acts as any[]).forEach(act => {
-      if (!['restaurant', 'hotel'].includes(act.type)) rows.push({ day: Number(d), act });
-    });
-  });
-  rows.sort((a, b) => a.day - b.day);
-  const types = ['all', ...Array.from(new Set(rows.map(r => r.act.type)))];
-  const filtered = filter === 'all' ? rows : rows.filter(r => r.act.type === filter);
-  const filteredTotal = filtered.reduce((s, { act }) => s + (activityPrices[act.title] ?? 0), 0);
-  return (
-    <div className="docs-page">
-      <div className="docs-page-header">
-        <div>
-          <h2 className="docs-page-title">🗺 Activities</h2>
-          <p className="docs-page-sub">{filtered.length} of {rows.length} experiences · est. per person</p>
-        </div>
-        <button className="docs-close-btn" onClick={toggleActivities}>✕ Close</button>
-      </div>
-      <div style={{ display: 'flex', gap: '8px', padding: '10px 20px', borderBottom: '1px solid rgba(0,0,0,0.06)', flexWrap: 'wrap' }}>
-        {types.map(t => (
-          <button key={t} onClick={() => setFilter(t)} style={{
-            padding: '4px 12px', borderRadius: '20px', border: '1.5px solid',
-            borderColor: filter === t ? '#3a2a1a' : '#d0c8b8',
-            background: filter === t ? '#3a2a1a' : 'transparent',
-            color: filter === t ? '#f8f4ec' : '#7a6a5a',
-            fontSize: '12px', fontWeight: 600, cursor: 'pointer',
-            textTransform: 'capitalize', fontFamily: 'inherit',
-          }}>
-            {t === 'all' ? `All (${rows.length})` : `${typeIcon[t] ?? ''} ${typeLabel[t] ?? t}`}
-          </button>
-        ))}
-      </div>
-      <div style={{ flex: 1, overflowY: 'auto' }}>
-        {filtered.map(({ day, act }, i) => (
-          <ActivityRow key={i} act={act} day={day} price={activityPrices[act.title]} />
-        ))}
-      </div>
-      <div style={{ borderTop: '2px solid rgba(0,0,0,0.08)', padding: '14px 24px', background: 'rgba(248,244,236,0.9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: '13px', color: '#7a6a5a' }}>{filtered.length} experiences · est. per person</div>
-        <div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: '#1e1208', textAlign: 'right' }}>${filteredTotal.toLocaleString()}</div>
-          <div style={{ fontSize: '11px', color: '#aaa', textAlign: 'right' }}>${(filteredTotal * 2).toLocaleString()} for 2</div>
-        </div>
-      </div>
-    </div>
-  );
+  return <TripVisualExplorer initialTab="parks" onClose={toggleActivities} />;
 };
-
 
 // ── Booking Timeline Panel ────────────────────────────────────────────────────
 
@@ -4250,7 +3832,7 @@ const App: React.FC = () => {
   const touchStartRef = React.useRef(0);
   const [mobileTab, setMobileTab] = React.useState<'journal'|'map'>('journal');
   return (
-    <APIProvider apiKey={(import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY || (typeof window !== 'undefined' ? localStorage.getItem('wanderer_gmaps_key') : null) || ''}>
+    <>
       <div className={`app-container mobile-view-${mobileTab}${storyDay !== null ? ' story-mode' : ''}`}>
         <AmbientLayer />
         <ParticleCanvas />
@@ -4298,7 +3880,7 @@ const App: React.FC = () => {
           <span>🗺</span><span className="mobile-tab-label">Map</span>
         </button>
       </nav>
-    </APIProvider>
+    </>
   );
 };
 
