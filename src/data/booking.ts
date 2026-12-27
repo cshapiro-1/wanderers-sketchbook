@@ -1,9 +1,9 @@
 import type { BookItem } from '@/types';
 
 export const bookingItems: BookItem[] = [
-  { key:'tokyo-hotel',     name:'Tokyo Luxury Hotel (8 Nights: Jun 5–13)', category:'hotel', dayRef:'Days 11–19', bookBy:'URGENT: Before Dec 31, 2026 if using 2026 $200 Amex FHR/THC credit!', urgency:'now',
-    icon:'🏙️', how:'Compare Hotel Toranomon Hills (Amex FHR) vs. Hyatt Centric Ginza (hyatt.com Member Rate on Hyatt Visa or Amex THC). Prepaying an FHR/THC stay before Dec 31 locks in your 2026 $200 Amex Platinum credit before it expires! Otherwise book direct on hyatt.com with World of Hyatt Visa for 9.5x Hyatt points.',
-    note:'2026 $200 Amex Platinum Hotel Credit expires Dec 31, 2026!' },
+  { key:'tokyo-hotel',     name:'Tokyo Luxury Hotel (8 Nights: Jun 5–13)', category:'hotel', dayRef:'Days 11–19', bookBy:'Book Jan 2027 — Triggers 1H 2027 -$300 Amex Hotel Credit!', urgency:'dec',
+    icon:'🏙️', how:'Wait until January 2027 (once your ANA flight & Osaka Station Hotel 5x Amex points post!) to trigger your Jan–Jun 2027 -$300 Amex Platinum Hotel Credit on AmexTravel.com (FHR/THC), plus you still have 54,330 World of Hyatt points available.',
+    note:'Osaka Station Hotel already captured your 2H 2026 -$300 credit; booking Tokyo in Jan captures your 1H 2027 -$300 credit ($600 total!).' },
   { key:'kikunoi-honten',  name:'Farewell Kaiseki — Kikunoi Honten', category:'restaurant', dayRef:'Day 8 (Wed, Jun 2)', bookBy:'Book NOW — 11–12 month window is open', urgency:'now',
     icon:'🌸', how:'kikunoi.jp/en/ has a direct English booking request system, or email Hyatt Place Kyoto concierge to secure your table for Wednesday, June 2, 2027 at 8:00 PM. 3 Michelin stars in Gion (¥25k–35k/pp).' },
   { key:'nakamura-kaiseki', name:'Kaiseki at Nakamura (1716)', category:'restaurant', dayRef:'Day 6 (Mon, May 31)', bookBy:'Book NOW — 6-month window just opened in Dec 2026', urgency:'now',

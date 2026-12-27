@@ -23,7 +23,7 @@ const SAT_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World
 const SAT_LABELS_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
 
 const JAPAN_HUBS = [
-  { name: '1. Osaka & Nara', days: 'Days 1–4 · May 26–30', hotel: 'Caption by Hyatt Namba', lat: 34.6648, lng: 135.5059, startDay: 1, color: '#b84428' },
+  { name: '1. Osaka & Nara', days: 'Days 1–4 · May 26–30', hotel: 'The Osaka Station Hotel', lat: 34.7003, lng: 135.4950, startDay: 1, color: '#b84428' },
   { name: '2. Kyoto', days: 'Days 5–8 · May 30–Jun 3', hotel: 'Hyatt Place Kyoto', lat: 35.0161, lng: 135.7595, startDay: 5, color: '#7a4a88' },
   { name: '3. Hakone', days: 'Days 9–10 · Jun 3–5', hotel: 'Gora Kadan (Suzukake)', lat: 35.2466, lng: 139.0671, startDay: 9, color: '#5878a0' },
   { name: '4. Tokyo', days: 'Days 11–19 · Jun 5–13', hotel: 'Ginza / Toranomon', lat: 35.6717, lng: 139.7645, startDay: 11, color: '#c87e18' },

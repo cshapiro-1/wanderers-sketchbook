@@ -139,7 +139,7 @@ export const WalletModal: React.FC<{
             🏨 Hotels &amp; Instant Japanese Taxi Cards
           </h3>
           {[
-            { stop: hotelStops[0], key: 'osakaHyattConf' as const, jpKey: 'Caption by Hyatt Namba Osaka', color: '#b84428' },
+            { stop: hotelStops[0], key: 'osakaHyattConf' as const, jpKey: 'The Osaka Station Hotel', color: '#b84428' },
             { stop: hotelStops[1], key: 'kyotoHyattConf' as const, jpKey: 'Hyatt Place Kyoto', color: '#7a4a88' },
             { stop: hotelStops[2], key: 'goraKadanConf' as const, jpKey: 'Gora Kadan (Suzukake Suite)', color: '#5878a0' },
             { stop: hotelStops[3], key: 'tokyoHotelConf' as const, jpKey: 'Tokyo Luxury Hotel Check-in', color: '#c87e18' },

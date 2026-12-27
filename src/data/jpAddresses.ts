@@ -10,14 +10,14 @@ export interface JpAddressInfo {
 
 export const jpAddresses: Record<string, JpAddressInfo> = {
   // HOTELS
-  'Caption by Hyatt Namba Osaka': {
-    jpName: 'キャプション by Hyatt なんば 大阪',
-    jpAddress: '〒542-0073 大阪府大阪市中央区日本橋2-7-5',
-    enName: 'Caption by Hyatt Namba Osaka',
-    station: '日本橋駅 (Nippombashi Sta.) / なんば駅',
-    phone: '06-6567-8234',
-    lat: 34.6648,
-    lng: 135.5059,
+  'The Osaka Station Hotel': {
+    jpName: 'THE OSAKA STATION HOTEL, Autograph Collection（大阪ステーションホテル）',
+    jpAddress: '〒530-0001 大阪府大阪市北区梅田3-2-2 JPタワー大阪',
+    enName: 'The Osaka Station Hotel, Autograph Collection (JP Tower)',
+    station: 'JR大阪駅 西口直結 (JR Osaka Sta. West Gate Direct)',
+    phone: '06-6105-1874',
+    lat: 34.7003,
+    lng: 135.4950,
   },
   'Hyatt Place Kyoto': {
     jpName: 'ハイアット プレイス 京都',

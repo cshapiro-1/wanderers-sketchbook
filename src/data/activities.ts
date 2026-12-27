@@ -2,9 +2,9 @@ import type { Activity, DayMeals } from '@/types';
 
 export const activities: Record<number, Activity[]> = {
   1: [
-    { lat:34.7855, lng:135.4382, title:"Osaka Itami Airport (ITM)",        time:"06:55 PM",   type:"transit",    desc:"Arrive via ANA NH011 (ORD→NRT, Premium Economy) + NH2177 (NRT→ITM). Grab a direct 30-minute Airport Limousine Bus or taxi straight into Namba." , duration:"~1 hr"},
-    { lat:34.6648, lng:135.5059, title:"Caption by Hyatt Namba Osaka",     time:"07:45 PM",   type:"hotel",      desc:"Your stylish 4-night Kansai home base booked 100% on Hyatt points (48k pts), right beside Kuromon Market and Namba." , duration:"check-in"},
-    { lat:34.6687, lng:135.5014, title:"Dotonbori & Kushikatsu Daruma",    time:"08:30 PM",   type:"restaurant", desc:"Walk six minutes from the hotel into the buzzing neon canal under the Glico Running Man sign for crispy golden kushikatsu skewers. Strict no-double-dipping rule enforced." , duration:"~2 hrs"},
+    { lat:34.7855, lng:135.4382, title:"Osaka Itami Airport (ITM)",        time:"06:55 PM",   type:"transit",    desc:"Arrive via ANA NH011 (ORD→NRT, Premium Economy) + NH2177 (NRT→ITM). Direct 25-minute Airport Limousine Bus or taxi straight to Osaka Station / Umeda." , duration:"~45 min"},
+    { lat:34.7003, lng:135.4950, title:"The Osaka Station Hotel",          time:"07:45 PM",   type:"hotel",      desc:"BOOKED ✓ — Brand-new Autograph Collection luxury flagship towering on floors 30–38 of JP Tower directly atop JR Osaka Station. Unpack for 4 nights." , duration:"check-in"},
+    { lat:34.6687, lng:135.5014, title:"Dotonbori & Kushikatsu Daruma",    time:"08:30 PM",   type:"restaurant", desc:"10-minute Midosuji subway ride straight into the buzzing neon canal under the Glico Running Man sign for crispy golden kushikatsu skewers. Strict no-double-dipping rule." , duration:"~2 hrs"},
   ],
   2: [
     { lat:34.7775, lng:135.2417, title:"Kobe Championship Golf (Naruo / Rokko)", time:"08:30 AM", type:"nature",  desc:"Thursday weekday morning golf in the Kobe hills — targeting C.H. Alison's historic Naruo Golf Club (or 1903 Kobe Golf Club / Rokko Kokusai East Course) with full caddie service." , duration:"~5 hrs"},
@@ -203,10 +203,10 @@ export const meals: Record<number, DayMeals> = {
 };
 
 export const dayMeta: Record<number, { title: string; lodging: string }> = {
-  1:  { title: "Day 1 (May 26): Touchdown Osaka & Dotonbori Neon",      lodging: "Caption by Hyatt Namba Osaka" },
-  2:  { title: "Day 2 (May 27): Kobe Championship Golf & Misono Beef",  lodging: "Caption by Hyatt Namba Osaka" },
-  3:  { title: "Day 3 (May 28): Ancient Nara Daibutsu, Deer & Fukutaro",lodging: "Caption by Hyatt Namba Osaka" },
-  4:  { title: "Day 4 (May 29): Kuromon Market, Castle & Koshien",      lodging: "Caption by Hyatt Namba Osaka" },
+  1:  { title: "Day 1 (May 26): Touchdown Osaka & Dotonbori Neon",      lodging: "The Osaka Station Hotel" },
+  2:  { title: "Day 2 (May 27): Kobe Championship Golf & Misono Beef",  lodging: "The Osaka Station Hotel" },
+  3:  { title: "Day 3 (May 28): Ancient Nara Daibutsu, Deer & Fukutaro",lodging: "The Osaka Station Hotel" },
+  4:  { title: "Day 4 (May 29): Kuromon Market, Castle & Koshien",      lodging: "The Osaka Station Hotel" },
   5:  { title: "Day 5 (May 30): Yamazaki Whisky, Higashiyama & Inari",  lodging: "Hyatt Place Kyoto" },
   6:  { title: "Day 6 (May 31): Silver Pavilion & 300-Year Nakamura",   lodging: "Hyatt Place Kyoto" },
   7:  { title: "Day 7 (Jun 1): Arashiyama, Zen Rocks & Pontocho",       lodging: "Hyatt Place Kyoto" },

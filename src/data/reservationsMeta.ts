@@ -9,7 +9,7 @@ export interface ResBadgeInfo {
 export const reservationMeta: Record<string, ResBadgeInfo> = {
   // CONFIRMED / BOOKED
   'Osaka Itami Airport (ITM)':               { status: 'booked', label: 'Booked ✓', window: 'ANA NH011 / NH2177' },
-  'Caption by Hyatt Namba Osaka':            { status: 'booked', label: 'Booked ✓', window: '48k Hyatt Pts' },
+  'The Osaka Station Hotel':                 { status: 'booked', label: 'Booked ✓', window: 'Amex FHR -$300' },
   'Hyatt Place Kyoto':                       { status: 'booked', label: 'Booked ✓', window: '60k Hyatt Pts' },
   'Gora Kadan (Suzukake Suite)':             { status: 'booked', label: 'Booked ✓', window: 'Jun 3–5 Confirmed' },
   'Kaiseki Dinner, Gora Kadan':              { status: 'booked', label: 'Included ✓', window: 'In-Room Kaiseki' },
@@ -21,7 +21,7 @@ export const reservationMeta: Record<string, ResBadgeInfo> = {
   'Radiohead — Live at Saitama Super Arena': { status: 'lottery', label: 'Lottery Req.', window: 'Winter 2026–27' },
 
   // RESERVATION / TICKET REQUIRED
-  'Tokyo Luxury Hotel Check-in':             { status: 'required', label: 'Hotel To Book', window: 'By Dec 31 (Amex)' },
+  'Tokyo Luxury Hotel Check-in':             { status: 'required', label: 'Book Jan 2027', window: '1H 2027 -$300 Amex' },
   'Kobe Championship Golf (Naruo / Rokko)':  { status: 'required', label: 'Res. Required', window: 'Send Letter Now' },
   'Kobe Beef Teppanyaki, Misono':            { status: 'required', label: 'Res. Required', window: 'Book Apr 2027' },
   'Kobe Beef Teppanyaki — Misono':           { status: 'required', label: 'Res. Required', window: 'Book Apr 2027' },

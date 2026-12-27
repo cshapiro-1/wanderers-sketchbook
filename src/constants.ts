@@ -17,9 +17,9 @@ export const regionMap: Record<number, Region> = {
 
 export const hotelAnchors: Record<number, HotelAnchor | null> = {
   1:  null,
-  2:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:true },
-  3:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:true },
-  4:  { lat:34.6648, lng:135.5059, name:'Caption by Hyatt Namba Osaka', loop:false },
+  2:  { lat:34.7003, lng:135.4950, name:'The Osaka Station Hotel',      loop:true },
+  3:  { lat:34.7003, lng:135.4950, name:'The Osaka Station Hotel',      loop:true },
+  4:  { lat:34.7003, lng:135.4950, name:'The Osaka Station Hotel',      loop:false },
   5:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
   6:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
   7:  { lat:35.0161, lng:135.7595, name:'Hyatt Place Kyoto',            loop:true },
