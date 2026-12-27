@@ -13,6 +13,7 @@ const ARRIVAL_ITEMS = [
   { id: 'cash', label: '💵 Pull ¥20,000–¥30,000 Cash at 7-Bank ATM (7-Eleven)', detail: 'Best rates; for shrines, ramen machines, Golden Gai & antique stalls' },
   { id: 'rain', label: '☔ Pack Collapsible Umbrellas & Clean Hole-Free Socks', detail: 'Late May/June tsuyu rain + shoes-off temples & tatami dining' },
   { id: 'airtag', label: '📍 Drop AirTags in Suitcases & Pack Golf Blazer', detail: 'Track Takkyubin bags + blazer ready for private golf clubs' },
+  { id: 'birding', label: '🔭 Pack Compact Binoculars & Merlin Bird ID (Japan Pack)', detail: 'Download Merlin Japan sound pack on Wi-Fi before flying + light bug spray for Hakone/Kyoto woods' },
 ];
 
 function loadArrival(): Record<string, boolean> {

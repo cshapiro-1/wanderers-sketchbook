@@ -326,6 +326,48 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Kabuki-za Theatre (Ginza)',
     station: '東銀座駅 3番出口直結 (Higashi-Ginza Sta.)',
   },
+  'Tsugu Tsugu Kintsugi Workshop (Kyoto Higashiyama)': {
+    jpName: 'つぐつぐ 京都店（金継ぎワークショップ）',
+    jpAddress: '〒605-0811 京都府京都市東山区小松町572-15',
+    enName: 'Tsugu Tsugu Kintsugi Workshop — Kyoto Higashiyama',
+    station: '清水五条駅 / 祇園四条駅',
+  },
+  'Tsugu Tsugu Kintsugi Workshop (Tokyo Ebisu)': {
+    jpName: 'つぐつぐ 恵比寿店（金継ぎワークショップ）',
+    jpAddress: '〒150-0013 東京都渋谷区恵比寿2-21-2 akikito apt. 1F',
+    enName: 'Tsugu Tsugu Kintsugi Workshop — Tokyo Ebisu',
+    station: '恵比寿駅 / 広尾駅',
+  },
+  'Kurama → Kibune Cedar Mountain Hike': {
+    jpName: '鞍馬寺（鞍馬山〜貴船ハイキング）',
+    jpAddress: '〒601-1111 京都府京都市左京区鞍馬本町1074',
+    enName: 'Kurama-dera Temple (Kurama → Kibune Hike Start)',
+    station: '叡山電鉄 鞍馬駅 (Kurama Sta.)',
+  },
+  'Old Tokaido Cedar Highway Hike & 400-Yr-Old Amazake Chaya': {
+    jpName: '箱根旧街道 甘酒茶屋（あまざけちゃや）',
+    jpAddress: '〒250-0314 神奈川県足柄下郡箱根町畑宿二子山395-1',
+    enName: 'Amazake Chaya Teahouse (Old Tokaido Cedar Highway)',
+    station: '甘酒茶屋バス停 (Amazake Chaya Bus Stop)',
+  },
+  'Sengokuhara Wetlands & Forest Birding Trail': {
+    jpName: '箱根湿生花園（仙石原）',
+    jpAddress: '〒250-0631 神奈川県足柄下郡箱根町仙石原817',
+    enName: 'Hakone Botanical Garden of Wetlands (Sengokuhara)',
+    station: '仙石案内所前バス停 (Sengoku Bus Stop)',
+  },
+  'Edo-Tokyo Museum (Newly Reopened 2026!)': {
+    jpName: '江戸東京博物館（えどとうきょうはくぶつかん）',
+    jpAddress: '〒130-0015 東京都墨田区横網1-4-1',
+    enName: 'Edo-Tokyo Museum (Ryogoku)',
+    station: 'JR両国駅 西口 / 都営大江戸線 両国駅',
+  },
+  'Institute for Nature Study — Urban Woodland & Birding': {
+    jpName: '国立科学博物館附属 自然教育園',
+    jpAddress: '〒108-0071 東京都港区白金台5-21-5',
+    enName: 'Institute for Nature Study (Shirokanedai)',
+    station: '白金台駅 1番出口 / 目黒駅',
+  },
 };
 
 export function getTaxiCardInfo(title: string, lat?: number, lng?: number): JpAddressInfo {

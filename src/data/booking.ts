@@ -28,6 +28,8 @@ export const bookingItems: BookItem[] = [
     icon:'🍤', how:'Book via Tokyo hotel concierge or queue right at 11:00 AM opening. Edo-style dark sesame-oil tempura served since 1887.' },
   { key:'teamlab-borderless', name:'teamLab Borderless — Azabudai Hills', category:'experience', dayRef:'Day 16 (Thu, Jun 10)', bookBy:'Apr–May 2027 — ~2–4 weeks prior', urgency:'apr',
     icon:'✨', how:'Book timed online entry at borderless.teamlab.art for Thu, June 10 (avoids sellouts & ¥200 walk-up surcharge). Remember flat shoes & no short skirts for mirrored floors.' },
+  { key:'kintsugi-workshop', name:'Tsugu Tsugu — 23K Gold Kintsugi Pottery Workshop', category:'experience', dayRef:'Day 6/8 (Kyoto) or Day 12/16 (Tokyo)', bookBy:'Apr–May 2027 — 3–6 weeks ahead (small English sessions)', urgency:'apr',
+    icon:'🏺', how:'Reserve a 90-min Traditional Kintsugi workshop (¥22,000/pp, real urushi lacquer + 23K gold powder, food-safe take-home same day!) at kintsugi-kit.com — pick whichever studio fits best: Kyoto Higashiyama (Day 6 or 8), Tokyo Asakusa (Day 12), or Tokyo Ebisu (Day 16). Budget decorative-only Kyoto option: POJ Studio (¥12k–¥16k, not food-safe).' },
   { key:'kabukiza-hitomakumi', name:'Kabuki-za Theatre — Single-Act Ticket', category:'experience', dayRef:'Day 18 (Sat, Jun 12)', bookBy:'Fri, Jun 11 at 12:00 PM JST (Day Before!)', urgency:'may',
     icon:'🎭', how:'Online reserved single-act (Hitomakumi) tickets go on sale at 12:00 PM JST the day before (~¥1,800–¥2,500/pp). Rent the ¥1,000 English caption device (cash) in the lobby.' },
   { key:'arashio-sumo',    name:'Arashio Stable — Sumo Keiko', category:'experience', dayRef:'Day 13 (Mon, Jun 7)', bookBy:'Walk-in — arrive by 7:15 AM', urgency:'walk',

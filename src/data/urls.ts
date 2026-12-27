@@ -116,4 +116,11 @@ export const activityUrls: Record<string, string> = {
   "Kyoto Imperial Palace Gardens":       "https://sankan.kunaicho.go.jp/english/guide/kyoto.html",
   "Pontocho Alley & Kamo River Dinner":  "https://maps.google.com/maps?q=Pontocho+Alley+Kyoto",
   "Narita International Airport (NRT)":  "https://www.narita-airport.jp/en/",
+  "Tsugu Tsugu Kintsugi Workshop (Kyoto Higashiyama)": "https://kintsugi-kit.com/",
+  "Tsugu Tsugu Kintsugi Workshop (Tokyo Ebisu)": "https://kintsugi-kit.com/",
+  "Kurama → Kibune Cedar Mountain Hike": "https://www.kuramadera.or.jp/",
+  "Old Tokaido Cedar Highway Hike & 400-Yr-Old Amazake Chaya": "https://www.amasake-chaya.jp/",
+  "Sengokuhara Wetlands & Forest Birding Trail": "https://hakonekanko.com/en/spot/hakone-botanical-garden-of-wetlands/",
+  "Edo-Tokyo Museum (Newly Reopened 2026!)": "https://www.edo-tokyo-museum.or.jp/en/",
+  "Institute for Nature Study — Urban Woodland & Birding": "https://ins.kahaku.go.jp/english/",
 };
