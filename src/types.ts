@@ -10,6 +10,8 @@ export interface Activity {
   desc: string;
   optional?: boolean;
   duration?: string;
+  cuisineStyle?: string;
+  etiquette?: string;
 }
 
 export interface Meal {

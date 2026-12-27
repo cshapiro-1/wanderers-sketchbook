@@ -37,7 +37,7 @@ export const WalletModal: React.FC<{
   onClose: () => void;
   onOpenTaxi: (info: JpAddressInfo) => void;
 }> = ({ onClose, onOpenTaxi }) => {
-  const { toggleBooking, toggleCurrency, toggleTakkyubin, togglePhrasebook, toggleFlight } = useStore();
+  const { toggleBooking, toggleCurrency, toggleTakkyubin, togglePhrasebook, toggleFlight, toggleEtiquette } = useStore();
   const [wallet, setWallet] = useState<WalletData>(loadWallet);
   const [syncText, setSyncText] = useState('');
   const [syncMsg, setSyncMsg] = useState('');
@@ -111,6 +111,7 @@ export const WalletModal: React.FC<{
           <button onClick={() => { onClose(); toggleFlight(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>✈ ANA Flights</button>
           <button onClick={() => { onClose(); toggleCurrency(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>💴 Rates &amp; Budget</button>
           <button onClick={() => { onClose(); toggleTakkyubin(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>📦 Takkyubin Bags</button>
+          <button onClick={() => { onClose(); toggleEtiquette(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #4a628a40', background: 'rgba(56,88,168,0.08)', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2b3e5c' }}>🙇 Etiquette &amp; Dress</button>
           <button onClick={() => { onClose(); togglePhrasebook(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>言葉 Phrasebook</button>
         </div>
 

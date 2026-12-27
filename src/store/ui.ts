@@ -31,6 +31,7 @@ export interface TravelStore {
   activitiesOpen: boolean;
   bookingOpen: boolean;
   walletOpen: boolean;
+  etiquetteOpen: boolean;
   currencyOpen: boolean;
   takkyubinOpen: boolean;
   rainMode: boolean;
@@ -85,6 +86,7 @@ export interface TravelStore {
   toggleActivities: () => void;
   toggleBooking: () => void;
   toggleWallet: () => void;
+  toggleEtiquette: () => void;
   updateActivityEdit: (dayId: number, actIndex: number, field: "title" | "description", val: string) => void;
   updateNoteEdit: (dayId: number, actIndex: number, val: string) => void;
   updateMealEdit: (dayId: number, mealType: "breakfast" | "lunch" | "dinner", val: string) => void;
@@ -112,6 +114,7 @@ export const useStore = create<TravelStore>((set) => ({
   activitiesOpen: false,
   bookingOpen: false,
   walletOpen: false,
+  etiquetteOpen: false,
   currencyOpen: false,
   takkyubinOpen: false,
   rainMode: false,
@@ -209,6 +212,7 @@ export const useStore = create<TravelStore>((set) => ({
   toggleActivities: () => set((s) => ({ activitiesOpen: !s.activitiesOpen })),
   toggleBooking: () => set((s) => ({ bookingOpen: !s.bookingOpen })),
   toggleWallet: () => set((s) => ({ walletOpen: !s.walletOpen })),
+  toggleEtiquette: () => set((s) => ({ etiquetteOpen: !s.etiquetteOpen })),
   updateActivityEdit: (dayId, actIndex, field, val) => set((state) => {
     const nextEdits = { ...state.userEdits };
     const key = `${dayId}_${actIndex}`;

@@ -220,7 +220,7 @@ export const LeafletMapPane: React.FC = () => {
       color: string,
       isHotelPin: boolean,
       actKey: string,
-      extra: { time?: string; duration?: string; desc?: string } = {}
+      extra: { time?: string; duration?: string; desc?: string; cuisineStyle?: string; etiquette?: string } = {}
     ) => {
       anchorPoints.push([lat, lng]);
       boundsPoints.push([lat, lng]);
@@ -245,8 +245,10 @@ export const LeafletMapPane: React.FC = () => {
             <span style="font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:${isHotelPin ? '#7a3018' : segColor};font-family:sans-serif">${isHotelPin ? 'Home Base Hotel' : 'Locked-In Anchor · ' + (typeLabel[type] || type)}</span>
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:3px">${escapeHtml(title)}</div>
+          ${extra.cuisineStyle ? `<div style="display:inline-block;font-family:sans-serif;font-size:10px;font-weight:800;color:#8a2018;background:#fdf0ee;border:1px solid #e8b8b0;border-radius:10px;padding:1.5px 7px;margin-bottom:4px">🍽️ ${escapeHtml(extra.cuisineStyle)}</div>` : ''}
           ${extra.time ? `<div style="font-size:10.5px;color:#8a7a68;font-family:sans-serif;margin-bottom:5px">${escapeHtml(extra.time)}${extra.duration ? ' · ' + escapeHtml(extra.duration) : ''}</div>` : ''}
-          ${shortDesc ? `<div style="font-size:11px;color:#5a4a38;margin-bottom:7px">${escapeHtml(shortDesc)}</div>` : ''}
+          ${shortDesc ? `<div style="font-size:11px;color:#5a4a38;margin-bottom:6px">${escapeHtml(shortDesc)}</div>` : ''}
+          ${extra.etiquette ? `<div style="font-family:sans-serif;font-size:10px;line-height:1.38;color:#2b3e5c;background:rgba(56,88,168,0.08);border-left:2.5px solid #4a628a;border-radius:0 5px 5px 0;padding:4px 7px;margin-bottom:7px"><strong>🙇</strong> ${escapeHtml(extra.etiquette)}</div>` : ''}
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${segColor};text-decoration:none;border-bottom:1px solid ${segColor}55">🧭 Transit Directions ↗</a>
         </div>
       `;
@@ -264,6 +266,8 @@ export const LeafletMapPane: React.FC = () => {
         time: act.time,
         duration: act.duration,
         desc: act.desc,
+        cuisineStyle: act.cuisineStyle,
+        etiquette: act.etiquette,
       });
     });
 
@@ -327,6 +331,7 @@ export const LeafletMapPane: React.FC = () => {
         <div style="font-family:Georgia,serif;max-width:255px;line-height:1.45;color:#2a1a0a">
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
             <span style="background:${cat.color};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px">${pinIcon} ${escapeHtml(cat.shortLabel)}</span>
+            ${item.cuisineStyle ? `<span style="font-family:sans-serif;font-size:9.5px;font-weight:800;color:${item.category === 'restaurants' ? '#8a2018' : '#5b21b6'};background:${item.category === 'restaurants' ? '#fdf0ee' : '#f3eeff'};border:1px solid ${item.category === 'restaurants' ? '#e8b8b0' : '#d5c6f8'};padding:1.5px 6px;border-radius:10px">${escapeHtml(item.cuisineStyle)}</span>` : ''}
             ${srcPill}
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(item.title)}</div>
@@ -335,6 +340,7 @@ export const LeafletMapPane: React.FC = () => {
           ${item.timingTip ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">⏰ ${escapeHtml(item.timingTip)}</div>` : ''}
           ${item.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:800;color:#78350f;background:#fde68a;border:1px solid #f59e0b;border-radius:5px;padding:2px 6px;margin-bottom:4px;display:inline-block">📝 "${escapeHtml(item.maddyNote)}"</div>` : ''}
           <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(item.desc)}</div>
+          ${item.etiquette ? `<div style="font-family:sans-serif;font-size:10px;line-height:1.38;color:#2b3e5c;background:rgba(56,88,168,0.08);border-left:2.5px solid #4a628a;border-radius:0 5px 5px 0;padding:4px 7px;margin-bottom:6px"><strong>🙇</strong> ${escapeHtml(item.etiquette)}</div>` : ''}
           <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-family:sans-serif;font-size:11px;font-weight:700;color:${cat.color};text-decoration:none;border-bottom:1px solid ${cat.color}55">🧭 Transit Directions ↗</a>
         </div>
       `;
@@ -370,6 +376,7 @@ export const LeafletMapPane: React.FC = () => {
             <span style="font-family:sans-serif;font-size:9.5px;font-weight:700;color:${spot.source === 'maddy' ? '#9f1239' : '#5b21b6'}">${spot.source === 'maddy' ? "📍 Maddy's Map" : '⭐ Kyoto Dinner Idea'}</span>
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(spot.name)}</div>
+          ${spot.cuisineStyle ? `<div style="display:inline-block;font-family:sans-serif;font-size:9.5px;font-weight:800;color:#8a2018;background:#fdf0ee;border:1px solid #e8b8b0;border-radius:10px;padding:1.5px 6px;margin-bottom:4px">🍽️ ${escapeHtml(spot.cuisineStyle)}</div>` : ''}
           <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(spot.neighborhood)} · ${escapeHtml(spot.price)} · ${escapeHtml(spot.resNote)}</div>
           ${spot.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:3px 6px;margin-bottom:5px">📝 "${escapeHtml(spot.maddyNote)}"</div>` : ''}
           <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(spot.nearInfo)}</div>

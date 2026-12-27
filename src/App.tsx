@@ -4,6 +4,7 @@ import { LeafletMapPane } from '@/components/LeafletMapPane';
 import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
+import { EtiquetteModal } from '@/components/EtiquetteModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
 import { FieldGuideModal } from '@/components/FieldGuideModal';
 import { DayAreaGuide } from '@/components/DayAreaGuide';
@@ -68,7 +69,7 @@ const AmbientLayer: React.FC = () => {
 };
 
 const Header: React.FC = () => {
-  const { activeDay, togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, openFieldGuide } = useStore();
+  const { activeDay, togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleEtiquette, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, openFieldGuide } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   return (
@@ -84,6 +85,7 @@ const Header: React.FC = () => {
           <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
           <button className={`docs-trigger-btn ${rainMode ? 'active' : ''}`} onClick={toggleRainMode} title="Rain Mode: Weather Alternative Engine" style={{ background: rainMode ? '#5878a0' : undefined, color: rainMode ? '#fff' : undefined }}><span aria-hidden="true">{rainMode ? '🌧️' : '☀️'}</span><span className="btn-label">{rainMode ? ' Rain' : ' Sun'}</span></button>
+          <button className="docs-trigger-btn" onClick={toggleEtiquette} title="Japan Etiquette & Dress Code Guide"><span aria-hidden="true">🙇</span><span className="btn-label"> Etiquette</span></button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Japanese Phrasebook">言葉</button>
           <div style={{ position: 'relative' }}>
             <button className="docs-trigger-btn" onClick={() => setToolsOpen(v => !v)} title="More Trip Tools">🧰 <span className="btn-label">Tools ▾</span></button>
@@ -109,6 +111,7 @@ const Header: React.FC = () => {
             <button className="mobile-menu-btn" onClick={() => setMenuOpen(v => !v)}>⋯</button>
             {menuOpen && (
               <div className="mobile-menu-dropdown" onClick={() => setMenuOpen(false)}>
+                <button onClick={toggleEtiquette}>🙇 Etiquette &amp; Dress Code</button>
                 <button onClick={toggleBooking}>📅 Booking Timeline</button>
                 <button onClick={toggleHotels}>🏨 Hotels</button>
                 <button onClick={toggleFlight}>✈ ANA Flights</button>
@@ -2069,6 +2072,26 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
       <span className="timeline-time">{activity.time}</span>
       {activity.duration && <span className="activity-duration-badge">{activity.duration}</span>}
       <span className="activity-cat" style={{ color: TYPE_COLORS[activity.type] || 'var(--rc)', background: `${TYPE_BG[activity.type] || 'rgba(0,0,0,0.04)'}`, padding: '2px 7px', borderRadius: '3px', opacity: 1 }}>{({'hotel':'Hotel','restaurant':'Dining','museum':'Culture','shop':'Shopping','transit':'Transit','nature':'Nature'} as Record<string,string>)[activity.type] ?? activity.type}</span>
+      {activity.cuisineStyle && (
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '3px',
+            marginLeft: '6px',
+            padding: '2px 7px',
+            borderRadius: '10px',
+            fontSize: '10px',
+            fontWeight: 800,
+            color: '#8a2018',
+            background: '#fdf0ee',
+            border: '1px solid #e8b8b0',
+            verticalAlign: 'middle',
+          }}
+        >
+          🍽️ {activity.cuisineStyle}
+        </span>
+      )}
       <span
         onClick={resNeedsAction ? (e) => { e.stopPropagation(); toggleBooking(); } : undefined}
         title={resNeedsAction ? 'Click to view in Booking Timeline' : undefined}
@@ -2100,7 +2123,25 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
       >
         {displayTitle}
       </h3>
-{isOptional && <span className="optional-badge">if energy allows</span>}
+      {isOptional && <span className="optional-badge">if energy allows</span>}
+      {activity.etiquette && (
+        <div
+          style={{
+            marginTop: '6px',
+            marginBottom: '4px',
+            fontSize: '11px',
+            lineHeight: 1.4,
+            color: '#2b3e5c',
+            background: 'rgba(56, 88, 168, 0.07)',
+            borderLeft: '3px solid #4a628a',
+            borderRadius: '0 6px 6px 0',
+            padding: '5px 8px',
+            fontFamily: 'sans-serif',
+          }}
+        >
+          <strong style={{ color: '#1e3252' }}>🙇 Etiquette:</strong> {activity.etiquette}
+        </div>
+      )}
       {isSelected && (
       <div className="timeline-item-body">
       <p
@@ -3981,8 +4022,8 @@ const ParticleCanvas: React.FC = () => {
 const App: React.FC = () => {
   const {
     editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
-    bookingOpen, walletOpen, currencyOpen, takkyubinOpen, fieldGuideOpen, activeDay, setActiveDay,
-    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet
+    bookingOpen, walletOpen, etiquetteOpen, currencyOpen, takkyubinOpen, fieldGuideOpen, activeDay, setActiveDay,
+    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet, toggleEtiquette
   } = useStore();
   const touchStartRef = React.useRef(0);
   const [mobileTab, setMobileTab] = React.useState<'journal'|'map'>('journal');
@@ -3998,7 +4039,7 @@ const App: React.FC = () => {
     } catch {}
   }, [setActiveDay]);
 
-  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || currencyOpen || takkyubinOpen || fieldGuideOpen;
+  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || etiquetteOpen || currencyOpen || takkyubinOpen || fieldGuideOpen;
 
   return (
     <TaxiContext.Provider value={(info) => setTaxiInfo(info)}>
@@ -4014,6 +4055,7 @@ const App: React.FC = () => {
         {activitiesOpen && <ActivitiesPanel />}
         {bookingOpen && <BookingPanel />}
         {walletOpen && <WalletModal onClose={toggleWallet} onOpenTaxi={(info) => setTaxiInfo(info)} />}
+        {etiquetteOpen && <EtiquetteModal onClose={toggleEtiquette} />}
         {fieldGuideOpen && <FieldGuideModal />}
         {currencyOpen && <CurrencyBurnModal />}
         {takkyubinOpen && <TakkyubinModal />}

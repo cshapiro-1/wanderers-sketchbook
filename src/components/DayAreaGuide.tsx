@@ -22,6 +22,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
     doneActivities,
     toggleDone,
     openFieldGuide,
+    toggleEtiquette,
   } = useStore();
 
   const guide = getDayGuide(activeDay);
@@ -142,6 +143,20 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         </div>
 
         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', fontFamily: 'sans-serif', fontSize: '10px' }}>
+          {item.cuisineStyle && (
+            <span
+              style={{
+                fontWeight: 800,
+                color: item.category === 'restaurants' ? '#8a2018' : '#5b21b6',
+                background: item.category === 'restaurants' ? '#fdf0ee' : '#f3eeff',
+                border: `1px solid ${item.category === 'restaurants' ? '#e8b8b0' : '#d5c6f8'}`,
+                padding: '2px 7px',
+                borderRadius: '999px',
+              }}
+            >
+              {item.category === 'restaurants' ? '🍽️' : item.category === 'cafes_bars' ? '🎵' : '🏛️'} {item.cuisineStyle}
+            </span>
+          )}
           <span style={{ fontWeight: 700, color: '#5a4a38', background: 'rgba(0,0,0,0.05)', padding: '2px 7px', borderRadius: '999px' }}>
             {item.neighborhood}
           </span>
@@ -169,6 +184,23 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         <p style={{ margin: 0, fontSize: '12px', color: '#4a3a2a', lineHeight: 1.45 }}>
           {item.desc}
         </p>
+
+        {item.etiquette && (
+          <div
+            style={{
+              fontSize: '11px',
+              lineHeight: 1.4,
+              color: '#2b3e5c',
+              background: 'rgba(56, 88, 168, 0.065)',
+              borderLeft: '3px solid #4a628a',
+              borderRadius: '0 6px 6px 0',
+              padding: '5px 8px',
+              fontFamily: 'sans-serif',
+            }}
+          >
+            <strong style={{ color: '#1e3252' }}>🙇 Etiquette:</strong> {item.etiquette}
+          </div>
+        )}
 
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', paddingTop: '5px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
           <a
@@ -260,23 +292,42 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
             </p>
           )}
         </div>
-        <button
-          onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')}
-          style={{
-            padding: '5px 11px',
-            borderRadius: '999px',
-            border: '1.5px solid #6d28d9',
-            background: 'rgba(109,40,217,0.08)',
-            color: '#5b21b6',
-            fontSize: '11px',
-            fontWeight: 700,
-            fontFamily: 'sans-serif',
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          🧭 All-Japan Guide
-        </button>
+        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            onClick={toggleEtiquette}
+            style={{
+              padding: '5px 11px',
+              borderRadius: '999px',
+              border: '1.5px solid #4a628a',
+              background: 'rgba(56, 88, 168, 0.08)',
+              color: '#2b3e5c',
+              fontSize: '11px',
+              fontWeight: 700,
+              fontFamily: 'sans-serif',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            🙇 Etiquette Guide
+          </button>
+          <button
+            onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')}
+            style={{
+              padding: '5px 11px',
+              borderRadius: '999px',
+              border: '1.5px solid #6d28d9',
+              background: 'rgba(109,40,217,0.08)',
+              color: '#5b21b6',
+              fontSize: '11px',
+              fontWeight: 700,
+              fontFamily: 'sans-serif',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            🧭 All-Japan Guide
+          </button>
+        </div>
       </div>
 
       {/* Category Filter Pills (synced live with Leaflet map!) */}

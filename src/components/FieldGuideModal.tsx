@@ -222,6 +222,11 @@ export const FieldGuideModal: React.FC = () => {
                         </div>
 
                         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '6px', fontFamily: 'sans-serif', fontSize: '10.5px' }}>
+                          {spot.cuisineStyle && (
+                            <span style={{ fontWeight: 800, color: spot.category === 'vinyl' || spot.category === 'coffee' ? '#5b21b6' : '#8a2018', background: spot.category === 'vinyl' || spot.category === 'coffee' ? '#f3eeff' : '#fdf0ee', border: `1px solid ${spot.category === 'vinyl' || spot.category === 'coffee' ? '#d5c6f8' : '#e8b8b0'}`, padding: '2px 7px', borderRadius: '999px' }}>
+                              {spot.category === 'vinyl' || spot.category === 'coffee' ? '🎵' : '🍽️'} {spot.cuisineStyle}
+                            </span>
+                          )}
                           <span style={{ fontWeight: 700, color: '#4a3a2a', background: 'rgba(0,0,0,0.05)', padding: '2px 7px', borderRadius: '999px' }}>
                             {CITY_LABEL[spot.city]} · {spot.neighborhood}
                           </span>
@@ -255,6 +260,23 @@ export const FieldGuideModal: React.FC = () => {
                         <p style={{ margin: '0 0 4px', fontSize: '12px', color: '#3a2a1a', lineHeight: 1.45 }}>
                           {spot.desc}
                         </p>
+                        {spot.etiquette && (
+                          <div
+                            style={{
+                              margin: '5px 0 6px',
+                              fontSize: '11px',
+                              lineHeight: 1.38,
+                              color: '#2b3e5c',
+                              background: 'rgba(56, 88, 168, 0.065)',
+                              borderLeft: '3px solid #4a628a',
+                              borderRadius: '0 6px 6px 0',
+                              padding: '4px 8px',
+                              fontFamily: 'sans-serif',
+                            }}
+                          >
+                            <strong style={{ color: '#1e3252' }}>🙇 Etiquette:</strong> {spot.etiquette}
+                          </div>
+                        )}
                         <div style={{ fontSize: '11px', color: cat.color, fontWeight: 600, fontFamily: 'sans-serif' }}>
                           ↳ {spot.nearInfo}
                         </div>
