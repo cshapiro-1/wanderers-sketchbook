@@ -24,7 +24,7 @@ const DINING_SPOTS: DiningSpot[] = [
   { name: 'Dotonbori & Kushikatsu Daruma', location: 'Osaka & Kobe', dayNum: 1, dayLabel: 'Day 1 · May 26', tier: 'casual', tierLabel: '$', price: '~$25/pp', specialty: 'Street Food & Markets', note: 'Original 1929 crispy golden panko skewers right under the Glico neon canal.' },
   { name: 'Okonomiyaki at Fukutaro', location: 'Osaka & Kobe', dayNum: 3, dayLabel: 'Day 3 · May 28', tier: 'casual', tierLabel: '$', price: '~$22/pp', specialty: 'Street Food & Markets', note: 'Savory Osaka cabbage & pork belly pancake griddled live at the counter.' },
   { name: 'Kuromon Ichiba Market', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'casual', tierLabel: '$', price: '~$18/pp', specialty: 'Street Food & Markets', note: '3 min from Caption Namba: grilled giant scallops, raw sea urchin & wagyu skewers.' },
-  { name: 'Takoyaki at Wanaka & Koshien Stalls', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'casual', tierLabel: '$', price: '~$12/pp', specialty: 'Street Food & Markets', note: 'Classic sizzling Osaka octopus balls + stadium bento & draft beer at Koshien.' },
+  { name: 'Hozenji Yokocho & Ura-Namba Alley Hopping', location: 'Osaka & Kobe', dayNum: 4, dayLabel: 'Day 4 · May 29', tier: 'mid', tierLabel: '$$', price: '~$40/pp', specialty: 'Wagyu & Charcoal', note: 'Proper Saturday night in Osaka: mossy lantern alley kappo, skewers & craft sake.' },
 
   // KYOTO (Days 5-8)
   { name: 'Farewell Kaiseki — Kikunoi Honten (3★)', location: 'Kyoto', dayNum: 8, dayLabel: 'Day 8 · Jun 2', tier: 'fine', tierLabel: '$$$$', price: '~$185/pp', specialty: 'Kaiseki & Kyoto', note: '17-course 3-Michelin-star capstone Kaiseki banquet in Gion.' },
@@ -461,7 +461,7 @@ export const TripVisualExplorer: React.FC<{ initialTab: ExplorerTab; onClose: ()
                 color: '#b84428',
                 items: [
                   { name: 'Kobe Golf (Naruo / Kobe GC / Rokko)', resKey: 'Kobe Championship Golf (Naruo / Rokko)', day: 2, desc: 'Day 2 · Thu May 27 morning round with caddie (C.H. Alison letter)' },
-                  { name: 'Hanshin Tigers at Koshien Stadium', resKey: 'Hanshin Tigers at Koshien Stadium', day: 4, desc: 'Day 4 · Sat May 29 night game — brass bands & jet balloons' },
+                  { name: 'Yakult Swallows at Meiji Jingu Stadium', resKey: 'Tokyo Yakult Swallows at Meiji Jingu Stadium', day: 14, desc: 'Day 14 · Tue Jun 8 historic 1926 open-air ballpark (Tokyo Dome rain backup)' },
                   { name: 'Radiohead — Saitama Super Arena', resKey: 'Radiohead — Live at Saitama Super Arena', day: 18, desc: 'Day 18 · Sat Jun 12 headline arena show (30 min from Tokyo)' },
                 ],
               },

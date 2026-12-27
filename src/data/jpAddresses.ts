@@ -78,11 +78,17 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Kuromon Ichiba Market',
     station: '日本橋駅 (Nippombashi Sta.)',
   },
-  'Hanshin Tigers at Koshien Stadium': {
-    jpName: '阪神甲子園球場',
-    jpAddress: '〒663-8152 兵庫県西宮市甲子園町1-82',
-    enName: 'Hanshin Koshien Stadium',
-    station: '甲子園駅 (Koshien Sta.)',
+  'Hozenji Yokocho & Ura-Namba Alley Hopping': {
+    jpName: '法善寺横丁・裏なんば',
+    jpAddress: '〒542-0076 大阪府大阪市中央区難波1-2',
+    enName: 'Hozenji Yokocho & Ura-Namba, Osaka',
+    station: 'なんば駅 (Namba Sta.)',
+  },
+  'Tokyo Yakult Swallows at Meiji Jingu Stadium': {
+    jpName: '明治神宮野球場（じんぐうきゅうじょう）',
+    jpAddress: '〒160-0013 東京都新宿区霞ヶ丘町3-1',
+    enName: 'Meiji Jingu Baseball Stadium (Est. 1926)',
+    station: '外苑前駅 3番出口 (Gaienmae Sta. Exit 3)',
   },
   'Suntory Yamazaki Distillery': {
     jpName: 'サントリー山崎蒸溜所',
