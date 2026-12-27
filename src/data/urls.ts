@@ -109,7 +109,7 @@ export const activityUrls: Record<string, string> = {
   "Shimokitazawa Vintage":               "https://maps.google.com/maps?q=Shimokitazawa+Vintage+Shops+Tokyo",
   "Amerika-mura, Shinsaibashi":          "https://maps.google.com/maps?q=Amerika-Mura+Shinsaibashi+Osaka",
   "Osaka Itami Airport (ITM)":           "https://www.osaka-airport.co.jp/en/",
-  "Caption by Hyatt Namba Osaka":        "https://www.hyatt.com/caption-by-hyatt/en-US/osacp-caption-by-hyatt-namba-osaka",
+  "The Osaka Station Hotel":             "https://osakastation-hotel.jp/en/",
   "Hyatt Place Kyoto":                   "https://www.hyatt.com/hyatt-place/en-US/ukyzp-hyatt-place-kyoto",
   "Gora Kadan (Suzukake Suite)":         "https://www.gorakadan.com/en/",
   "Kobe Championship Golf (Naruo / Rokko)": "https://maps.google.com/maps?q=Naruo+Golf+Club+Hyogo+Japan",

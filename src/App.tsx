@@ -1740,7 +1740,7 @@ const RAIN_ALTERNATIVES: Record<number, { title: string; area: string; desc: str
 const downloadIcsCalendar = () => {
   const events = [
     { title: "ANA Flight NH011/NH2177: Chicago (ORD) → Osaka Itami (ITM)", start: "20270525T165000Z", end: "20270526T095500Z", desc: "BOOKED — ANA Premium Economy via Narita Terminal 1. Arrive ITM 6:55 PM JST", loc: "Osaka Itami Airport (ITM)" },
-    { title: "Check-in: Caption by Hyatt Namba Osaka", start: "20270526T104500Z", end: "20270526T113000Z", desc: "BOOKED (48k Hyatt pts · $0) — 4-Night Stay beside Kuromon Market & Dotonbori", loc: "Caption by Hyatt Namba Osaka, Chuo Ward, Osaka" },
+    { title: "Check-in: The Osaka Station Hotel, Autograph Collection", start: "20270526T104500Z", end: "20270526T113000Z", desc: "BOOKED (Amex Platinum -$300 2H 2026 Hotel Credit) — 4-Night Stay atop JR Osaka Station", loc: "3-2-2 Umeda, Kita Ward, Osaka (JP Tower)" },
     { title: "Kobe Championship Golf & Kobe Beef at Misono", start: "20270526T233000Z", end: "20270527T120000Z", desc: "Thursday golf (Naruo / Kobe GC / Rokko) followed by certified A5 Tajima Kobe beef", loc: "Kobe / Sannomiya" },
     { title: "Ancient Nara Daytrip (Daibutsu & Sika Deer)", start: "20270528T000000Z", end: "20270528T070000Z", desc: "Todai-ji 15m bronze Buddha, 1,200 bowing deer in Nara Park, Kasuga Taisha", loc: "Nara Park, Nara" },
     { title: "Hanshin Tigers at Koshien Stadium", start: "20270529T090000Z", end: "20270529T123000Z", desc: "Saturday evening baseball at Japan's historic Koshien Stadium", loc: "Koshien Stadium, Nishinomiya" },
@@ -1895,12 +1895,12 @@ const CurrencyBurnModal: React.FC = () => {
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #c87e18" }}>
               <div>
-                <strong style={{ color: "#1e1208" }}>Osaka (4 Nights · May 26–30): Caption by Hyatt Namba</strong>
-                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOKED · Cat 3 · 12,000 pts/night × 4 nights</div>
+                <strong style={{ color: "#1e1208" }}>Osaka (4 Nights · May 26–30): The Osaka Station Hotel</strong>
+                <div style={{ fontSize: "12px", color: "#7a6a5a" }}>BOOKED · Amex Platinum 2H 2026 -$300 Credit + $100 Bar Credit</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontWeight: 700, color: "#b84428" }}>48,000 pts</div>
-                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>$0 Cash (BOOKED ✓)</div>
+                <div style={{ fontWeight: 700, color: "#b84428" }}>Amex FHR</div>
+                <div style={{ fontSize: "11px", color: "#4a8a4a" }}>-$300 Credit (BOOKED ✓)</div>
               </div>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 14px", background: "#f8f4ec", borderRadius: "8px", borderLeft: "4px solid #7a4a88" }}>
@@ -1936,7 +1936,7 @@ const CurrencyBurnModal: React.FC = () => {
           </div>
           <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #e0d8c8", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
-              <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Total Hyatt Points Used: <strong>108,000 / 114,330 pts</strong> (6,330 left)</div>
+              <div style={{ fontSize: "12px", color: "#7a6a5a" }}>Total Hyatt Points Used: <strong>60,000 / 114,330 pts</strong> (54,330 left for Tokyo/future!)</div>
               <div style={{ fontSize: "12px", color: "#4a8a4a" }}>Saved on 8 Kansai Nights + Hilton/Amex Preserved for Future Trip</div>
             </div>
             <div style={{ textAlign: "right" }}>
