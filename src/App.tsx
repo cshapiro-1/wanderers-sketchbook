@@ -5,6 +5,7 @@ import { TripVisualExplorer } from '@/components/TripVisualExplorer';
 import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { EtiquetteModal } from '@/components/EtiquetteModal';
+import { TakkyubinModal } from '@/components/TakkyubinModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
 import { FieldGuideModal } from '@/components/FieldGuideModal';
 import { DayAreaGuide } from '@/components/DayAreaGuide';
@@ -1777,67 +1778,6 @@ const downloadIcsCalendar = () => {
 };
 
 
-// ── TAKKYUBIN LUGGAGE FORWARDING MODAL ────────────────────────────────────────
-const TakkyubinModal: React.FC = () => {
-  const { takkyubinOpen, toggleTakkyubin } = useStore();
-  const [copied, setCopied] = React.useState(false);
-  if (!takkyubinOpen) return null;
-
-  const copyAddress = () => {
-    navigator.clipboard.writeText("〒530-0005 大阪府大阪市北区中之島3-2-4 コンラッド大阪 フロント気付 (宿泊者: Collin Shapiro, チェックイン: 6月4日) TEL: 06-6222-0111");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
-
-  return (
-    <div className="docs-page">
-      <div className="docs-page-header">
-        <div>
-          <h2 className="docs-page-title">📦 Takkyubin Luggage Dispatch Voucher</h2>
-          <p className="docs-page-sub">Day 9 Departure (Jun 3) · Forward bags from Hyatt Place Kyoto to Tokyo Hotel (Hands-Free to Gora Kadan!)</p>
-        </div>
-        <button className="docs-close-btn" onClick={toggleTakkyubin}>✕ Close</button>
-      </div>
-      <div style={{ flex: 1, overflowY: "auto", padding: "24px", display: "flex", flexDirection: "column", gap: "20px" }}>
-        <div style={{ background: "rgba(200,126,24,0.08)", border: "2px dashed #c87e18", borderRadius: "12px", padding: "20px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-            <span style={{ fontSize: "13px", fontWeight: 700, color: "#c87e18", textTransform: "uppercase", letterSpacing: "1px" }}>Recipient Address / お届け先</span>
-            <button onClick={copyAddress} style={{ padding: "6px 12px", background: copied ? "#4a8a4a" : "#3a2a1a", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
-              {copied ? "✓ Copied to Clipboard" : "📋 Copy Japanese Text"}
-            </button>
-          </div>
-          <div style={{ background: "#fff", padding: "16px", borderRadius: "8px", border: "1px solid #d0c8b8", fontFamily: "monospace", fontSize: "14px", lineHeight: "1.6", color: "#1e1208" }}>
-            <strong>〒530-0005</strong><br/>
-            <strong>大阪府大阪市北区中之島3-2-4</strong><br/>
-            <strong>コンラッド大阪 フロント気付</strong><br/>
-            <span>宿泊者代表: Collin Shapiro</span><br/>
-            <span>チェックイン予定日: 2027年6月4日</span><br/>
-            <span>TEL: 06-6222-0111</span>
-          </div>
-        </div>
-
-        <div style={{ background: "rgba(255,255,255,0.7)", borderRadius: "12px", border: "1px solid #d0c8b8", padding: "18px" }}>
-          <h4 style={{ fontSize: "15px", fontWeight: 700, color: "#1e1208", marginBottom: "10px" }}>🗣️ Show This to the Hotel Concierge / Front Desk:</h4>
-          <div style={{ background: "#f8f4ec", padding: "14px", borderRadius: "8px", borderLeft: "4px solid #c87e18", marginBottom: "12px" }}>
-            <div style={{ fontSize: "16px", fontWeight: 700, color: "#1e1208", marginBottom: "4px" }}>
-              「大阪のホテルへ荷物の配送（宅急便）をお願いできますか？6月4日にチェックイン予定です。」
-            </div>
-            <div style={{ fontSize: "12.5px", color: "#7a6a5a", fontStyle: "italic" }}>
-              &quot;Osaka no hoteru e nimotsu no haisou (takkyubin) o onegai dekimasu ka? Roku-gatsu yokka ni chekkuin yotei desu.&quot;
-            </div>
-            <div style={{ fontSize: "12px", color: "#4a3a2a", marginTop: "4px" }}>
-              (Translation: Could you please arrange luggage forwarding to our Osaka hotel? We check in on June 4th.)
-            </div>
-          </div>
-          <div style={{ fontSize: "12.5px", color: "#6a5a4a", lineHeight: "1.5" }}>
-            💡 <strong>Estimated Cost:</strong> ~¥2,200–¥2,800 ($15–$18) per large suitcase. Deliveries sent from Hyatt Place Kyoto on Day 9 morning (Jun 3) arrive cleanly at your Tokyo hotel for Day 11 check-in (Jun 5), letting you travel hands-free up the mountain to Gora Kadan!
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // ── CURRENCY & POINTS BURN TRACKER MODAL ──────────────────────────────────────
 const CurrencyBurnModal: React.FC = () => {
   const { currencyOpen, toggleCurrency, jpyRate, setJpyRate } = useStore();
@@ -2705,7 +2645,7 @@ const ReturnTransitCard: React.FC<{ data: ReturnTransitData; hotelName: string }
 
 
 const JournalPane: React.FC = () => {
-  const { activeDay, doneActivities, openStory, aiSuggestions, rainMode } = useStore();
+  const { activeDay, doneActivities, openStory, aiSuggestions, rainMode, toggleTakkyubin } = useStore();
   const openTaxiCard = React.useContext(TaxiContext);
   const region = regionMap[activeDay];
   const color = regionColors[region];
@@ -2764,6 +2704,56 @@ const JournalPane: React.FC = () => {
         {rainMode && <RainModeDayCard day={activeDay} />}
 
         <PhrasebookInline />
+
+        {(activeDay === 4 || activeDay === 5 || activeDay === 8 || activeDay === 9) && (
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: '10px',
+              background:
+                activeDay === 8 || activeDay === 9
+                  ? 'linear-gradient(135deg, rgba(184,68,40,0.09) 0%, rgba(255,246,238,0.95) 100%)'
+                  : 'linear-gradient(135deg, rgba(200,126,24,0.09) 0%, rgba(255,250,235,0.95) 100%)',
+              border: `1.5px solid ${activeDay === 8 || activeDay === 9 ? '#d98c72' : '#d9a84e'}`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ fontSize: '12px', lineHeight: 1.45, color: '#2a1810', fontFamily: 'sans-serif', flex: 1, minWidth: '210px' }}>
+              {activeDay === 8 || activeDay === 9 ? (
+                <>
+                  <strong>📦 ESSENTIAL Takkyubin Move:</strong> Forward big suitcases from{' '}
+                  <strong>Hyatt Place Kyoto → Tokyo Hotel</strong> {activeDay === 8 ? 'tonight' : 'by 9:30 AM'} so you ride hands-free to Gora Kadan!
+                </>
+              ) : (
+                <>
+                  <strong>📦 Hands-Free Yamazaki Tip:</strong> Ship big rollers from{' '}
+                  <strong>Osaka Station Hotel → Hyatt Place Kyoto</strong> (Sat afternoon) or drop them at Kyoto Station coin lockers Sun AM.
+                </>
+              )}
+            </div>
+            <button
+              onClick={toggleTakkyubin}
+              style={{
+                padding: '6px 12px',
+                borderRadius: '999px',
+                border: 'none',
+                background: activeDay === 8 || activeDay === 9 ? '#b84428' : '#8a5a18',
+                color: '#fff',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                fontFamily: 'sans-serif',
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {activeDay === 8 || activeDay === 9 ? 'Open Voucher & Guide →' : 'How Takkyubin Works →'}
+            </button>
+          </div>
+        )}
 
         {/* ── SECTION 1: LOCKED-IN SCHEDULE (Times, Tickets & Reservations) ── */}
         <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -4023,7 +4013,7 @@ const App: React.FC = () => {
   const {
     editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
     bookingOpen, walletOpen, etiquetteOpen, currencyOpen, takkyubinOpen, fieldGuideOpen, activeDay, setActiveDay,
-    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet, toggleEtiquette
+    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet, toggleEtiquette, toggleTakkyubin
   } = useStore();
   const touchStartRef = React.useRef(0);
   const [mobileTab, setMobileTab] = React.useState<'journal'|'map'>('journal');
@@ -4058,7 +4048,7 @@ const App: React.FC = () => {
         {etiquetteOpen && <EtiquetteModal onClose={toggleEtiquette} />}
         {fieldGuideOpen && <FieldGuideModal />}
         {currencyOpen && <CurrencyBurnModal />}
-        {takkyubinOpen && <TakkyubinModal />}
+        {takkyubinOpen && <TakkyubinModal onClose={toggleTakkyubin} />}
         <main className="main-content" style={{ display: docsPageOpen ? 'none' : undefined }}>
           <section className="journal-pane-wrapper" id="journal-pane"
             style={{ borderRight: '1px solid var(--paper-fold)', boxShadow: editMode ? 'inset 0 0 0 2px var(--amber)' : 'none' }}

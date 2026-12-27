@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useStore } from '@/store/ui';
 
 type EtiquetteSectionId = 'all' | 'dress' | 'shrines' | 'dining' | 'onsen' | 'transit';
 
@@ -158,6 +159,7 @@ const ETIQUETTE_SECTIONS: EtiquetteSection[] = [
 ];
 
 export const EtiquetteModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { toggleTakkyubin } = useStore();
   const [section, setSection] = useState<EtiquetteSectionId>('all');
   const visible = ETIQUETTE_SECTIONS.filter((s) => section === 'all' || s.id === section);
 
@@ -210,6 +212,27 @@ export const EtiquetteModal: React.FC<{ onClose: () => void }> = ({ onClose }) =
             {s.icon} {s.tabLabel}
           </button>
         ))}
+        <button
+          onClick={() => {
+            onClose();
+            toggleTakkyubin();
+          }}
+          style={{
+            marginLeft: 'auto',
+            padding: '5px 12px',
+            borderRadius: '999px',
+            border: '1.5px solid #8a5a18',
+            background: 'rgba(200,126,24,0.1)',
+            color: '#7a4b0c',
+            fontSize: '12px',
+            fontWeight: 700,
+            fontFamily: 'sans-serif',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          📦 Luggage Forwarding Guide →
+        </button>
       </div>
 
       {/* Content */}
