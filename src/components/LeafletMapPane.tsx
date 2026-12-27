@@ -69,7 +69,7 @@ export const LeafletMapPane: React.FC = () => {
       zoomControl: false,
       attributionControl: true,
     });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
     const tileGroup = L.layerGroup().addTo(map);
     const overlayGroup = L.layerGroup().addTo(map);
     const gpsGroup = L.layerGroup().addTo(map);
@@ -327,7 +327,7 @@ export const LeafletMapPane: React.FC = () => {
   };
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div style={{ width: '100%', height: '100%', position: 'relative', isolation: 'isolate', zIndex: 1 }}>
       <style>{`
         .sketch-map-warm .leaflet-tile-pane {
           filter: sepia(26%) saturate(85%) contrast(96%) brightness(102%);
