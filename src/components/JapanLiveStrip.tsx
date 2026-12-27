@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useStore } from '@/store/ui';
 import { regionMap } from '@/constants';
+import { usePwaState } from '@/utils/pwa';
 
 const CITY_COORDS: Record<string, { label: string; lat: number; lng: number }> = {
   osaka:  { label: 'Osaka',  lat: 34.6937, lng: 135.5023 },
@@ -8,6 +9,31 @@ const CITY_COORDS: Record<string, { label: string; lat: number; lng: number }> =
   hakone: { label: 'Hakone', lat: 35.2324, lng: 139.1069 },
   tokyo:  { label: 'Tokyo',  lat: 35.6762, lng: 139.6503 },
 };
+
+const WEATHER_CACHE_KEY = 'wanderer_weather_cache_v1';
+
+interface CachedWeather {
+  tempF: number;
+  tempC: number;
+  icon: string;
+  updatedAt: number;
+}
+
+function loadWeatherCache(): Record<string, CachedWeather> {
+  try {
+    return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveWeatherCache(region: string, w: CachedWeather) {
+  try {
+    const all = loadWeatherCache();
+    all[region] = w;
+    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(all));
+  } catch {}
+}
 
 const WEATHER_ICON = (code: number): string => {
   if (code === 0) return '☀️';
@@ -19,7 +45,6 @@ const WEATHER_ICON = (code: number): string => {
 };
 
 function getTripDayForNow(): number | null {
-  // May 26, 2027 (Day 1) to June 13, 2027 (Day 19) in Japan Standard Time
   const nowJst = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
   const start = new Date(2027, 4, 26); // May 26, 2027
   const diffDays = Math.floor((nowJst.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
@@ -35,11 +60,15 @@ function getDaysUntilTrip(): number {
 
 export const JapanLiveStrip: React.FC = () => {
   const { activeDay, setActiveDay } = useStore();
+  const { isOnline } = usePwaState();
   const region = regionMap[activeDay] || 'osaka';
   const city = CITY_COORDS[region] || CITY_COORDS.tokyo;
 
   const [jstTime, setJstTime] = useState<string>('');
-  const [weather, setWeather] = useState<{ tempF: number; tempC: number; icon: string } | null>(null);
+  const [weather, setWeather] = useState<(CachedWeather & { cached?: boolean }) | null>(() => {
+    const cached = loadWeatherCache()[region];
+    return cached ? { ...cached, cached: true } : null;
+  });
   const liveTripDay = getTripDayForNow();
   const daysLeft = getDaysUntilTrip();
 
@@ -65,6 +94,15 @@ export const JapanLiveStrip: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
+    const cached = loadWeatherCache()[region];
+    if (cached) {
+      setWeather({ ...cached, cached: !isOnline });
+    } else {
+      setWeather(null);
+    }
+
+    if (!isOnline) return;
+
     fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lng}&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=Asia%2FTokyo`
     )
@@ -73,13 +111,24 @@ export const JapanLiveStrip: React.FC = () => {
         if (cancelled || !data?.current) return;
         const tempF = Math.round(data.current.temperature_2m);
         const tempC = Math.round(((tempF - 32) * 5) / 9);
-        setWeather({ tempF, tempC, icon: WEATHER_ICON(data.current.weather_code ?? 1) });
+        const fresh: CachedWeather = {
+          tempF,
+          tempC,
+          icon: WEATHER_ICON(data.current.weather_code ?? 1),
+          updatedAt: Date.now(),
+        };
+        saveWeatherCache(region, fresh);
+        setWeather({ ...fresh, cached: false });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled && cached) {
+          setWeather({ ...cached, cached: true });
+        }
+      });
     return () => {
       cancelled = true;
     };
-  }, [city.lat, city.lng]);
+  }, [region, city.lat, city.lng, isOnline]);
 
   return (
     <div
@@ -100,9 +149,25 @@ export const JapanLiveStrip: React.FC = () => {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <span style={{ fontWeight: 700 }}>🇯🇵 JST: {jstTime || 'Live'}</span>
+        {!isOnline && (
+          <span
+            style={{
+              fontSize: '10.5px',
+              fontWeight: 800,
+              color: '#92400e',
+              background: '#fef3c7',
+              border: '1px solid #f59e0b',
+              padding: '1px 7px',
+              borderRadius: '999px',
+            }}
+          >
+            ✈️ Offline
+          </span>
+        )}
         {weather && (
           <span style={{ color: '#5a4a38', fontWeight: 600 }}>
-            {weather.icon} {city.label} Now: <strong>{weather.tempF}°F</strong> ({weather.tempC}°C)
+            {weather.icon} {city.label}{weather.cached ? '' : ' Now'}: <strong>{weather.tempF}°F</strong> ({weather.tempC}°C)
+            {weather.cached && <span style={{ fontSize: '10.5px', opacity: 0.75 }}> (cached)</span>}
           </span>
         )}
       </div>

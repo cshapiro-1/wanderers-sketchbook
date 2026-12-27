@@ -14,6 +14,7 @@ const ARRIVAL_ITEMS = [
   { id: 'rain', label: '☔ Pack Collapsible Umbrellas & Clean Hole-Free Socks', detail: 'Late May/June tsuyu rain + shoes-off temples & tatami dining' },
   { id: 'airtag', label: '📍 Drop AirTags in Suitcases & Pack Golf Blazer', detail: 'Track Takkyubin bags + blazer ready for private golf clubs' },
   { id: 'birding', label: '🔭 Pack Compact Binoculars & Merlin Bird ID (Japan Pack)', detail: 'Download Merlin Japan sound pack on Wi-Fi before flying + light bug spray for Hakone/Kyoto woods' },
+  { id: 'offline_maps', label: '📡 Install App to Home Screen & Download Offline Maps', detail: 'Open Offline tab on Wi-Fi before departure → Download All Japan Maps (~14 MB)' },
 ];
 
 function loadArrival(): Record<string, boolean> {
@@ -56,7 +57,7 @@ export const WalletModal: React.FC<{
   onClose: () => void;
   onOpenTaxi: (info: JpAddressInfo) => void;
 }> = ({ onClose, onOpenTaxi }) => {
-  const { toggleBooking, toggleCurrency, toggleTakkyubin, togglePhrasebook, toggleFlight, toggleEtiquette } = useStore();
+  const { toggleBooking, toggleCurrency, toggleTakkyubin, togglePhrasebook, toggleFlight, toggleEtiquette, toggleOffline } = useStore();
   const [wallet, setWallet] = useState<WalletData>(loadWallet);
   const [arrival, setArrival] = useState<Record<string, boolean>>(loadArrival);
   const [syncText, setSyncText] = useState('');
@@ -149,6 +150,7 @@ export const WalletModal: React.FC<{
           <button onClick={() => { onClose(); toggleTakkyubin(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>📦 Takkyubin Bags</button>
           <button onClick={() => { onClose(); toggleEtiquette(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #4a628a40', background: 'rgba(56,88,168,0.08)', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2b3e5c' }}>🙇 Etiquette &amp; Dress</button>
           <button onClick={() => { onClose(); togglePhrasebook(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #d0c8b8', background: '#fff8ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2a1810' }}>言葉 Phrasebook</button>
+          <button onClick={() => { onClose(); toggleOffline(); }} style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #2b6a3855', background: '#eaf6ec', fontWeight: 700, fontSize: '12.5px', cursor: 'pointer', color: '#2b6a38' }}>📡 Offline &amp; Install App</button>
         </div>
 
         {/* Flight Confirmation */}

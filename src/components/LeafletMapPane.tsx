@@ -155,15 +155,18 @@ export const LeafletMapPane: React.FC = () => {
     if (mapType === 'roadmap') {
       L.tileLayer(SKETCH_TILE_URL, {
         maxZoom: 18,
+        crossOrigin: 'anonymous',
         attribution: 'Tiles &copy; Esri',
       }).addTo(tileGroup);
     } else {
       L.tileLayer(SAT_TILE_URL, {
         maxZoom: 18,
+        crossOrigin: 'anonymous',
         attribution: 'Tiles &copy; Esri',
       }).addTo(tileGroup);
       L.tileLayer(SAT_LABELS_URL, {
         maxZoom: 18,
+        crossOrigin: 'anonymous',
         opacity: 0.9,
       }).addTo(tileGroup);
     }

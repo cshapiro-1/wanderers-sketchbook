@@ -6,9 +6,11 @@ import { TaxiCardModal } from '@/components/TaxiCardModal';
 import { WalletModal } from '@/components/WalletModal';
 import { EtiquetteModal } from '@/components/EtiquetteModal';
 import { TakkyubinModal } from '@/components/TakkyubinModal';
+import { OfflineModal } from '@/components/OfflineModal';
 import { JapanLiveStrip } from '@/components/JapanLiveStrip';
 import { FieldGuideModal } from '@/components/FieldGuideModal';
 import { DayAreaGuide } from '@/components/DayAreaGuide';
+import { applyUpdate, dismissUpdate, usePwaState } from '@/utils/pwa';
 import { getDayGuide } from '@/data/dayGuide';
 import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
@@ -77,7 +79,7 @@ const AmbientLayer: React.FC = () => {
 };
 
 const Header: React.FC = () => {
-  const { activeDay, togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleEtiquette, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, openFieldGuide } = useStore();
+  const { activeDay, togglePhrasebook, toggleDocsPage, toggleHotels, toggleFlight, toggleRestaurants, toggleBooking, toggleWallet, toggleEtiquette, toggleOffline, toggleAIPlanner, rainMode, toggleRainMode, toggleCurrency, toggleTakkyubin, openFieldGuide } = useStore();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [toolsOpen, setToolsOpen] = React.useState(false);
   return (
@@ -93,6 +95,7 @@ const Header: React.FC = () => {
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
           <button className={`docs-trigger-btn ${rainMode ? 'active' : ''}`} onClick={toggleRainMode} title="Rain Mode: Weather Alternative Engine" style={{ background: rainMode ? '#5878a0' : undefined, color: rainMode ? '#fff' : undefined }}><span aria-hidden="true">{rainMode ? '🌧️' : '☀️'}</span><span className="btn-label">{rainMode ? ' Rain' : ' Sun'}</span></button>
           <button className="docs-trigger-btn" onClick={toggleEtiquette} title="Japan Etiquette & Dress Code Guide"><span aria-hidden="true">🙇</span><span className="btn-label"> Etiquette</span></button>
+          <button className="docs-trigger-btn" onClick={toggleOffline} title="Offline Maps & Standalone App Install" style={{ background: '#2b6a38', color: '#fff', borderColor: '#2b6a38' }}><span aria-hidden="true">📡</span><span className="btn-label"> Offline</span></button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Japanese Phrasebook">言葉</button>
           <div style={{ position: 'relative' }}>
             <button className="docs-trigger-btn" onClick={() => setToolsOpen(v => !v)} title="More Trip Tools">🧰 <span className="btn-label">Tools ▾</span></button>
@@ -103,6 +106,7 @@ const Header: React.FC = () => {
                 <button onClick={toggleFlight}>✈ ANA Flights (Booked)</button>
                 <button onClick={toggleCurrency}>💴 Rates &amp; Points Budget</button>
                 <button onClick={toggleTakkyubin}>📦 Luggage (Takkyubin)</button>
+                <button onClick={toggleOffline}>📡 Offline &amp; Install App</button>
                 <button onClick={downloadIcsCalendar}>📅 Export Calendar (.ics)</button>
                 <button onClick={toggleDocsPage}>📎 Documents Vault</button>
                 <button onClick={toggleAIPlanner}>✦ AI Live Planner</button>
@@ -124,6 +128,7 @@ const Header: React.FC = () => {
                 <button onClick={toggleHotels}>🏨 Hotels</button>
                 <button onClick={toggleFlight}>✈ ANA Flights</button>
                 <button onClick={toggleTakkyubin}>📦 Luggage (Takkyubin)</button>
+                <button onClick={toggleOffline}>📡 Offline &amp; Install App</button>
                 <button onClick={downloadIcsCalendar}>📅 Export Calendar (.ics)</button>
                 <button onClick={toggleDocsPage}>📎 Docs Vault</button>
                 <button onClick={toggleAIPlanner}>✦ AI Live Planner</button>
@@ -4289,10 +4294,11 @@ const ParticleCanvas: React.FC = () => {
 const App: React.FC = () => {
   const {
     editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
-    bookingOpen, walletOpen, etiquetteOpen, currencyOpen, takkyubinOpen, fieldGuideOpen, activeDay, setActiveDay,
-    storyDay, aiPlannerOpen, toggleRestaurants, toggleWallet, toggleEtiquette, toggleTakkyubin
+    bookingOpen, walletOpen, etiquetteOpen, currencyOpen, takkyubinOpen, offlineOpen, fieldGuideOpen, activeDay, setActiveDay,
+    storyDay, aiPlannerOpen, openFieldGuide, closeFieldGuide, toggleWallet, toggleEtiquette, toggleTakkyubin, toggleOffline, closeAllModals
   } = useStore();
-  const touchStartRef = React.useRef(0);
+  const pwa = usePwaState();
+  const touchStartRef = React.useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [mobileTab, setMobileTab] = React.useState<'journal'|'map'>('journal');
   const [taxiInfo, setTaxiInfo] = React.useState<JpAddressInfo | null>(null);
 
@@ -4306,7 +4312,7 @@ const App: React.FC = () => {
     } catch {}
   }, [setActiveDay]);
 
-  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || etiquetteOpen || currencyOpen || takkyubinOpen || fieldGuideOpen;
+  const anyModalOpen = docsPageOpen || hotelsOpen || flightOpen || restaurantsOpen || activitiesOpen || bookingOpen || walletOpen || etiquetteOpen || currencyOpen || takkyubinOpen || offlineOpen || fieldGuideOpen;
 
   return (
     <TaxiContext.Provider value={(info) => setTaxiInfo(info)}>
@@ -4314,6 +4320,27 @@ const App: React.FC = () => {
         <AmbientLayer />
         <ParticleCanvas />
         <Header />
+        {!pwa.isOnline && (
+          <button
+            onClick={toggleOffline}
+            style={{
+              width: '100%',
+              border: 'none',
+              background: '#78350f',
+              color: '#fef3c7',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              padding: '5px 12px',
+              textAlign: 'center',
+              cursor: 'pointer',
+              zIndex: 25,
+              flexShrink: 0,
+              fontFamily: 'sans-serif',
+            }}
+          >
+            ✈️ Offline Mode — Itinerary, Wallet, Taxi Cards, Phrasebook &amp; cached maps work offline. Tap for status →
+          </button>
+        )}
         <DayNav />
         {docsPageOpen && <DocsPage />}
         {hotelsOpen && <HotelsPanel />}
@@ -4326,15 +4353,17 @@ const App: React.FC = () => {
         {fieldGuideOpen && <FieldGuideModal />}
         {currencyOpen && <CurrencyBurnModal />}
         {takkyubinOpen && <TakkyubinModal onClose={toggleTakkyubin} />}
+        {offlineOpen && <OfflineModal onClose={toggleOffline} />}
         <main className="main-content" style={{ display: docsPageOpen ? 'none' : undefined }}>
           <section className="journal-pane-wrapper" id="journal-pane"
             style={{ borderRight: '1px solid var(--paper-fold)', boxShadow: editMode ? 'inset 0 0 0 2px var(--amber)' : 'none' }}
-            onTouchStart={e => { touchStartRef.current = e.touches[0].clientX; }}
+            onTouchStart={e => { touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
             onTouchEnd={e => {
-              const diff = touchStartRef.current - e.changedTouches[0].clientX;
-              if (Math.abs(diff) > 55) {
-                if (diff > 0 && activeDay < 19) setActiveDay(activeDay + 1);
-                else if (diff < 0 && activeDay > 1) setActiveDay(activeDay - 1);
+              const dx = touchStartRef.current.x - e.changedTouches[0].clientX;
+              const dy = touchStartRef.current.y - e.changedTouches[0].clientY;
+              if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                if (dx > 0 && activeDay < 19) setActiveDay(activeDay + 1);
+                else if (dx < 0 && activeDay > 1) setActiveDay(activeDay - 1);
               }
             }}
           >
@@ -4349,15 +4378,53 @@ const App: React.FC = () => {
         <StoryOverlay />
         {aiPlannerOpen && <AIPlanner />}
         <TaxiCardModal info={taxiInfo} onClose={() => setTaxiInfo(null)} />
+        {pwa.needRefresh && (
+          <div
+            style={{
+              position: 'fixed',
+              left: '50%',
+              bottom: 'calc(70px + env(safe-area-inset-bottom))',
+              transform: 'translateX(-50%)',
+              zIndex: 900,
+              background: '#2a1810',
+              color: '#f8f2e4',
+              border: '1.5px solid #d99a26',
+              borderRadius: '999px',
+              padding: '8px 14px',
+              boxShadow: '0 10px 30px rgba(0,0,0,0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              fontSize: '12px',
+              fontWeight: 700,
+              fontFamily: 'sans-serif',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <span>✨ App update ready</span>
+            <button
+              onClick={applyUpdate}
+              style={{ background: '#d99a26', color: '#2a1810', border: 'none', borderRadius: '999px', padding: '4px 10px', fontWeight: 800, fontSize: '11.5px', cursor: 'pointer' }}
+            >
+              Refresh
+            </button>
+            <button
+              onClick={dismissUpdate}
+              style={{ background: 'transparent', color: '#f8f2e4', border: 'none', fontSize: '12px', cursor: 'pointer', opacity: 0.75 }}
+              aria-label="Dismiss update notice"
+            >
+              ✕
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Upgraded 4-Tab Mobile Bottom Bar */}
+      {/* Upgraded 5-Tab Native Mobile Bottom Bar */}
       <nav className="mobile-tab-bar">
         <button
           className={`mobile-tab-btn${!anyModalOpen && mobileTab==='journal'?' active':''}`}
           onClick={() => {
-            if (restaurantsOpen) toggleRestaurants();
-            if (walletOpen) toggleWallet();
+            closeAllModals();
             setMobileTab('journal');
           }}
         >
@@ -4366,30 +4433,50 @@ const App: React.FC = () => {
         <button
           className={`mobile-tab-btn${!anyModalOpen && mobileTab==='map'?' active':''}`}
           onClick={() => {
-            if (restaurantsOpen) toggleRestaurants();
-            if (walletOpen) toggleWallet();
+            closeAllModals();
             setMobileTab('map');
           }}
         >
           <span>🗺️</span><span className="mobile-tab-label">Map</span>
         </button>
         <button
-          className={`mobile-tab-btn${restaurantsOpen?' active':''}`}
+          className={`mobile-tab-btn${fieldGuideOpen?' active':''}`}
           onClick={() => {
-            if (walletOpen) toggleWallet();
-            toggleRestaurants();
+            if (fieldGuideOpen) {
+              closeFieldGuide();
+            } else {
+              closeAllModals();
+              openFieldGuide(getPrimaryCityForDay(activeDay), 'all');
+            }
           }}
         >
-          <span>🍜</span><span className="mobile-tab-label">Guide</span>
+          <span>🧭</span><span className="mobile-tab-label">Guide</span>
         </button>
         <button
           className={`mobile-tab-btn${walletOpen?' active':''}`}
           onClick={() => {
-            if (restaurantsOpen) toggleRestaurants();
-            toggleWallet();
+            if (walletOpen) {
+              toggleWallet();
+            } else {
+              closeAllModals();
+              toggleWallet();
+            }
           }}
         >
           <span>🎒</span><span className="mobile-tab-label">Wallet</span>
+        </button>
+        <button
+          className={`mobile-tab-btn${offlineOpen?' active':''}`}
+          onClick={() => {
+            if (offlineOpen) {
+              toggleOffline();
+            } else {
+              closeAllModals();
+              toggleOffline();
+            }
+          }}
+        >
+          <span>{pwa.isOnline ? '📡' : '✈️'}</span><span className="mobile-tab-label">Offline</span>
         </button>
       </nav>
     </TaxiContext.Provider>
