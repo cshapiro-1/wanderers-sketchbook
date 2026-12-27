@@ -154,6 +154,11 @@ const ETIQUETTE_SECTIONS: EtiquetteSection[] = [
         heading: 'Key Venue Rules & Passports',
         body: 'Arashio Sumo: dead silence & zero flash outside the glass. Studio Ghibli Museum: strictly NO indoor photos/video (rooftop robot OK). Carry physical passports daily — required by law at hotel check-in, Yamazaki, Ghibli, Yoshikien Garden, and tax-free shopping (e.g., Komehyo). Pack any Kappabashi chef knives & whisky in CHECKED luggage flying home!',
       },
+      {
+        heading: 'Kabukicho & Late-Night Street Smarts',
+        body: 'Tokyo is remarkably safe to walk late at night (including Kabukicho’s neon streets, Godzilla Head & Love Hotel Hill), with ONE iron rule: NEVER follow street touts (kyakuhiki) into unmarked upstairs bars, girls’ bars, or all-you-can-drink clubs — that is Tokyo’s #1 tourist drink-spiking & bar-bill scam.',
+        tip: 'Stick to Tokyu Kabukicho Tower, Golden Gai (check clear door cover signs), or friendly Shinjuku Ni-chome.',
+      },
     ],
   },
 ];

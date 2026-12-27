@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useStore } from '@/store/ui';
 import { GUIDE_CATEGORIES, GUIDE_CATEGORY_MAP, getDayGuide, type GuideItem } from '@/data/dayGuide';
 import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
+import { haversineKm } from '@/utils/dayPlanner';
 
 const RES_STYLE: Record<GuideItem['resNote'], { color: string; bg: string; border: string; label: string }> = {
   'Walk-in':       { color: '#2b6a38', bg: '#eaf6ec', border: '#a8d5b2', label: '🚶 Walk-in' },
@@ -23,15 +24,75 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
     toggleDone,
     openFieldGuide,
     toggleEtiquette,
+    plannedStops,
+    togglePlannedStop,
   } = useStore();
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [walkInOnly, setWalkInOnly] = useState(false);
+  const [nearMeActive, setNearMeActive] = useState(false);
+  const [userGps, setUserGps] = useState<{ lat: number; lng: number } | null>(null);
+  const [gpsLoading, setGpsLoading] = useState(false);
+
   const guide = getDayGuide(activeDay);
+  const dayPlanned = plannedStops[activeDay] || [];
+  const plannedIds = new Set(dayPlanned.map((s) => s.guideId));
+
+  const handleToggleNearMe = () => {
+    if (nearMeActive) {
+      setNearMeActive(false);
+      return;
+    }
+    if (userGps) {
+      setNearMeActive(true);
+      return;
+    }
+    if (!navigator.geolocation) return;
+    setGpsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsLoading(false);
+        setUserGps({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setNearMeActive(true);
+      },
+      () => setGpsLoading(false),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
+  const q = searchQuery.trim().toLowerCase();
+  const matchesFilters = (item: GuideItem) => {
+    if (walkInOnly && item.resNote !== 'Walk-in') return false;
+    if (!q) return true;
+    return [item.title, item.neighborhood, item.cuisineStyle || '', item.desc, item.etiquette || '']
+      .some((f) => f.toLowerCase().includes(q));
+  };
+
+  const filteredItems = guide.items.filter(matchesFilters);
+  const sortItems = (list: GuideItem[]) => {
+    if (!nearMeActive || !userGps) return list;
+    return [...list].sort(
+      (a, b) =>
+        haversineKm(userGps.lat, userGps.lng, a.lat, a.lng) -
+        haversineKm(userGps.lat, userGps.lng, b.lat, b.lng)
+    );
+  };
+
   const availableCats = GUIDE_CATEGORIES.filter((cat) =>
     guide.items.some((item) => item.category === cat.id)
   );
   const visibleCats = availableCats.filter(
     (cat) => dayGuideCategory === 'all' || cat.id === dayGuideCategory
   );
+
+  const formatDist = (km: number) => {
+    if (km < 1) {
+      const m = Math.round((km * 1000) / 10) * 10;
+      const wMins = Math.max(1, Math.round((km / 4.5) * 60) + 1);
+      return `${m}m · ${wMins}m walk`;
+    }
+    return `${km.toFixed(1)} km`;
+  };
 
   const renderCard = (item: GuideItem) => {
     const cat = GUIDE_CATEGORY_MAP[item.category];
@@ -41,6 +102,8 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
     const isDone = doneActivities[doneKey] === true;
     const isHovered = hoveredGuideId === item.id;
     const isSelected = selectedGuideSpot?.id === item.id;
+    const isPlanned = plannedIds.has(item.id);
+    const distKm = nearMeActive && userGps ? haversineKm(userGps.lat, userGps.lng, item.lat, item.lng) : null;
     const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=transit`;
 
     return (
@@ -58,10 +121,10 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         }}
         style={{
           position: 'relative',
-          background: isSelected ? `${cat.color}10` : 'rgba(255,255,255,0.86)',
+          background: isPlanned ? 'rgba(109,40,217,0.04)' : isSelected ? `${cat.color}10` : 'rgba(255,255,255,0.86)',
           borderRadius: '10px',
-          border: `1.5px solid ${isSelected || isHovered ? cat.color : `${cat.color}28`}`,
-          borderLeft: `4px solid ${cat.color}`,
+          border: `1.5px solid ${isPlanned ? '#7c3aed' : isSelected || isHovered ? cat.color : `${cat.color}28`}`,
+          borderLeft: `4px solid ${isPlanned ? '#7c3aed' : cat.color}`,
           padding: '11px 13px',
           cursor: 'pointer',
           opacity: isDone ? 0.72 : 1,
@@ -143,6 +206,11 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         </div>
 
         <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', fontFamily: 'sans-serif', fontSize: '10px' }}>
+          {distKm !== null && (
+            <span style={{ fontWeight: 800, color: '#1d4ed8', background: '#eff6ff', border: '1px solid #bfdbfe', padding: '2px 7px', borderRadius: '999px' }}>
+              📍 {formatDist(distKm)}
+            </span>
+          )}
           {item.cuisineStyle && (
             <span
               style={{
@@ -203,6 +271,25 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         )}
 
         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', paddingTop: '5px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePlannedStop(activeDay, item);
+            }}
+            style={{
+              padding: '4px 10px',
+              borderRadius: '6px',
+              border: `1.5px solid ${isPlanned ? '#15803d' : '#6d28d9'}`,
+              background: isPlanned ? '#15803d' : '#6d28d9',
+              color: '#fff',
+              fontSize: '10.5px',
+              fontWeight: 800,
+              fontFamily: 'sans-serif',
+              cursor: 'pointer',
+            }}
+          >
+            {isPlanned ? '✓ In Plan' : '+ Add to Plan'}
+          </button>
           <a
             href={gmapsUrl}
             target="_blank"
@@ -271,7 +358,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: '14px',
+        gap: '12px',
         paddingTop: '6px',
       }}
     >
@@ -283,7 +370,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
               📍 Today&apos;s Area Guide — {guide.zoneName}
             </h3>
             <span style={{ fontSize: '10.5px', fontWeight: 700, fontFamily: 'sans-serif', color: '#6a5a48', background: 'rgba(0,0,0,0.05)', padding: '2px 8px', borderRadius: '999px' }}>
-              {guide.items.length} spots · no set times
+              {guide.items.length} spots · tap + Add to Plan
             </span>
           </div>
           {guide.zoneVibe && (
@@ -373,28 +460,121 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         })}
       </div>
 
-      {/* Grouped Category Sections */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-        {visibleCats.map((cat) => {
-          const items = guide.items.filter((i) => i.category === cat.id);
-          return (
-            <div key={cat.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {dayGuideCategory === 'all' && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '13px' }}>{cat.icon}</span>
-                  <span style={{ fontSize: '11.5px', fontWeight: 800, fontFamily: 'sans-serif', letterSpacing: '0.8px', textTransform: 'uppercase', color: cat.color }}>
-                    {cat.label} ({items.length})
-                  </span>
-                  <div style={{ flex: 1, height: '1px', background: `${cat.color}30` }} />
-                </div>
-              )}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {items.map(renderCard)}
-              </div>
-            </div>
-          );
-        })}
+      {/* Quick Search, Walk-In & GPS Near Me Utility Bar */}
+      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+        <div style={{ position: 'relative', flex: '1 1 180px', minWidth: '160px' }}>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search ramen, sushi, vinyl, WW2, manga..."
+            style={{
+              width: '100%',
+              padding: '6px 26px 6px 10px',
+              borderRadius: '999px',
+              border: '1.5px solid #d0c8b8',
+              background: 'rgba(255,255,255,0.9)',
+              fontSize: '11.5px',
+              color: '#1e1208',
+              fontFamily: 'sans-serif',
+              outline: 'none',
+            }}
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              style={{
+                position: 'absolute',
+                right: '8px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                border: 'none',
+                background: 'transparent',
+                color: '#7a6a5a',
+                fontWeight: 800,
+                cursor: 'pointer',
+                fontSize: '11px',
+              }}
+            >
+              ✕
+            </button>
+          )}
+        </div>
+        <button
+          onClick={() => setWalkInOnly((v) => !v)}
+          style={{
+            padding: '5.5px 11px',
+            borderRadius: '999px',
+            border: `1.5px solid ${walkInOnly ? '#2b6a38' : '#a8d5b2'}`,
+            background: walkInOnly ? '#2b6a38' : '#eaf6ec',
+            color: walkInOnly ? '#fff' : '#2b6a38',
+            fontSize: '11px',
+            fontWeight: 700,
+            fontFamily: 'sans-serif',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          🚶 Walk-in Only
+        </button>
+        <button
+          onClick={handleToggleNearMe}
+          style={{
+            padding: '5.5px 11px',
+            borderRadius: '999px',
+            border: `1.5px solid ${nearMeActive ? '#1d4ed8' : '#bfdbfe'}`,
+            background: nearMeActive ? '#1d4ed8' : '#eff6ff',
+            color: nearMeActive ? '#fff' : '#1d4ed8',
+            fontSize: '11px',
+            fontWeight: 700,
+            fontFamily: 'sans-serif',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {gpsLoading ? 'Locating…' : nearMeActive ? '📍 Near Me ✓' : '📍 Near Me'}
+        </button>
       </div>
+
+      {/* Grouped Category Sections */}
+      {filteredItems.length === 0 ? (
+        <div style={{ padding: '18px', borderRadius: '10px', background: 'rgba(255,255,255,0.7)', border: '1px dashed #d0c8b8', textAlign: 'center', fontSize: '12.5px', color: '#6a5a48', fontFamily: 'sans-serif' }}>
+          No matching spots for this filter — try clearing your search or turning off Walk-in Only.
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {nearMeActive && userGps && dayGuideCategory === 'all' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'sans-serif', color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
+                📍 Sorted Closest to Your GPS ({filteredItems.length})
+              </div>
+              {sortItems(filteredItems).map(renderCard)}
+            </div>
+          ) : (
+            visibleCats.map((cat) => {
+              const items = sortItems(filteredItems.filter((i) => i.category === cat.id));
+              if (items.length === 0) return null;
+              return (
+                <div key={cat.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {dayGuideCategory === 'all' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '13px' }}>{cat.icon}</span>
+                      <span style={{ fontSize: '11.5px', fontWeight: 800, fontFamily: 'sans-serif', letterSpacing: '0.8px', textTransform: 'uppercase', color: cat.color }}>
+                        {cat.label} ({items.length})
+                      </span>
+                      <div style={{ flex: 1, height: '1px', background: `${cat.color}30` }} />
+                    </div>
+                  )}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                    {items.map(renderCard)}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
     </section>
   );
 };

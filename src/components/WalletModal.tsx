@@ -4,6 +4,24 @@ import { hotelStops } from '@/data/hotels';
 import { jpAddresses, type JpAddressInfo } from '@/data/jpAddresses';
 
 const WALLET_KEY = 'wanderer_wallet_v1';
+const ARRIVAL_KEY = 'wanderer_arrival_v1';
+
+const ARRIVAL_ITEMS = [
+  { id: 'suica', label: '📱 Add Suica or PASMO to Apple Wallet', detail: 'Wallet → + → Transit Card → Japan → Suica; load ¥3,000–¥5,000 before boarding' },
+  { id: 'vjw', label: '🛂 Complete Visit Japan Web (Immigration & Customs QR)', detail: 'Fill out 1–2 weeks pre-trip at vjw.digital.go.jp & screenshot both QR codes' },
+  { id: 'esim', label: '📶 Install Japan eSIM (Ubigi / Airalo)', detail: 'Install on home Wi-Fi; flip on upon touchdown at Narita' },
+  { id: 'cash', label: '💵 Pull ¥20,000–¥30,000 Cash at 7-Bank ATM (7-Eleven)', detail: 'Best rates; for shrines, ramen machines, Golden Gai & antique stalls' },
+  { id: 'rain', label: '☔ Pack Collapsible Umbrellas & Clean Hole-Free Socks', detail: 'Late May/June tsuyu rain + shoes-off temples & tatami dining' },
+  { id: 'airtag', label: '📍 Drop AirTags in Suitcases & Pack Golf Blazer', detail: 'Track Takkyubin bags + blazer ready for private golf clubs' },
+];
+
+function loadArrival(): Record<string, boolean> {
+  try {
+    return JSON.parse(localStorage.getItem(ARRIVAL_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+}
 
 interface WalletData {
   anaRecord: string;
@@ -39,8 +57,19 @@ export const WalletModal: React.FC<{
 }> = ({ onClose, onOpenTaxi }) => {
   const { toggleBooking, toggleCurrency, toggleTakkyubin, togglePhrasebook, toggleFlight, toggleEtiquette } = useStore();
   const [wallet, setWallet] = useState<WalletData>(loadWallet);
+  const [arrival, setArrival] = useState<Record<string, boolean>>(loadArrival);
   const [syncText, setSyncText] = useState('');
   const [syncMsg, setSyncMsg] = useState('');
+
+  const toggleArrival = (id: string) => {
+    setArrival((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        localStorage.setItem(ARRIVAL_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const updateField = (k: keyof WalletData, v: string) => {
     setWallet((prev) => {
@@ -57,6 +86,9 @@ export const WalletModal: React.FC<{
       wallet,
       booked: JSON.parse(localStorage.getItem('wanderer_booked_v1') || '{}'),
       done: JSON.parse(localStorage.getItem('wanderer_done_v1') || '{}'),
+      planned: JSON.parse(localStorage.getItem('wanderer_planned_v1') || '{}'),
+      arrival,
+      tokyoTakkyubin: JSON.parse(localStorage.getItem('wanderer_takkyubin_tokyo_v1') || 'null'),
     };
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     navigator.clipboard.writeText(encoded).catch(() => {});
@@ -75,7 +107,10 @@ export const WalletModal: React.FC<{
       }
       if (decoded.booked) localStorage.setItem('wanderer_booked_v1', JSON.stringify(decoded.booked));
       if (decoded.done) localStorage.setItem('wanderer_done_v1', JSON.stringify(decoded.done));
-      setSyncMsg('✓ Synced! Reloading checkoffs & confirmations...');
+      if (decoded.planned) localStorage.setItem('wanderer_planned_v1', JSON.stringify(decoded.planned));
+      if (decoded.arrival) localStorage.setItem(ARRIVAL_KEY, JSON.stringify(decoded.arrival));
+      if (decoded.tokyoTakkyubin) localStorage.setItem('wanderer_takkyubin_tokyo_v1', JSON.stringify(decoded.tokyoTakkyubin));
+      setSyncMsg('✓ Synced! Reloading checkoffs, planned days & confirmations...');
       setTimeout(() => window.location.reload(), 900);
     } catch {
       setSyncMsg('⚠ Invalid sync code — paste the exact code exported from the other phone.');
@@ -176,6 +211,49 @@ export const WalletModal: React.FC<{
               />
             </div>
           ))}
+        </div>
+
+        {/* Day 0 / Japan Arrival Essentials Checklist */}
+        <div style={{ background: 'rgba(255,255,255,0.88)', borderRadius: '12px', border: '1.5px solid #2f6f3e40', borderLeft: '4px solid #2f6f3e', padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <strong style={{ fontSize: '14px', color: '#1e1208' }}>✈️ Day 0 / Japan Arrival Essentials</strong>
+            <span style={{ fontSize: '11px', fontWeight: 800, color: '#2f6f3e', fontFamily: 'sans-serif' }}>
+              {ARRIVAL_ITEMS.filter((i) => arrival[i.id]).length} / {ARRIVAL_ITEMS.length} Ready
+            </span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {ARRIVAL_ITEMS.map((item) => {
+              const checked = arrival[item.id] === true;
+              return (
+                <label
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '9px',
+                    padding: '7px 9px',
+                    borderRadius: '8px',
+                    background: checked ? 'rgba(47,111,62,0.08)' : 'rgba(248,244,236,0.75)',
+                    cursor: 'pointer',
+                    fontFamily: 'sans-serif',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleArrival(item.id)}
+                    style={{ marginTop: '2px', accentColor: '#2f6f3e', width: '15px', height: '15px', cursor: 'pointer' }}
+                  />
+                  <div>
+                    <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#1e1208', textDecoration: checked ? 'line-through' : 'none', opacity: checked ? 0.65 : 1 }}>
+                      {item.label}
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#5a4a38', lineHeight: 1.35 }}>{item.detail}</div>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
         </div>
 
         {/* 2-Phone Sync Box (Collin <-> Maddy) */}

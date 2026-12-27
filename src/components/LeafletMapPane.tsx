@@ -10,6 +10,7 @@ import {
   type FieldGuideSpot,
 } from '@/data/fieldGuide';
 import { hotelAnchors, regionColors, regionMap, typeIcon, typeLabel } from '@/constants';
+import { parseTimeLabelToMins } from '@/utils/dayPlanner';
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -27,14 +28,21 @@ const getPinIconHtml = (type: string, color: string, num?: number, done = false,
   return `<div style="width:30px;height:38px;filter:drop-shadow(0 2px 4px rgba(30,18,8,0.4));${anim}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="30" height="38"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="${pinColor}" stroke="#fff" stroke-width="1.4"/>${label}</svg></div>`;
 };
 
-const getCirclePinHtml = (icon: string, color: string, highlighted = false, done = false) => {
+const getCirclePinHtml = (icon: string, color: string, highlighted = false, done = false, plannedStep?: number) => {
   if (done) {
     return `<div style="width:28px;height:28px;border-radius:50%;background:#b82820;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-family:serif;font-weight:900;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.28);">済</div>`;
   }
+  const isPlanned = plannedStep !== undefined;
   const scale = highlighted
     ? 'transform: translateY(-4px) scale(1.26); box-shadow: 0 5px 14px rgba(0,0,0,0.38);'
+    : isPlanned
+    ? 'box-shadow: 0 0 0 3px rgba(245,158,11,0.45), 0 3px 8px rgba(0,0,0,0.3);'
     : 'box-shadow: 0 2px 6px rgba(0,0,0,0.26);';
-  return `<div style="width:28px;height:28px;border-radius:50%;background:${color};border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:transform 0.16s ease, box-shadow 0.16s ease;${scale}">${icon}</div>`;
+  const borderStyle = isPlanned ? '3px solid #f59e0b' : '2.5px solid #fff';
+  const badge = isPlanned
+    ? `<span style="position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;border-radius:999px;background:#6d28d9;color:#fff;border:1.5px solid #fff;font-size:9px;font-weight:800;font-family:sans-serif;display:flex;align-items:center;justify-content:center;padding:0 2px;">${plannedStep}</span>`
+    : '';
+  return `<div style="position:relative;width:28px;height:28px;border-radius:50%;background:${color};border:${borderStyle};display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;transition:transform 0.16s ease, box-shadow 0.16s ease;${scale}">${icon}${badge}</div>`;
 };
 
 const SKETCH_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}';
@@ -65,6 +73,7 @@ export const LeafletMapPane: React.FC = () => {
     showSavedPinsOnMap,
     toggleSavedPinsOnMap,
     focusedFieldSpot,
+    plannedStops,
   } = useStore();
   const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('roadmap');
   const [allJapanMode, setAllJapanMode] = useState(false);
@@ -205,9 +214,9 @@ export const LeafletMapPane: React.FC = () => {
     }
 
     const dayActs = activities[activeDay] || [];
+    const dayPlanned = plannedStops[activeDay] || [];
     const hotel = hotelAnchors[activeDay];
     const segColor = regionColors[regionMap[activeDay]] || '#c87e18';
-    const anchorPoints: L.LatLngExpression[] = [];
     const boundsPoints: L.LatLngExpression[] = [];
 
     let pinSeq = 0;
@@ -222,7 +231,6 @@ export const LeafletMapPane: React.FC = () => {
       actKey: string,
       extra: { time?: string; duration?: string; desc?: string; cuisineStyle?: string; etiquette?: string } = {}
     ) => {
-      anchorPoints.push([lat, lng]);
       boundsPoints.push([lat, lng]);
       const seq = isHotelPin ? undefined : ++pinSeq;
       const isDone = Boolean(actKey && actKey !== 'hotel' && doneActivities[actKey]);
@@ -271,11 +279,20 @@ export const LeafletMapPane: React.FC = () => {
       });
     });
 
-    if (anchorPoints.length > 1) {
-      L.polyline(anchorPoints, {
+    const mergedRouteStops: Array<{ lat: number; lng: number; startMins: number }> = [
+      ...dayActs.map((a) => ({ lat: a.lat, lng: a.lng, startMins: parseTimeLabelToMins(a.time) })),
+      ...dayPlanned.map((p) => ({ lat: p.lat, lng: p.lng, startMins: p.startMins })),
+    ].sort((a, b) => a.startMins - b.startMins);
+
+    const routePoints: L.LatLngExpression[] = [];
+    if (hotel) routePoints.push([hotel.lat, hotel.lng]);
+    mergedRouteStops.forEach((s) => routePoints.push([s.lat, s.lng]));
+
+    if (routePoints.length > 1) {
+      L.polyline(routePoints, {
         color: segColor,
         weight: 3,
-        opacity: 0.78,
+        opacity: 0.82,
         dashArray: '8, 7',
         lineCap: 'round',
       }).addTo(overlayGroup);
@@ -294,7 +311,7 @@ export const LeafletMapPane: React.FC = () => {
     } else if (boundsPoints.length > 1) {
       map.fitBounds(L.latLngBounds(boundsPoints), { padding: [55, 55], maxZoom: 15, animate: true });
     }
-  }, [activeDay, allJapanMode]);
+  }, [activeDay, allJapanMode, plannedStops]);
 
   // Effect 2: Today's Area Guide category pins (live-synced with dayGuideCategory; NO fitBounds so filter never jumps!)
   useEffect(() => {
@@ -308,14 +325,17 @@ export const LeafletMapPane: React.FC = () => {
       (i) => dayGuideCategory === 'all' || i.category === dayGuideCategory
     );
 
+    const dayPlanned = plannedStops[activeDay] || [];
     items.forEach((item) => {
       const cat = GUIDE_CATEGORY_MAP[item.category];
       const pinIcon = item.pinIcon || cat.icon;
       const isDone = doneActivities[`guide_${item.id}`] === true;
       const isHi = hoveredGuideId === item.id || selectedGuideSpot?.id === item.id;
+      const planIdx = dayPlanned.findIndex((p) => p.guideId === item.id);
+      const plannedStep = planIdx >= 0 ? planIdx + 1 : undefined;
       const icon = L.divIcon({
         className: 'sketch-pin-icon',
-        html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone),
+        html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone, plannedStep),
         iconSize: [28, 28],
         iconAnchor: [14, 14],
         popupAnchor: [0, -16],
@@ -348,7 +368,7 @@ export const LeafletMapPane: React.FC = () => {
       marker.bindPopup(popupHtml, { maxWidth: 270, closeButton: true });
       areaGuideMarkersRef.current.push({ marker, item });
     });
-  }, [activeDay, allJapanMode, showAreaPinsOnMap, dayGuideCategory]);
+  }, [activeDay, allJapanMode, showAreaPinsOnMap, dayGuideCategory, plannedStops]);
 
   // Optional All-City Saved Pins overlay (from All-Japan Field Guide modal)
   useEffect(() => {
@@ -407,23 +427,26 @@ export const LeafletMapPane: React.FC = () => {
       marker.setZIndexOffset(isHovered ? 620 : type === 'hotel' ? 300 : 350);
     });
 
+    const dayPlanned = plannedStops[activeDay] || [];
     areaGuideMarkersRef.current.forEach(({ marker, item }) => {
       const cat = GUIDE_CATEGORY_MAP[item.category];
       const pinIcon = item.pinIcon || cat.icon;
       const isDone = doneActivities[`guide_${item.id}`] === true;
       const isHi = hoveredGuideId === item.id || selectedGuideSpot?.id === item.id;
+      const planIdx = dayPlanned.findIndex((p) => p.guideId === item.id);
+      const plannedStep = planIdx >= 0 ? planIdx + 1 : undefined;
       marker.setIcon(
         L.divIcon({
           className: 'sketch-pin-icon',
-          html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone),
+          html: getCirclePinHtml(pinIcon, cat.color, isHi, isDone, plannedStep),
           iconSize: [28, 28],
           iconAnchor: [14, 14],
           popupAnchor: [0, -16],
         })
       );
-      marker.setZIndexOffset(isHi ? 600 : 140);
+      marker.setZIndexOffset(isHi ? 620 : plannedStep ? 260 : 140);
     });
-  }, [hoveredActivityKey, hoveredGuideId, selectedGuideSpot, doneActivities, allJapanMode]);
+  }, [hoveredActivityKey, hoveredGuideId, selectedGuideSpot, doneActivities, allJapanMode, plannedStops, activeDay]);
 
   // Effect 4: Fly to selected anchor
   useEffect(() => {
@@ -527,6 +550,7 @@ export const LeafletMapPane: React.FC = () => {
   };
 
   const anchorCount = (activities[activeDay] || []).length;
+  const plannedCount = (plannedStops[activeDay] || []).length;
   const visibleGuideCount = showAreaPinsOnMap
     ? getDayGuide(activeDay).items.filter((i) => dayGuideCategory === 'all' || i.category === dayGuideCategory).length
     : 0;
@@ -589,8 +613,14 @@ export const LeafletMapPane: React.FC = () => {
           <span><strong style={{ color: '#7a3018' }}>H</strong> Hotel</span>
           <span style={{ opacity: 0.35 }}>·</span>
           <span>● {anchorCount} Locked</span>
+          {plannedCount > 0 && (
+            <>
+              <span style={{ opacity: 0.35 }}>·</span>
+              <span style={{ color: '#6d28d9' }}>✨ {plannedCount} Planned</span>
+            </>
+          )}
           <span style={{ opacity: 0.35 }}>·</span>
-          <span style={{ color: '#5b21b6' }}>📍 {visibleGuideCount} Area Spots</span>
+          <span style={{ color: '#5b21b6' }}>📍 {visibleGuideCount} Area</span>
         </div>
       )}
       <div

@@ -241,6 +241,91 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Narita Airport Terminal 1 (ANA NH012)',
     station: '成田空港駅 (Narita Express Terminal 1)',
   },
+  'Peace Osaka (WWII Air Raids & Peace Museum)': {
+    jpName: 'ピースおおさか（大阪国際平和センター）',
+    jpAddress: '〒540-0002 大阪府大阪市中央区大阪城2-1',
+    enName: 'Peace Osaka (WWII Air Raids & Peace Museum)',
+    station: '森ノ宮駅 (Morinomiya Sta.)',
+  },
+  'Fushimi Sake District & Sake Village (18-Brewery Flight)': {
+    jpName: '伏水酒蔵小路（ふしみさかぐらこうじ）',
+    jpAddress: '〒612-8057 京都府京都市伏見区平野町82-2',
+    enName: 'Fushimi Sake Village / Sake District',
+    station: '伏見桃山駅 / 桃山御陵前駅',
+  },
+  'Kyoto International Manga Museum': {
+    jpName: '京都国際マンガミュージアム',
+    jpAddress: '〒604-0846 京都府京都市中京区烏丸通御池上ル',
+    enName: 'Kyoto International Manga Museum',
+    station: '烏丸御池駅 2番出口 (Karasuma-Oike Sta.)',
+  },
+  'Nijo Castle (1603 Tokugawa Shogun Palace)': {
+    jpName: '元離宮二条城',
+    jpAddress: '〒604-8301 京都府京都市中京区二条通堀川西入二条城町541',
+    enName: 'Nijo Castle (Ninomaru Palace)',
+    station: '二条城前駅 (Nijojo-mae Sta.)',
+  },
+  'Hakone Lalique Museum & Orient Express "Le Train"': {
+    jpName: '箱根ラリック美術館',
+    jpAddress: '〒250-0631 神奈川県足柄下郡箱根町仙石原186-1',
+    enName: 'Hakone Lalique Museum',
+    station: '仙石案内所前 (Sengoku Bus Stop)',
+    phone: '0460-84-2255',
+  },
+  'Tokyo National Museum (Samurai Swords & Armor)': {
+    jpName: '東京国立博物館',
+    jpAddress: '〒110-8712 東京都台東区上野公園13-9',
+    enName: 'Tokyo National Museum (Ueno Park)',
+    station: '上野駅 公園口 (Ueno Sta. Park Exit)',
+  },
+  'Center of the Tokyo Raids & War Damage (WWII)': {
+    jpName: '東京大空襲・戦災資料センター',
+    jpAddress: '〒136-0073 東京都江東区北砂1-5-4',
+    enName: 'Center of the Tokyo Raids and War Damage',
+    station: '住吉駅 / 西大島駅',
+  },
+  'Mandarake Complex & Akihabara Radio Kaikan (Anime & Manga)': {
+    jpName: 'まんだらけコンプレックス・秋葉原ラジオ会館',
+    jpAddress: '〒101-0021 東京都千代田区外神田3-11-12',
+    enName: 'Mandarake Complex & Radio Kaikan, Akihabara',
+    station: '秋葉原駅 電気街口 (Akihabara Electric Town Exit)',
+  },
+  'teamLab Borderless (Azabudai Hills)': {
+    jpName: 'チームラボボーダレス（麻布台ヒルズ）',
+    jpAddress: '〒106-0041 東京都港区麻布台1-2-4 麻布台ヒルズ ガーデンプラザB B1',
+    enName: 'teamLab Borderless — Azabudai Hills',
+    station: '神谷町駅 5番出口直結 (Kamiyacho Sta.)',
+  },
+  'Yushukan WWII Museum (Yasukuni Shrine)': {
+    jpName: '靖国神社 遊就館',
+    jpAddress: '〒102-8246 東京都千代田区九段北3-1-1',
+    enName: 'Yushukan Museum (Yasukuni Shrine)',
+    station: '九段下駅 1番出口 (Kudanshita Sta.)',
+  },
+  'Showa-kan (WWII Civilian Life Museum)': {
+    jpName: '昭和館（しょうかん）',
+    jpAddress: '〒102-0074 東京都千代田区九段南1-6-1',
+    enName: 'Showa-kan (National Showa Memorial Museum)',
+    station: '九段下駅 4番出口 (Kudanshita Sta. Exit 4)',
+  },
+  'Nakano Broadway — Anime Cels, Manga & Vintage Watches': {
+    jpName: '中野ブロードウェイ',
+    jpAddress: '〒164-0001 東京都中野区中野5-52-15',
+    enName: 'Nakano Broadway (Mandarake & Jackroad)',
+    station: '中野駅 北口 (Nakano Sta. North Exit)',
+  },
+  'Kabukicho Red-Light Neon Walk, Kabukicho Tower & Ni-chome': {
+    jpName: '東急歌舞伎町タワー・歌舞伎町',
+    jpAddress: '〒160-0021 東京都新宿区歌舞伎町1-29-1',
+    enName: 'Tokyu Kabukicho Tower & Kabukicho',
+    station: '新宿駅 東口 / 西武新宿駅',
+  },
+  'Kabuki-za Theatre — Single-Act Drop-In (Hitomakumi)': {
+    jpName: '歌舞伎座（一幕見席）',
+    jpAddress: '〒104-0061 東京都中央区銀座4-12-15',
+    enName: 'Kabuki-za Theatre (Ginza)',
+    station: '東銀座駅 3番出口直結 (Higashi-Ginza Sta.)',
+  },
 };
 
 export function getTaxiCardInfo(title: string, lat?: number, lng?: number): JpAddressInfo {

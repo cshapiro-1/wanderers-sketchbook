@@ -2,11 +2,15 @@
 import { create } from "zustand";
 import type { UserEdits, Reservation, DocEntry, Activity } from "@/types";
 import type { FieldGuideCategory, FieldGuideCity } from "@/data/fieldGuide";
-import type { GuideCategory } from "@/data/dayGuide";
+import type { GuideCategory, GuideItem } from "@/data/dayGuide";
+import { activities } from "@/data/activities";
+import { hotelAnchors } from "@/constants";
+import { autoPlotStops, buildPlannedStop, type PlannedStop } from "@/utils/dayPlanner";
 
 const EDITS_KEY = "wanderer_edits_v2";
 const RESERVATIONS_KEY = "wanderer_reservations_v2";
 const AI_KEY = "wanderer_ai_v2";
+const PLANNED_KEY = "wanderer_planned_v1";
 
 // Clear legacy v1 localStorage cache if present
 if (typeof window !== "undefined") {
@@ -72,10 +76,17 @@ export interface TravelStore {
   showAreaPinsOnMap: boolean;
   hoveredGuideId: string | null;
   selectedGuideSpot: { id: string; lat: number; lng: number } | null;
+  plannedStops: Record<number, PlannedStop[]>;
   setDayGuideCategory: (cat: GuideCategory | "all") => void;
   toggleAreaPinsOnMap: () => void;
   hoverGuideItem: (id: string | null) => void;
   selectGuideItem: (id: string, lat: number, lng: number) => void;
+  togglePlannedStop: (day: number, item: GuideItem) => void;
+  removePlannedStop: (day: number, guideId: string) => void;
+  nudgePlannedStopTime: (day: number, guideId: string, deltaMins: number) => void;
+  movePlannedStop: (day: number, guideId: string, dir: "up" | "down") => void;
+  autoPlotDayPlan: (day: number) => void;
+  clearDayPlan: (day: number) => void;
   setActiveDay: (day: number) => void;
   toggleEditMode: () => void;
   togglePhrasebook: () => void;
@@ -152,6 +163,7 @@ export const useStore = create<TravelStore>((set) => ({
   showAreaPinsOnMap: true,
   hoveredGuideId: null,
   selectedGuideSpot: null,
+  plannedStops: getLS(PLANNED_KEY, {}),
   setDayGuideCategory: (cat) => set({ dayGuideCategory: cat }),
   toggleAreaPinsOnMap: () => set((s) => ({ showAreaPinsOnMap: !s.showAreaPinsOnMap, selectedGuideSpot: null })),
   hoverGuideItem: (id) => set({ hoveredGuideId: id }),
@@ -161,6 +173,59 @@ export const useStore = create<TravelStore>((set) => ({
     showAreaPinsOnMap: true,
     selectedGuideSpot: s.selectedGuideSpot?.id === id ? null : { id, lat, lng },
   })),
+  togglePlannedStop: (day, item) => set((state) => {
+    const cur = state.plannedStops[day] || [];
+    const exists = cur.some((s) => s.guideId === item.id);
+    const updated = exists
+      ? cur.filter((s) => s.guideId !== item.id)
+      : [...cur, buildPlannedStop(item, cur, activities[day] || [])].sort((a, b) => a.startMins - b.startMins);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  removePlannedStop: (day, guideId) => set((state) => {
+    const updated = (state.plannedStops[day] || []).filter((s) => s.guideId !== guideId);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  nudgePlannedStopTime: (day, guideId, deltaMins) => set((state) => {
+    const updated = (state.plannedStops[day] || [])
+      .map((s) => s.guideId === guideId ? { ...s, startMins: Math.max(360, Math.min(1380, s.startMins + deltaMins)) } : s)
+      .sort((a, b) => a.startMins - b.startMins);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  movePlannedStop: (day, guideId, dir) => set((state) => {
+    const cur = [...(state.plannedStops[day] || [])].sort((a, b) => a.startMins - b.startMins);
+    const idx = cur.findIndex((s) => s.guideId === guideId);
+    if (idx < 0) return {};
+    const swapIdx = dir === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= cur.length) return {};
+    const aTime = cur[idx].startMins;
+    const bTime = cur[swapIdx].startMins;
+    cur[idx] = { ...cur[idx], startMins: bTime };
+    cur[swapIdx] = { ...cur[swapIdx], startMins: aTime };
+    const updated = cur.sort((a, b) => a.startMins - b.startMins);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  autoPlotDayPlan: (day) => set((state) => {
+    const cur = state.plannedStops[day] || [];
+    if (cur.length === 0) return {};
+    const plotted = autoPlotStops(cur, hotelAnchors[day] ?? undefined, activities[day] || []);
+    const next = { ...state.plannedStops, [day]: plotted };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  clearDayPlan: (day) => set((state) => {
+    const next = { ...state.plannedStops };
+    delete next[day];
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
   aiPlannerOpen: false,
   aiSuggestions: getLS(AI_KEY, {}),
   toggleAIPlanner: () => set((s) => ({ aiPlannerOpen: !s.aiPlannerOpen })),

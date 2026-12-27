@@ -11,6 +11,16 @@ import {
   type FieldGuideCity,
   type FieldGuideSpot,
 } from '@/data/fieldGuide';
+import type { GuideCategory, GuideItem } from '@/data/dayGuide';
+
+const FG_TO_GUIDE_CAT: Record<FieldGuideSpot['category'], GuideCategory> = {
+  vinyl: 'cafes_bars',
+  coffee: 'cafes_bars',
+  eats: 'restaurants',
+  markets: 'shopping',
+  detours: 'gardens',
+  kyoto_dinners: 'restaurants',
+};
 
 const CITY_DEFAULT_DAY: Record<FieldGuideCity, number> = {
   osaka: 4,
@@ -44,6 +54,8 @@ export const FieldGuideModal: React.FC = () => {
     setFieldGuideCategory,
     closeFieldGuide,
     focusFieldSpot,
+    plannedStops,
+    togglePlannedStop,
   } = useStore();
 
   const cityFiltered = FIELD_GUIDE_SPOTS.filter(
@@ -282,7 +294,46 @@ export const FieldGuideModal: React.FC = () => {
                         </div>
                       </div>
 
-                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', paddingTop: '7px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', paddingTop: '7px', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
+                        {(() => {
+                          const targetDay = getCitiesForDay(activeDay).includes(spot.city) ? activeDay : CITY_DEFAULT_DAY[spot.city];
+                          const isPlanned = (plannedStops[targetDay] || []).some((p) => p.guideId === spot.id);
+                          const asGuideItem: GuideItem = {
+                            id: spot.id,
+                            title: spot.name,
+                            category: FG_TO_GUIDE_CAT[spot.category],
+                            neighborhood: spot.neighborhood,
+                            lat: spot.lat,
+                            lng: spot.lng,
+                            openHours: 'Check locally',
+                            price: spot.price,
+                            resNote: spot.resNote,
+                            source: spot.source === 'maddy' ? 'maddy' : 'dinner_idea',
+                            cuisineStyle: spot.cuisineStyle,
+                            etiquette: spot.etiquette,
+                            maddyNote: spot.maddyNote,
+                            desc: spot.desc,
+                          };
+                          return (
+                            <button
+                              onClick={() => togglePlannedStop(targetDay, asGuideItem)}
+                              style={{
+                                padding: '5px 10px',
+                                borderRadius: '7px',
+                                border: `1.5px solid ${isPlanned ? '#15803d' : '#6d28d9'}`,
+                                background: isPlanned ? '#15803d' : '#6d28d9',
+                                color: '#fff',
+                                fontSize: '11px',
+                                fontWeight: 800,
+                                cursor: 'pointer',
+                                fontFamily: 'sans-serif',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {isPlanned ? `✓ D${targetDay}` : `+ Plan (D${targetDay})`}
+                            </button>
+                          );
+                        })()}
                         <button
                           onClick={() => handleViewOnMap(spot)}
                           style={{

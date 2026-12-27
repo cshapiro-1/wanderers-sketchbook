@@ -13,6 +13,13 @@ import { getDayGuide } from '@/data/dayGuide';
 import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
 import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
+import {
+  estimateTransitLeg,
+  formatMinsToTime,
+  parseTimeLabelToMins,
+  checkOpenWarning,
+  type PlannedStop,
+} from '@/utils/dayPlanner';
 
 const TaxiContext = React.createContext<(info: JpAddressInfo) => void>(() => {});
 import { Plus, Trash, BookOpen, ChevronDown, ChevronUp, Edit3, Check } from 'lucide-react';
@@ -83,7 +90,6 @@ const Header: React.FC = () => {
         <div className="header-btns-desktop" style={{ gap: '6px' }}>
           <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="All-Japan Field Guide (Maddy's Saved Spots)" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}><span aria-hidden="true">🧭</span><span className="btn-label"> All-Japan Guide</span></button>
           <button className="docs-trigger-btn" onClick={toggleWallet} title="Travel Wallet, Confirmations & Taxi Cards" style={{ background: '#2a1810', color: '#f8f4ec', borderColor: '#2a1810' }}><span aria-hidden="true">🎒</span><span className="btn-label"> Wallet</span></button>
-          <button className="docs-trigger-btn" onClick={toggleRestaurants} title="Visual Food & Sights Guide"><span aria-hidden="true">🍜</span><span className="btn-label"> Food &amp; Sights</span></button>
           <button className="docs-trigger-btn" onClick={toggleBooking} title="Booking Timeline"><span aria-hidden="true">📅</span><span className="btn-label"> Book</span></button>
           <button className={`docs-trigger-btn ${rainMode ? 'active' : ''}`} onClick={toggleRainMode} title="Rain Mode: Weather Alternative Engine" style={{ background: rainMode ? '#5878a0' : undefined, color: rainMode ? '#fff' : undefined }}><span aria-hidden="true">{rainMode ? '🌧️' : '☀️'}</span><span className="btn-label">{rainMode ? ' Rain' : ' Sun'}</span></button>
           <button className="docs-trigger-btn" onClick={toggleEtiquette} title="Japan Etiquette & Dress Code Guide"><span aria-hidden="true">🙇</span><span className="btn-label"> Etiquette</span></button>
@@ -91,7 +97,8 @@ const Header: React.FC = () => {
           <div style={{ position: 'relative' }}>
             <button className="docs-trigger-btn" onClick={() => setToolsOpen(v => !v)} title="More Trip Tools">🧰 <span className="btn-label">Tools ▾</span></button>
             {toolsOpen && (
-              <div className="mobile-menu-dropdown" style={{ right: 0, minWidth: '195px' }} onClick={() => setToolsOpen(false)}>
+              <div className="mobile-menu-dropdown" style={{ right: 0, minWidth: '205px' }} onClick={() => setToolsOpen(false)}>
+                <button onClick={toggleRestaurants}>🍜 Visual Food &amp; Sights</button>
                 <button onClick={toggleHotels}>🏨 Hotels (4 Stops)</button>
                 <button onClick={toggleFlight}>✈ ANA Flights (Booked)</button>
                 <button onClick={toggleCurrency}>💴 Rates &amp; Points Budget</button>
@@ -2154,29 +2161,52 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
 
 const MealsSection: React.FC = () => {
   const { activeDay, editMode, userEdits, updateMealEdit } = useStore();
+  const [open, setOpen] = React.useState(false);
   const dayMeals = meals[activeDay];
   const mealTypes: Array<{ key: 'breakfast' | 'lunch' | 'dinner'; label: string; icon: string }> = [
     { key: 'breakfast', label: 'Breakfast', icon: '☀' }, { key: 'lunch', label: 'Lunch', icon: '◑' }, { key: 'dinner', label: 'Dinner', icon: '☽' }
   ];
   return (
     <div className="meals-container">
-      <h4 className="meals-header">Today's Table</h4>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {mealTypes.map(({ key, label, icon }) => {
-          const defaultMeal = dayMeals?.[key];
-          const editedText = userEdits.meals[activeDay]?.[key];
-          const displayText = editedText !== undefined ? editedText : (defaultMeal?.text || "");
-          return (
-            <div key={key} className={`meal-row ${defaultMeal?.booked ? 'booked' : ''}`}>
-              <div className="meal-label-col">
-                <span className="text-base">{icon}</span>
-                <span className="meal-type">{label}</span>
+      <button
+        onClick={() => setOpen((v) => !v)}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          cursor: 'pointer',
+          textAlign: 'left',
+        }}
+      >
+        <h4 className="meals-header" style={{ margin: 0 }}>
+          🍽️ Suggested Daily Meal Flow
+        </h4>
+        <span style={{ fontSize: '12px', fontWeight: 700, color: '#7a6a5a', fontFamily: 'sans-serif' }}>
+          {open ? 'Hide ▴' : 'Show ▾'}
+        </span>
+      </button>
+      {open && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '12px' }}>
+          {mealTypes.map(({ key, label, icon }) => {
+            const defaultMeal = dayMeals?.[key];
+            const editedText = userEdits.meals[activeDay]?.[key];
+            const displayText = editedText !== undefined ? editedText : (defaultMeal?.text || "");
+            return (
+              <div key={key} className={`meal-row ${defaultMeal?.booked ? 'booked' : ''}`}>
+                <div className="meal-label-col">
+                  <span className="text-base">{icon}</span>
+                  <span className="meal-type">{label}</span>
+                </div>
+                <p contentEditable={editMode} suppressContentEditableWarning onBlur={(e) => updateMealEdit(activeDay, key, e.currentTarget.innerText)} className={`meal-text focus:outline-none ${editMode ? 'border-b border-dashed border-[#c87e18] bg-white bg-opacity-40 px-1' : ''}`}>{displayText}</p>
               </div>
-              <p contentEditable={editMode} suppressContentEditableWarning onBlur={(e) => updateMealEdit(activeDay, key, e.currentTarget.innerText)} className={`meal-text focus:outline-none ${editMode ? 'border-b border-dashed border-[#c87e18] bg-white bg-opacity-40 px-1' : ''}`}>{displayText}</p>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
@@ -2645,7 +2675,10 @@ const ReturnTransitCard: React.FC<{ data: ReturnTransitData; hotelName: string }
 
 
 const JournalPane: React.FC = () => {
-  const { activeDay, doneActivities, openStory, aiSuggestions, rainMode, toggleTakkyubin } = useStore();
+  const {
+    activeDay, doneActivities, openStory, aiSuggestions, rainMode, toggleTakkyubin,
+    plannedStops, removePlannedStop, nudgePlannedStopTime, movePlannedStop, autoPlotDayPlan, clearDayPlan, selectGuideItem,
+  } = useStore();
   const openTaxiCard = React.useContext(TaxiContext);
   const region = regionMap[activeDay];
   const color = regionColors[region];
@@ -2681,6 +2714,31 @@ const JournalPane: React.FC = () => {
   const metadata = dayMeta[activeDay];
 
   const _acts = activities[activeDay] || [];
+  const dayPlanned = plannedStops[activeDay] || [];
+
+  type MergedEntry =
+    | { kind: 'locked'; act: any; idx: number; startMins: number; lat: number; lng: number; title: string }
+    | { kind: 'planned'; stop: PlannedStop; startMins: number; lat: number; lng: number; title: string };
+
+  const mergedEntries: MergedEntry[] = [
+    ..._acts.map((act: any, idx: number): MergedEntry => ({
+      kind: 'locked',
+      act,
+      idx,
+      startMins: parseTimeLabelToMins(act.time),
+      lat: act.lat,
+      lng: act.lng,
+      title: act.title,
+    })),
+    ...dayPlanned.map((stop): MergedEntry => ({
+      kind: 'planned',
+      stop,
+      startMins: stop.startMins,
+      lat: stop.lat,
+      lng: stop.lng,
+      title: stop.title,
+    })),
+  ].sort((a, b) => a.startMins - b.startMins);
 
   return (
     <div className="journal-pane" style={{ '--rc': color } as React.CSSProperties}>
@@ -2755,32 +2813,73 @@ const JournalPane: React.FC = () => {
           </div>
         )}
 
-        {/* ── SECTION 1: LOCKED-IN SCHEDULE (Times, Tickets & Reservations) ── */}
+        {/* ── SECTION 1: TODAY'S SCHEDULE (Locked-In + Built-In Day Planner) ── */}
         <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', borderBottom: `2px solid ${color}30`, paddingBottom: '6px' }}>
             <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e1208', fontFamily: 'Georgia, serif' }}>
-              🔒 Locked-In Schedule
+              📅 Today&apos;s Schedule
               <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#6a5a48', fontFamily: 'sans-serif', marginLeft: '8px' }}>
-                Times, Tickets &amp; Reservations
+                Locked-In + Added Stops
               </span>
             </h3>
-            <span
-              style={{
-                fontSize: '10.5px',
-                fontWeight: 800,
-                fontFamily: 'sans-serif',
-                padding: '3px 9px',
-                borderRadius: '999px',
-                background: _acts.length === 0 ? '#dcfce7' : `${color}15`,
-                color: _acts.length === 0 ? '#166534' : color,
-                border: `1px solid ${_acts.length === 0 ? '#86efac' : `${color}35`}`,
-              }}
-            >
-              {_acts.length === 0 ? '100% Flexible' : `${_acts.length} locked-in`}
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              {dayPlanned.length > 0 && (
+                <>
+                  <button
+                    onClick={() => autoPlotDayPlan(activeDay)}
+                    style={{
+                      fontSize: '10.5px',
+                      fontWeight: 800,
+                      fontFamily: 'sans-serif',
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      background: '#6d28d9',
+                      color: '#fff',
+                      cursor: 'pointer',
+                    }}
+                    title="Order your added spots geographically around locked anchors and compute realistic times & transit"
+                  >
+                    🧭 Auto-Plot Times &amp; Transit
+                  </button>
+                  <button
+                    onClick={() => clearDayPlan(activeDay)}
+                    style={{
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      fontFamily: 'sans-serif',
+                      padding: '4px 9px',
+                      borderRadius: '999px',
+                      border: '1px solid #d0c8b8',
+                      background: 'rgba(255,255,255,0.85)',
+                      color: '#6a5a48',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ✕ Clear Added
+                  </button>
+                </>
+              )}
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  fontFamily: 'sans-serif',
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  background: _acts.length === 0 && dayPlanned.length === 0 ? '#dcfce7' : `${color}15`,
+                  color: _acts.length === 0 && dayPlanned.length === 0 ? '#166534' : color,
+                  border: `1px solid ${_acts.length === 0 && dayPlanned.length === 0 ? '#86efac' : `${color}35`}`,
+                }}
+              >
+                {_acts.length === 0 && dayPlanned.length === 0
+                  ? '100% Flexible'
+                  : `${_acts.length} locked${dayPlanned.length > 0 ? ` · ${dayPlanned.length} added` : ''}`}
+              </span>
+            </div>
           </div>
 
-          {_acts.length === 0 ? (
+          {mergedEntries.length === 0 ? (
             <div
               style={{
                 padding: '15px 17px',
@@ -2798,17 +2897,20 @@ const JournalPane: React.FC = () => {
                   100% Open Day — No Timed Bookings!
                 </div>
                 <div style={{ fontSize: '12px', color: '#14532d', marginTop: '2px' }}>
-                  Wander at your own pace — pick from today&apos;s neighborhood guide below.
+                  Tap <strong>+ Add to Plan</strong> on any spot below to build your route, times &amp; transit.
                 </div>
               </div>
             </div>
           ) : (
             <>
-              <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '5px', border: '1px solid var(--paper-fold)' }}>
-                <DayScheduleTimeline day={activeDay} color={color} />
-              </div>
+              {_acts.length > 0 && (
+                <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '5px', border: '1px solid var(--paper-fold)' }}>
+                  <DayScheduleTimeline day={activeDay} color={color} />
+                </div>
+              )}
               {(() => {
                 const totalActs = _acts.length;
+                if (totalActs === 0) return null;
                 const doneCount = _acts.filter((_: any, i: number) => doneActivities[`${activeDay}_${i}`]).length;
                 if (doneCount === 0) return null;
                 const pct = (doneCount / totalActs) * 100;
@@ -2828,36 +2930,206 @@ const JournalPane: React.FC = () => {
                 <div className="timeline-container">
                   {hotelAnchors[activeDay] && (() => {
                     const hotel = hotelAnchors[activeDay]!;
-                    const outbound = transits[activeDay]?.[0];
+                    const first = mergedEntries[0];
+                    const firstLeg = first ? estimateTransitLeg(hotel, first) : null;
                     return (
-                      <div style={{ marginBottom: '16px', padding: '10px 14px', background: 'rgba(0,0,0,0.025)', borderRadius: '7px', border: '1px solid var(--paper-fold)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div style={{ marginBottom: '14px', padding: '10px 14px', background: 'rgba(0,0,0,0.025)', borderRadius: '7px', border: '1px solid var(--paper-fold)', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '18px', flexShrink: 0 }}>🏨</span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ flex: 1, minWidth: '140px' }}>
                           <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color, fontFamily: 'var(--font-display)', marginBottom: '2px' }}>Departing from</div>
                           <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{hotel.name}</div>
                         </div>
-                        {outbound && (
-                          <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                            <div style={{ fontSize: '12px', color: 'var(--ink-light)' }}>{outbound.icon} {outbound.mode}</div>
-                            <div style={{ fontSize: '11px', color, fontWeight: 600, marginTop: '2px' }}>{outbound.time}</div>
-                          </div>
+                        {firstLeg && firstLeg.km > 0.08 && (
+                          <a
+                            href={firstLeg.gmapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ textAlign: 'right', flexShrink: 0, textDecoration: 'none', fontFamily: 'sans-serif', fontSize: '11px', fontWeight: 700, color }}
+                          >
+                            {firstLeg.icon} {firstLeg.label} ↗
+                          </a>
                         )}
                       </div>
                     );
                   })()}
-                  {_acts.map((act: any, idx: number) => (
-                    <ActivityItem key={idx} activity={act} index={idx}
-                      transit={idx > 0 ? (transits[activeDay]?.[idx] ?? undefined) : undefined} />
-                  ))}
+                  {mergedEntries.map((entry, mIdx) => {
+                    const prev = mIdx > 0 ? mergedEntries[mIdx - 1] : null;
+                    const useCustomTransit =
+                      prev && prev.kind === 'locked' && entry.kind === 'locked' && Boolean(transits[activeDay]?.[entry.idx]);
+                    const estLeg = prev && !useCustomTransit ? estimateTransitLeg(prev, entry) : null;
+                    const legDivider = estLeg ? (
+                      <div className="transit-divider">
+                        <div className="transit-divider-line" />
+                        <div className="transit-divider-body" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span className="transit-divider-icon">{estLeg.icon}</span>
+                          <span className="transit-divider-mode">{estLeg.label}</span>
+                          <span className="transit-divider-time">({estLeg.km.toFixed(1)} km)</span>
+                          <a
+                            href={estLeg.gmapsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ fontSize: '10px', fontWeight: 800, color: '#6d28d9', textDecoration: 'none', marginLeft: '4px' }}
+                          >
+                            Route ↗
+                          </a>
+                        </div>
+                        <div className="transit-divider-line" />
+                      </div>
+                    ) : null;
+
+                    if (entry.kind === 'locked') {
+                      return (
+                        <React.Fragment key={`locked_${entry.idx}`}>
+                          {legDivider}
+                          <ActivityItem
+                            activity={entry.act}
+                            index={entry.idx}
+                            transit={useCustomTransit ? (transits[activeDay]?.[entry.idx] ?? undefined) : undefined}
+                          />
+                        </React.Fragment>
+                      );
+                    }
+
+                    const s = entry.stop;
+                    const warn = checkOpenWarning(s);
+                    const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=transit`;
+                    const planPos = dayPlanned.findIndex((p) => p.guideId === s.guideId);
+                    return (
+                      <React.Fragment key={`planned_${s.guideId}`}>
+                        {legDivider}
+                        <div
+                          className="timeline-item"
+                          onClick={() => {
+                            selectGuideItem(s.guideId, s.lat, s.lng);
+                            if (window.innerWidth <= 900) {
+                              setTimeout(() => {
+                                document.querySelector('.map-pane-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }, 150);
+                            }
+                          }}
+                          style={{
+                            cursor: 'pointer',
+                            borderLeft: '4px solid #7c3aed',
+                            background: 'rgba(124, 58, 237, 0.055)',
+                            borderRadius: '0 8px 8px 0',
+                            padding: '10px 12px',
+                            marginBottom: '6px',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '4px', fontFamily: 'sans-serif' }}>
+                            <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#5b21b6' }}>
+                              {formatMinsToTime(s.startMins)}
+                            </span>
+                            <span style={{ fontSize: '10px', fontWeight: 700, color: '#6a5a48', background: 'rgba(0,0,0,0.05)', padding: '1.5px 6px', borderRadius: '999px' }}>
+                              ~{s.durationMins}m
+                            </span>
+                            <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', background: '#7c3aed', padding: '1.5px 7px', borderRadius: '999px' }}>
+                              ✨ Planned
+                            </span>
+                            {s.cuisineStyle && (
+                              <span style={{ fontSize: '10px', fontWeight: 800, color: '#8a2018', background: '#fdf0ee', border: '1px solid #e8b8b0', padding: '1.5px 7px', borderRadius: '999px' }}>
+                                🍽️ {s.cuisineStyle}
+                              </span>
+                            )}
+                            {warn && (
+                              <span style={{ fontSize: '10px', fontWeight: 800, color: '#92400e', background: '#fef3c7', border: '1px solid #fcd34d', padding: '1.5px 7px', borderRadius: '999px' }}>
+                                ⚠️ {warn}
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#1e1208', marginBottom: '2px' }}>
+                            {s.pinIcon ? `${s.pinIcon} ` : ''}{s.title}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#5a4a38', fontFamily: 'sans-serif', marginBottom: s.etiquette ? '5px' : '7px' }}>
+                            {s.neighborhood} · 🕒 {s.openHours} · {s.price}
+                          </div>
+                          {s.etiquette && (
+                            <div style={{ fontSize: '10.5px', lineHeight: 1.38, color: '#2b3e5c', background: 'rgba(56,88,168,0.07)', borderLeft: '3px solid #4a628a', borderRadius: '0 6px 6px 0', padding: '4px 7px', marginBottom: '7px', fontFamily: 'sans-serif' }}>
+                              <strong>🙇 Etiquette:</strong> {s.etiquette}
+                            </div>
+                          )}
+                          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', fontFamily: 'sans-serif' }}>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); nudgePlannedStopTime(activeDay, s.guideId, -30); }}
+                              style={{ padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #c4b5fd', background: '#fff', color: '#5b21b6', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              -30m
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); nudgePlannedStopTime(activeDay, s.guideId, 30); }}
+                              style={{ padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #c4b5fd', background: '#fff', color: '#5b21b6', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              +30m
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); movePlannedStop(activeDay, s.guideId, 'up'); }}
+                              disabled={planPos <= 0}
+                              style={{ padding: '2.5px 6px', borderRadius: '5px', border: '1px solid #d0c8b8', background: '#fff', color: '#4a3a2a', fontSize: '10px', fontWeight: 700, cursor: planPos <= 0 ? 'default' : 'pointer', opacity: planPos <= 0 ? 0.4 : 1 }}
+                            >
+                              ↑
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); movePlannedStop(activeDay, s.guideId, 'down'); }}
+                              disabled={planPos >= dayPlanned.length - 1}
+                              style={{ padding: '2.5px 6px', borderRadius: '5px', border: '1px solid #d0c8b8', background: '#fff', color: '#4a3a2a', fontSize: '10px', fontWeight: 700, cursor: planPos >= dayPlanned.length - 1 ? 'default' : 'pointer', opacity: planPos >= dayPlanned.length - 1 ? 0.4 : 1 }}
+                            >
+                              ↓
+                            </button>
+                            <a
+                              href={gmapsUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              style={{ padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #d0c8b8', background: '#faf6ee', color: '#3a2a1a', fontSize: '10px', fontWeight: 700, textDecoration: 'none' }}
+                            >
+                              🧭 Dir ↗
+                            </a>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); openTaxiCard(getTaxiCardInfo(s.title, s.lat, s.lng)); }}
+                              style={{ padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #2a1810', background: '#2a1810', color: '#f8f4ec', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
+                            >
+                              🚕 Taxi
+                            </button>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); removePlannedStop(activeDay, s.guideId); }}
+                              style={{ marginLeft: 'auto', padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #efb6ac', background: '#fff0ed', color: '#b5281c', fontSize: '10px', fontWeight: 800, cursor: 'pointer' }}
+                              title="Remove from Today's Schedule"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      </React.Fragment>
+                    );
+                  })}
                   {aiSuggestions[activeDay]?.map((act, idx) => (
                     <div key={`ai_${idx}`} className="ai-timeline-item" style={{ borderColor: `${color}60` }}>
                       <span className="ai-timeline-badge" style={{ background: color }}>✦ AI</span>
                       <ActivityItem activity={act} index={9000 + idx} />
                     </div>
                   ))}
-                  {returnTransits[activeDay] && hotelAnchors[activeDay] && (
-                    <ReturnTransitCard data={returnTransits[activeDay]} hotelName={hotelAnchors[activeDay]!.name} />
-                  )}
+                  {hotelAnchors[activeDay] && mergedEntries.length > 0 && (() => {
+                    const hotel = hotelAnchors[activeDay]!;
+                    const last = mergedEntries[mergedEntries.length - 1];
+                    const retLeg = estimateTransitLeg(last, hotel);
+                    if (retLeg.km < 0.08) return null;
+                    return (
+                      <div style={{ marginTop: '10px', borderTop: '1px dashed var(--paper-fold)', paddingTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', fontFamily: 'sans-serif', color: '#3a2a1a' }}>
+                          <span>🏨</span>
+                          <span><strong>Return to {hotel.name}</strong> · {retLeg.icon} {retLeg.label} ({retLeg.km.toFixed(1)} km)</span>
+                        </div>
+                        <a
+                          href={retLeg.gmapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ padding: '4px 10px', borderRadius: '999px', border: '1px solid #d0c8b8', background: '#faf6ee', fontSize: '11px', fontWeight: 700, fontFamily: 'sans-serif', color, textDecoration: 'none' }}
+                        >
+                          Return Route ↗
+                        </a>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </>
