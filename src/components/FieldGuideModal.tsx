@@ -58,8 +58,10 @@ export const FieldGuideModal: React.FC = () => {
     togglePlannedStop,
   } = useStore();
 
+  const [rainOnly, setRainOnly] = React.useState(false);
+
   const cityFiltered = FIELD_GUIDE_SPOTS.filter(
-    (s) => fieldGuideCity === 'all' || s.city === fieldGuideCity
+    (s) => (fieldGuideCity === 'all' || s.city === fieldGuideCity) && (!rainOnly || Boolean(s.rainFriendly))
   );
 
   const visibleCategories = FIELD_GUIDE_CATEGORIES.filter((cat) => {
@@ -169,6 +171,12 @@ export const FieldGuideModal: React.FC = () => {
             </button>
           );
         })}
+        <button
+          onClick={() => setRainOnly((v) => !v)}
+          style={{ ...pillBtn(rainOnly, '#0369a1'), marginLeft: 'auto' }}
+        >
+          ☔ Rain-Friendly
+        </button>
       </div>
 
       {/* Grouped Spot Cards */}
@@ -248,6 +256,11 @@ export const FieldGuideModal: React.FC = () => {
                           <span style={{ fontWeight: 700, color: resSt.color, background: resSt.bg, border: `1px solid ${resSt.border}`, padding: '2px 7px', borderRadius: '999px' }}>
                             {spot.resNote}
                           </span>
+                          {spot.rainFriendly && (
+                            <span style={{ fontWeight: 800, color: '#0369a1', background: '#e0f2fe', border: '1px solid #7dd3fc', padding: '2px 7px', borderRadius: '999px' }}>
+                              {spot.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}
+                            </span>
+                          )}
                         </div>
 
                         {spot.maddyNote && (
@@ -312,6 +325,7 @@ export const FieldGuideModal: React.FC = () => {
                             cuisineStyle: spot.cuisineStyle,
                             etiquette: spot.etiquette,
                             maddyNote: spot.maddyNote,
+                            rainFriendly: spot.rainFriendly,
                             desc: spot.desc,
                           };
                           return (

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useStore } from '@/store/ui';
 import { GUIDE_CATEGORIES, GUIDE_CATEGORY_MAP, getDayGuide, type GuideItem } from '@/data/dayGuide';
 import { getPrimaryCityForDay } from '@/data/fieldGuide';
@@ -26,13 +26,19 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
     toggleEtiquette,
     plannedStops,
     togglePlannedStop,
+    rainMode,
   } = useStore();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [walkInOnly, setWalkInOnly] = useState(false);
+  const [rainOnly, setRainOnly] = useState(rainMode);
   const [nearMeActive, setNearMeActive] = useState(false);
   const [userGps, setUserGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsLoading, setGpsLoading] = useState(false);
+
+  useEffect(() => {
+    setRainOnly(rainMode);
+  }, [rainMode]);
 
   const guide = getDayGuide(activeDay);
   const dayPlanned = plannedStops[activeDay] || [];
@@ -63,6 +69,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
   const q = searchQuery.trim().toLowerCase();
   const matchesFilters = (item: GuideItem) => {
     if (walkInOnly && item.resNote !== 'Walk-in') return false;
+    if (rainOnly && !item.rainFriendly) return false;
     if (!q) return true;
     return [item.title, item.neighborhood, item.cuisineStyle || '', item.desc, item.etiquette || '']
       .some((f) => f.toLowerCase().includes(q));
@@ -239,6 +246,11 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
           <span style={{ fontWeight: 700, color: res.color, background: res.bg, border: `1px solid ${res.border}`, padding: '2px 7px', borderRadius: '999px' }}>
             {res.label}
           </span>
+          {item.rainFriendly && (
+            <span style={{ fontWeight: 800, color: '#0369a1', background: '#e0f2fe', border: '1px solid #7dd3fc', padding: '2px 7px', borderRadius: '999px' }}>
+              {item.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}
+            </span>
+          )}
           {item.timingTip && (
             <span style={{ fontWeight: 700, color: '#92400e', background: '#fef3c7', border: '1px solid #fcd34d', padding: '2px 7px', borderRadius: '999px' }}>
               ⏰ {item.timingTip}
@@ -519,6 +531,23 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
           }}
         >
           🚶 Walk-in Only
+        </button>
+        <button
+          onClick={() => setRainOnly((v) => !v)}
+          style={{
+            padding: '5.5px 11px',
+            borderRadius: '999px',
+            border: `1.5px solid ${rainOnly ? '#0369a1' : '#7dd3fc'}`,
+            background: rainOnly ? '#0369a1' : '#e0f2fe',
+            color: rainOnly ? '#fff' : '#0369a1',
+            fontSize: '11px',
+            fontWeight: 700,
+            fontFamily: 'sans-serif',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          ☔ Rain-Friendly
         </button>
         <button
           onClick={handleToggleNearMe}

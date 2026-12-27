@@ -352,6 +352,7 @@ export const LeafletMapPane: React.FC = () => {
           <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:5px">
             <span style="background:${cat.color};color:#fff;font-family:sans-serif;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:10px">${pinIcon} ${escapeHtml(cat.shortLabel)}</span>
             ${item.cuisineStyle ? `<span style="font-family:sans-serif;font-size:9.5px;font-weight:800;color:${item.category === 'restaurants' ? '#8a2018' : '#5b21b6'};background:${item.category === 'restaurants' ? '#fdf0ee' : '#f3eeff'};border:1px solid ${item.category === 'restaurants' ? '#e8b8b0' : '#d5c6f8'};padding:1.5px 6px;border-radius:10px">${escapeHtml(item.cuisineStyle)}</span>` : ''}
+            ${item.rainFriendly ? `<span style="font-family:sans-serif;font-size:9.5px;font-weight:800;color:#0369a1;background:#e0f2fe;border:1px solid #7dd3fc;padding:1.5px 6px;border-radius:10px">${item.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}</span>` : ''}
             ${srcPill}
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(item.title)}</div>
@@ -397,6 +398,7 @@ export const LeafletMapPane: React.FC = () => {
           </div>
           <div style="font-size:13px;font-weight:700;margin-bottom:2px">${escapeHtml(spot.name)}</div>
           ${spot.cuisineStyle ? `<div style="display:inline-block;font-family:sans-serif;font-size:9.5px;font-weight:800;color:#8a2018;background:#fdf0ee;border:1px solid #e8b8b0;border-radius:10px;padding:1.5px 6px;margin-bottom:4px">🍽️ ${escapeHtml(spot.cuisineStyle)}</div>` : ''}
+          ${spot.rainFriendly ? `<div style="display:inline-block;font-family:sans-serif;font-size:9.5px;font-weight:800;color:#0369a1;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:10px;padding:1.5px 6px;margin-bottom:4px;margin-left:3px">${spot.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}</div>` : ''}
           <div style="font-size:10.5px;color:#6a5a48;font-family:sans-serif;margin-bottom:5px">${escapeHtml(spot.neighborhood)} · ${escapeHtml(spot.price)} · ${escapeHtml(spot.resNote)}</div>
           ${spot.maddyNote ? `<div style="font-family:sans-serif;font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;border-radius:5px;padding:3px 6px;margin-bottom:5px">📝 "${escapeHtml(spot.maddyNote)}"</div>` : ''}
           <div style="font-size:11px;color:#3f2e1f;margin-bottom:6px">${escapeHtml(spot.nearInfo)}</div>

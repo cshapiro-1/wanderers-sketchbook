@@ -3031,6 +3031,11 @@ const JournalPane: React.FC = () => {
                                 🍽️ {s.cuisineStyle}
                               </span>
                             )}
+                            {s.rainFriendly && (
+                              <span style={{ fontSize: '10px', fontWeight: 800, color: '#0369a1', background: '#e0f2fe', border: '1px solid #7dd3fc', padding: '1.5px 7px', borderRadius: '999px' }}>
+                                {s.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}
+                              </span>
+                            )}
                             {warn && (
                               <span style={{ fontSize: '10px', fontWeight: 800, color: '#92400e', background: '#fef3c7', border: '1px solid #fcd34d', padding: '1.5px 7px', borderRadius: '999px' }}>
                                 ⚠️ {warn}

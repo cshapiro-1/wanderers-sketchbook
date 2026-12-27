@@ -13,6 +13,7 @@ export interface PlannedStop {
   etiquette?: string;
   timingTip?: string;
   pinIcon?: string;
+  rainFriendly?: 'indoor' | 'covered';
   startMins: number;
   durationMins: number;
 }
@@ -213,6 +214,7 @@ export function buildPlannedStop(
     etiquette: item.etiquette,
     timingTip: item.timingTip,
     pinIcon: item.pinIcon,
+    rainFriendly: item.rainFriendly,
     startMins,
     durationMins,
   };
