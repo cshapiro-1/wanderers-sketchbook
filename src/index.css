@@ -812,8 +812,8 @@ body {
   .ghibli-seed { width: 28px; height: 28px; font-size: 11px; }
   .vine-seg { width: 10px !important; }
 
-  /* ── schedule timeline bar ── */
-  .schedule-timeline-wrap { display: none; }
+  /* ── schedule timeline bar (kept visible on mobile for live busy/slow feedback!) ── */
+  .schedule-timeline-wrap { padding: 10px 11px 8px !important; }
 
   /* ── journal pane ── */
   .journal-pane { padding: 16px 16px 32px; }

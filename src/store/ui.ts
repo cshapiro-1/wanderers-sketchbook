@@ -5,7 +5,7 @@ import type { FieldGuideCategory, FieldGuideCity } from "@/data/fieldGuide";
 import type { GuideCategory, GuideItem } from "@/data/dayGuide";
 import { activities } from "@/data/activities";
 import { hotelAnchors } from "@/constants";
-import { autoPlotStops, buildPlannedStop, type PlannedStop } from "@/utils/dayPlanner";
+import { autoPlotStops, buildPlannedStop, reflowPlannedOrder, type PlannedStop } from "@/utils/dayPlanner";
 
 const EDITS_KEY = "wanderer_edits_v2";
 const RESERVATIONS_KEY = "wanderer_reservations_v2";
@@ -85,7 +85,11 @@ export interface TravelStore {
   togglePlannedStop: (day: number, item: GuideItem) => void;
   removePlannedStop: (day: number, guideId: string) => void;
   nudgePlannedStopTime: (day: number, guideId: string, deltaMins: number) => void;
+  setPlannedStopTime: (day: number, guideId: string, startMins: number) => void;
+  nudgePlannedStopDuration: (day: number, guideId: string, deltaMins: number) => void;
   movePlannedStop: (day: number, guideId: string, dir: "up" | "down") => void;
+  reorderPlannedStops: (day: number, fromGuideId: string, toGuideId: string) => void;
+  reflowDayPlan: (day: number) => void;
   autoPlotDayPlan: (day: number) => void;
   clearDayPlan: (day: number) => void;
   setActiveDay: (day: number) => void;
@@ -182,7 +186,7 @@ export const useStore = create<TravelStore>((set) => ({
     const exists = cur.some((s) => s.guideId === item.id);
     const updated = exists
       ? cur.filter((s) => s.guideId !== item.id)
-      : [...cur, buildPlannedStop(item, cur, activities[day] || [])].sort((a, b) => a.startMins - b.startMins);
+      : [...cur, buildPlannedStop(item, cur, activities[day] || [], hotelAnchors[day] ?? undefined)].sort((a, b) => a.startMins - b.startMins);
     const next = { ...state.plannedStops, [day]: updated };
     if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
     return { plannedStops: next };
@@ -201,17 +205,54 @@ export const useStore = create<TravelStore>((set) => ({
     if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
     return { plannedStops: next };
   }),
+  setPlannedStopTime: (day, guideId, startMins) => set((state) => {
+    const clamped = Math.max(360, Math.min(1380, startMins));
+    const updated = (state.plannedStops[day] || [])
+      .map((s) => s.guideId === guideId ? { ...s, startMins: clamped } : s)
+      .sort((a, b) => a.startMins - b.startMins);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  nudgePlannedStopDuration: (day, guideId, deltaMins) => set((state) => {
+    const updated = (state.plannedStops[day] || [])
+      .map((s) => s.guideId === guideId ? { ...s, durationMins: Math.max(30, Math.min(240, s.durationMins + deltaMins)) } : s);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
   movePlannedStop: (day, guideId, dir) => set((state) => {
     const cur = [...(state.plannedStops[day] || [])].sort((a, b) => a.startMins - b.startMins);
     const idx = cur.findIndex((s) => s.guideId === guideId);
     if (idx < 0) return {};
     const swapIdx = dir === "up" ? idx - 1 : idx + 1;
     if (swapIdx < 0 || swapIdx >= cur.length) return {};
-    const aTime = cur[idx].startMins;
-    const bTime = cur[swapIdx].startMins;
-    cur[idx] = { ...cur[idx], startMins: bTime };
-    cur[swapIdx] = { ...cur[swapIdx], startMins: aTime };
-    const updated = cur.sort((a, b) => a.startMins - b.startMins);
+    const reordered = [...cur];
+    const [moved] = reordered.splice(idx, 1);
+    reordered.splice(swapIdx, 0, moved);
+    const updated = reflowPlannedOrder(reordered, hotelAnchors[day] ?? undefined, activities[day] || []);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  reorderPlannedStops: (day, fromGuideId, toGuideId) => set((state) => {
+    if (fromGuideId === toGuideId) return {};
+    const cur = [...(state.plannedStops[day] || [])].sort((a, b) => a.startMins - b.startMins);
+    const fromIdx = cur.findIndex((s) => s.guideId === fromGuideId);
+    const toIdx = cur.findIndex((s) => s.guideId === toGuideId);
+    if (fromIdx < 0 || toIdx < 0) return {};
+    const reordered = [...cur];
+    const [moved] = reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, moved);
+    const updated = reflowPlannedOrder(reordered, hotelAnchors[day] ?? undefined, activities[day] || []);
+    const next = { ...state.plannedStops, [day]: updated };
+    if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
+    return { plannedStops: next };
+  }),
+  reflowDayPlan: (day) => set((state) => {
+    const cur = [...(state.plannedStops[day] || [])].sort((a, b) => a.startMins - b.startMins);
+    if (cur.length === 0) return {};
+    const updated = reflowPlannedOrder(cur, hotelAnchors[day] ?? undefined, activities[day] || []);
     const next = { ...state.plannedStops, [day]: updated };
     if (typeof window !== "undefined") { try { localStorage.setItem(PLANNED_KEY, JSON.stringify(next)); } catch {} }
     return { plannedStops: next };

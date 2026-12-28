@@ -16,10 +16,15 @@ import { getPrimaryCityForDay } from '@/data/fieldGuide';
 import { getTaxiCardInfo, type JpAddressInfo } from '@/data/jpAddresses';
 import { getResBadge, RES_BADGE_STYLES } from '@/data/reservationsMeta';
 import {
+  analyzeDaySchedule,
   estimateTransitLeg,
+  formatCompactTime,
+  formatDurationCompact,
   formatMinsToTime,
+  getStopAdvisories,
+  parseDurationToMins,
   parseTimeLabelToMins,
-  checkOpenWarning,
+  type NeighborContext,
   type PlannedStop,
 } from '@/utils/dayPlanner';
 
@@ -2383,144 +2388,264 @@ const ReservationsPanel: React.FC = () => {
 };
 
 const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: boolean }> = ({ day, color, compact }) => {
+  const { plannedStops, reflowDayPlan, autoPlotDayPlan } = useStore();
   const acts = activities[day] || [];
-  const hotel = hotelAnchors[day];
+  const dayPlanned = plannedStops[day] || [];
+  const hotel = hotelAnchors[day] ?? undefined;
 
-  type Stop = { title: string; type: string; h: number };
-  const stops: Stop[] = [];
-  if (hotel) stops.push({ title: hotel.name, type: 'hotel', h: 8 });
-  acts.forEach(a => stops.push({ title: a.title, type: a.type, h: parseTimeHours(a.time) }));
-  if (hotel?.loop) stops.push({ title: hotel.name, type: 'hotel', h: 22 });
-  stops.sort((a, b) => a.h - b.h);
+  const analysis = analyzeDaySchedule(acts, dayPlanned, hotel);
+  const { blocks, activityMins, transitMins, totalKm, freeBufferMins, conflictCount, paceLabel, paceColor, paceBg, dayAlerts } = analysis;
 
-  const DAY_START = 7, DAY_END = 23, SPAN = DAY_END - DAY_START;
-  const pct = (h: number) => Math.min(100, Math.max(0, ((h - DAY_START) / SPAN) * 100));
-
-  // Pace metric: based on experience count + time spread, excluding pure transit/hotel
-  const experienceStops = stops.filter(s => s.type !== 'hotel' && s.type !== 'transit');
-  const transitStops    = stops.filter(s => s.type === 'transit');
-  const expCount = experienceStops.length;
-  const expHours = experienceStops.map(s => s.h).sort((a, b) => a - b);
-  const gaps = expHours.slice(0, -1).map((h, i) => expHours[i + 1] - h);
-  const maxGap = gaps.length > 0 ? Math.max(...gaps) : 0;
-  const tightGaps = gaps.filter(g => g <= 1.5).length;
-  const timeSpan = expHours.length > 1 ? expHours[expHours.length - 1] - expHours[0] : 0;
-  const hasMajorTransit = transitStops.some(s => s.title.includes('Shinkansen') || s.title.includes('Haruka') || s.title.includes('Express'));
-  const hasLongBreak = maxGap >= 6;
-  const pace = hasLongBreak
-    ? (expCount >= 5 ? 'active' : 'relaxed')
-    : (expCount >= 5 || (expCount >= 4 && tightGaps >= 2) || timeSpan >= 12)
-    ? 'packed'
-    : (expCount >= 3 || timeSpan >= 9 || (expCount >= 2 && hasMajorTransit))
-    ? 'active'
-    : 'relaxed';
-  const paceLabel = { packed: '⚡ Packed', active: '◈ Active', relaxed: '〜 Leisurely' }[pace];
-  const paceColor = { packed: '#b84428', active: '#c87e18', relaxed: '#4a7848' }[pace];
+  const DAY_START = 7 * 60;
+  const DAY_END = 23 * 60;
+  const SPAN = DAY_END - DAY_START;
+  const pct = (m: number) => Math.min(100, Math.max(0, ((m - DAY_START) / SPAN) * 100));
 
   const axisHours = compact ? [8, 12, 17, 21] : [7, 9, 12, 15, 18, 21, 23];
   const fmtH = (h: number) => h === 12 ? '12pm' : h < 12 ? `${h}am` : `${h - 12}pm`;
 
-  const trackH = compact ? 36 : 52;
-  const dotR = compact ? 7 : 9;
-  const labelOffset = compact ? 16 : 22;
+  const trackH = compact ? 38 : 54;
+  const dotR = compact ? 6 : 7.5;
+  const labelOffset = compact ? 16 : 21;
+
+  const categoryColor: Record<string, string> = {
+    ...TYPE_COLORS,
+    restaurants: '#b83428',
+    cafes_bars: '#6d28d9',
+    museums: '#3858a8',
+    gardens: '#2f6f3e',
+    shopping: '#0f766e',
+    misc: '#a06010',
+  };
 
   return (
     <div style={{ userSelect: 'none' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: compact ? '8px' : '12px' }}>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.65rem', letterSpacing: '2.5px', textTransform: 'uppercase', color, opacity: 0.8 }}>
+      {/* Header + live 4-tier Busy/Slow pace pill */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: compact ? '6px' : '10px' }}>
+        <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.65rem', letterSpacing: '2px', textTransform: 'uppercase', color, opacity: 0.85, fontWeight: 700 }}>
           Day at a Glance
         </span>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: compact ? '0.68rem' : '0.75rem', fontWeight: 700, color: paceColor }}>
+        <span style={{
+          fontFamily: 'sans-serif',
+          fontSize: compact ? '10.5px' : '11.5px',
+          fontWeight: 800,
+          color: paceColor,
+          background: paceBg,
+          border: `1px solid ${paceColor}45`,
+          padding: '2px 9px',
+          borderRadius: '999px',
+          transition: 'all 0.25s ease',
+        }}>
           {paceLabel}
         </span>
       </div>
 
       {/* Timeline track */}
-      <div style={{ position: 'relative', height: `${trackH}px`, marginBottom: '18px' }}>
+      <div style={{ position: 'relative', height: `${trackH}px`, marginBottom: '12px' }}>
         {/* Base track */}
         <div style={{
           position: 'absolute', left: 0, right: 0,
           top: `${trackH / 2 - 2}px`, height: '4px',
           background: 'var(--paper-fold)', borderRadius: '2px',
-        }}/>
+        }} />
 
-        {/* Gap fills — darker = tighter schedule */}
-        {stops.slice(0, -1).map((s, i) => {
-          const x1 = pct(s.h), x2 = pct(stops[i + 1].h);
-          const gap = stops[i + 1].h - s.h;
-          const opacity = gap <= 1.5 ? 0.55 : gap <= 3 ? 0.28 : 0.1;
+        {/* Transit bars (amber = travel time, red = collision) */}
+        {blocks.map((b) => {
+          if (!b.transitFromPrev || b.transitStartMins === undefined) return null;
+          const tStart = b.transitStartMins;
+          const tEnd = tStart + b.transitFromPrev.mins;
+          const left = pct(tStart);
+          const width = Math.max(1.2, pct(tEnd) - left);
+          const isConflict = (b.transitConflictMins || 0) > 0;
           return (
-            <div key={i} style={{
-              position: 'absolute',
-              left: `${x1}%`, width: `${Math.max(0, x2 - x1)}%`,
-              top: `${trackH / 2 - 4}px`, height: '8px',
-              background: color, opacity, borderRadius: '2px',
-              transition: 'opacity 0.3s',
-            }}/>
+            <div
+              key={`tr_${b.id}`}
+              title={`${b.transitFromPrev.icon} ${b.transitFromPrev.label} (${b.transitFromPrev.km.toFixed(1)} km)`}
+              style={{
+                position: 'absolute',
+                left: `${left}%`,
+                width: `${width}%`,
+                top: `${trackH / 2 - 3}px`,
+                height: '6px',
+                borderRadius: '2px',
+                background: isConflict
+                  ? 'repeating-linear-gradient(45deg, #dc2626, #dc2626 3px, #fecaca 3px, #fecaca 6px)'
+                  : 'repeating-linear-gradient(90deg, #b45309 0px, #b45309 4px, transparent 4px, transparent 7px)',
+                opacity: isConflict ? 0.95 : 0.72,
+              }}
+            />
           );
         })}
 
-        {/* Activity markers */}
-        {stops.map((s, i) => {
-          const x = pct(s.h);
-          const tc = TYPE_COLORS[s.type] || color;
-          const above = i % 2 === 0;
-          const shortTitle = s.title.split(/[\s,·]/)[0];
+        {/* Activity duration bars */}
+        {blocks.map((b) => {
+          const left = pct(b.startMins);
+          const width = Math.max(1.6, pct(b.startMins + b.durationMins) - left);
+          const barColor = b.kind === 'planned' ? '#7c3aed' : (categoryColor[b.type] || color);
           return (
-            <div key={i} style={{ position: 'absolute', left: `${x}%`, transform: 'translateX(-50%)' }}>
-              {/* Dot */}
-              <div style={{
-                width: `${dotR * 2}px`, height: `${dotR * 2}px`,
-                borderRadius: '50%', background: tc,
-                border: '2.5px solid var(--paper)',
+            <div
+              key={`bar_${b.id}`}
+              title={`${b.title} (${formatCompactTime(b.startMins)} · ~${formatDurationCompact(b.durationMins)})`}
+              style={{
                 position: 'absolute',
-                top: `${trackH / 2 - dotR}px`,
-                left: `-${dotR}px`,
-                boxShadow: '0 1px 5px rgba(0,0,0,0.22)',
-              }}/>
-              {/* Label */}
-              {!compact && (
+                left: `${left}%`,
+                width: `${width}%`,
+                top: `${trackH / 2 - 6}px`,
+                height: '12px',
+                borderRadius: '999px',
+                background: barColor,
+                opacity: 0.34,
+                transition: 'all 0.22s ease',
+              }}
+            />
+          );
+        })}
+
+        {/* Activity dots + short labels */}
+        {blocks.map((b, i) => {
+          const x = pct(b.startMins);
+          const tc = b.kind === 'planned' ? '#6d28d9' : (categoryColor[b.type] || color);
+          const above = i % 2 === 0;
+          const shortTitle = b.title.split(/[\s,·—(]/)[0];
+          const showLabel = !compact && blocks.length <= 9;
+          return (
+            <div key={`dot_${b.id}`} style={{ position: 'absolute', left: `${x}%`, transform: 'translateX(-50%)' }}>
+              <div
+                title={`${b.title} · ${formatCompactTime(b.startMins)} (~${formatDurationCompact(b.durationMins)})`}
+                style={{
+                  width: `${dotR * 2}px`, height: `${dotR * 2}px`,
+                  borderRadius: '50%', background: tc,
+                  border: b.kind === 'planned' ? '2px solid #f59e0b' : '2px solid var(--paper)',
+                  position: 'absolute',
+                  top: `${trackH / 2 - dotR}px`,
+                  left: `-${dotR}px`,
+                  boxShadow: '0 1px 4px rgba(0,0,0,0.22)',
+                  transition: 'all 0.22s ease',
+                }}
+              />
+              {showLabel && (
                 <div style={{
                   position: 'absolute',
-                  top: above ? `${trackH / 2 - dotR - labelOffset}px` : `${trackH / 2 + dotR + 4}px`,
+                  top: above ? `${trackH / 2 - dotR - labelOffset + 2}px` : `${trackH / 2 + dotR + 3}px`,
                   left: '-28px', width: '56px',
                   textAlign: 'center',
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '0.6rem', fontWeight: 600,
-                  color: tc, lineHeight: 1.2,
+                  fontFamily: 'sans-serif',
+                  fontSize: '9.5px', fontWeight: 700,
+                  color: tc, lineHeight: 1.15,
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
                   {shortTitle}
                 </div>
               )}
-              {/* Tick */}
-              <div style={{
-                position: 'absolute',
-                left: '-1px', width: '2px',
-                top: above
-                  ? `${trackH / 2 - dotR - 4}px`
-                  : `${trackH / 2 + dotR}px`,
-                height: '4px',
-                background: tc, opacity: 0.5,
-              }}/>
             </div>
           );
         })}
       </div>
 
       {/* Hour axis */}
-      <div style={{ position: 'relative', height: '14px' }}>
+      <div style={{ position: 'relative', height: '13px', marginBottom: compact ? '0px' : '8px' }}>
         {axisHours.map(h => (
           <span key={h} style={{
             position: 'absolute',
-            left: `${pct(h)}%`, transform: 'translateX(-50%)',
-            fontFamily: 'var(--font-mono)', fontSize: '0.58rem',
-            color: 'var(--ink-light)', opacity: 0.6,
+            left: `${pct(h * 60)}%`, transform: 'translateX(-50%)',
+            fontFamily: 'var(--font-mono)', fontSize: '0.56rem',
+            color: 'var(--ink-light)', opacity: 0.65,
           }}>
             {fmtH(h)}
           </span>
         ))}
       </div>
+
+      {/* Live Time & Transit Budget Strip */}
+      {!compact && blocks.length > 0 && (
+        <div style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '6px 10px',
+          paddingTop: '7px',
+          borderTop: '1px dashed var(--paper-fold)',
+          fontFamily: 'sans-serif',
+          fontSize: '10.5px',
+          color: '#4a3828',
+        }}>
+          <span><strong>⏱ {formatDurationCompact(activityMins)}</strong> activities</span>
+          <span><strong>🚇 {formatDurationCompact(transitMins)}</strong> transit ({totalKm.toFixed(1)} km)</span>
+          <span><strong>🌤 {formatDurationCompact(freeBufferMins)}</strong> open buffer</span>
+          {conflictCount > 0 && (
+            <span style={{ fontWeight: 800, color: '#b5281c', background: '#ffecea', border: '1px solid #f5b5ad', padding: '1px 7px', borderRadius: '999px' }}>
+              ⚠️ {conflictCount} conflict{conflictCount > 1 ? 's' : ''}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Day-level Alerts & One-Tap Actions */}
+      {!compact && dayAlerts.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginTop: '7px', fontFamily: 'sans-serif' }}>
+          {dayAlerts.map((al, i) => {
+            const isErr = al.severity === 'error';
+            return (
+              <div
+                key={i}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px',
+                  flexWrap: 'wrap',
+                  padding: '5px 8px',
+                  borderRadius: '6px',
+                  fontSize: '10.5px',
+                  fontWeight: 600,
+                  lineHeight: 1.35,
+                  background: isErr ? '#fff0ed' : '#fff8e1',
+                  color: isErr ? '#991b1b' : '#92400e',
+                  borderLeft: `3px solid ${isErr ? '#dc2626' : '#d97706'}`,
+                }}
+              >
+                <span>{isErr ? '⚠️ ' : '💡 '}{al.message}</span>
+                {al.action === 'reflow' && dayPlanned.length > 0 && (
+                  <button
+                    onClick={() => reflowDayPlan(day)}
+                    style={{
+                      padding: '2.5px 8px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      background: '#dc2626',
+                      color: '#fff',
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ⇄ Re-flow Times
+                  </button>
+                )}
+                {al.action === 'optimize' && dayPlanned.length >= 2 && (
+                  <button
+                    onClick={() => autoPlotDayPlan(day)}
+                    style={{
+                      padding: '2.5px 8px',
+                      borderRadius: '999px',
+                      border: 'none',
+                      background: '#6d28d9',
+                      color: '#fff',
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    🧭 Optimize Route
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };
@@ -2682,7 +2807,8 @@ const ReturnTransitCard: React.FC<{ data: ReturnTransitData; hotelName: string }
 const JournalPane: React.FC = () => {
   const {
     activeDay, doneActivities, openStory, aiSuggestions, rainMode, toggleTakkyubin,
-    plannedStops, removePlannedStop, nudgePlannedStopTime, movePlannedStop, autoPlotDayPlan, clearDayPlan, selectGuideItem,
+    plannedStops, removePlannedStop, nudgePlannedStopTime, setPlannedStopTime, nudgePlannedStopDuration,
+    movePlannedStop, reorderPlannedStops, reflowDayPlan, autoPlotDayPlan, clearDayPlan, selectGuideItem,
   } = useStore();
   const openTaxiCard = React.useContext(TaxiContext);
   const region = regionMap[activeDay];
@@ -2691,6 +2817,8 @@ const JournalPane: React.FC = () => {
 
   const [animClass, setAnimClass] = React.useState('');
   const [scrollPct, setScrollPct] = React.useState(0);
+  const [draggedGuideId, setDraggedGuideId] = React.useState<string | null>(null);
+  const [dragOverGuideId, setDragOverGuideId] = React.useState<string | null>(null);
   const prevDayRef = React.useRef(activeDay);
 
   React.useEffect(() => {
@@ -2831,6 +2959,23 @@ const JournalPane: React.FC = () => {
               {dayPlanned.length > 0 && (
                 <>
                   <button
+                    onClick={() => reflowDayPlan(activeDay)}
+                    style={{
+                      fontSize: '10.5px',
+                      fontWeight: 800,
+                      fontFamily: 'sans-serif',
+                      padding: '4px 10px',
+                      borderRadius: '999px',
+                      border: '1px solid #c4b5fd',
+                      background: '#f5f3ff',
+                      color: '#5b21b6',
+                      cursor: 'pointer',
+                    }}
+                    title="Keep your exact chosen order and recalculate times around travel & open hours"
+                  >
+                    ⇄ Re-flow Times
+                  </button>
+                  <button
                     onClick={() => autoPlotDayPlan(activeDay)}
                     style={{
                       fontSize: '10.5px',
@@ -2843,9 +2988,9 @@ const JournalPane: React.FC = () => {
                       color: '#fff',
                       cursor: 'pointer',
                     }}
-                    title="Order your added spots geographically around locked anchors and compute realistic times & transit"
+                    title="Reorder your added spots geographically around locked anchors to minimize transit"
                   >
-                    🧭 Auto-Plot Times &amp; Transit
+                    🧭 Optimize Route
                   </button>
                   <button
                     onClick={() => clearDayPlan(activeDay)}
@@ -2908,9 +3053,14 @@ const JournalPane: React.FC = () => {
             </div>
           ) : (
             <>
-              {_acts.length > 0 && (
-                <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '5px', border: '1px solid var(--paper-fold)' }}>
+              {mergedEntries.length > 0 && (
+                <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '8px', border: '1px solid var(--paper-fold)' }}>
                   <DayScheduleTimeline day={activeDay} color={color} />
+                </div>
+              )}
+              {dayPlanned.length >= 2 && (
+                <div style={{ fontSize: '11px', color: '#5b21b6', background: '#f5f3ff', border: '1px dashed #c4b5fd', borderRadius: '7px', padding: '5px 10px', fontFamily: 'sans-serif' }}>
+                  <strong>Rearrange:</strong> Drag <strong>⠿</strong> or tap <strong>↑ ↓</strong> — arrival times, transit &amp; day pace update automatically.
                 </div>
               )}
               {(() => {
@@ -2959,16 +3109,38 @@ const JournalPane: React.FC = () => {
                   })()}
                   {mergedEntries.map((entry, mIdx) => {
                     const prev = mIdx > 0 ? mergedEntries[mIdx - 1] : null;
+                    const next = mIdx < mergedEntries.length - 1 ? mergedEntries[mIdx + 1] : null;
+                    const prevEndMins = prev
+                      ? prev.startMins + (prev.kind === 'planned' ? prev.stop.durationMins : parseDurationToMins(prev.act.duration))
+                      : 0;
+                    const prevCtx: NeighborContext | null = prev
+                      ? { title: prev.title, startMins: prev.startMins, endMins: prevEndMins, lat: prev.lat, lng: prev.lng }
+                      : null;
+                    const nextCtx: NeighborContext | null = next
+                      ? {
+                          title: next.title,
+                          startMins: next.startMins,
+                          endMins: next.startMins + (next.kind === 'planned' ? next.stop.durationMins : parseDurationToMins(next.act.duration)),
+                          lat: next.lat,
+                          lng: next.lng,
+                        }
+                      : null;
                     const useCustomTransit =
                       prev && prev.kind === 'locked' && entry.kind === 'locked' && Boolean(transits[activeDay]?.[entry.idx]);
                     const estLeg = prev && !useCustomTransit ? estimateTransitLeg(prev, entry) : null;
+                    const lateByMins = estLeg && prev ? Math.max(0, prevEndMins + estLeg.mins - entry.startMins) : 0;
                     const legDivider = estLeg ? (
                       <div className="transit-divider">
-                        <div className="transit-divider-line" />
+                        <div className="transit-divider-line" style={lateByMins > 0 ? { background: '#dc2626' } : undefined} />
                         <div className="transit-divider-body" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                           <span className="transit-divider-icon">{estLeg.icon}</span>
                           <span className="transit-divider-mode">{estLeg.label}</span>
                           <span className="transit-divider-time">({estLeg.km.toFixed(1)} km)</span>
+                          {lateByMins > 0 && (
+                            <span style={{ fontSize: '10px', fontWeight: 800, color: '#b91c1c', background: '#fee2e2', border: '1px solid #fca5a5', padding: '1px 6px', borderRadius: '999px' }}>
+                              ⚠️ Tight! Arrives {lateByMins}m late
+                            </span>
+                          )}
                           <a
                             href={estLeg.gmapsUrl}
                             target="_blank"
@@ -2978,7 +3150,7 @@ const JournalPane: React.FC = () => {
                             Route ↗
                           </a>
                         </div>
-                        <div className="transit-divider-line" />
+                        <div className="transit-divider-line" style={lateByMins > 0 ? { background: '#dc2626' } : undefined} />
                       </div>
                     ) : null;
 
@@ -2996,14 +3168,45 @@ const JournalPane: React.FC = () => {
                     }
 
                     const s = entry.stop;
-                    const warn = checkOpenWarning(s);
+                    const advisories = getStopAdvisories(s, prevCtx, nextCtx);
                     const gmapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=transit`;
                     const planPos = dayPlanned.findIndex((p) => p.guideId === s.guideId);
+                    const isDragging = draggedGuideId === s.guideId;
+                    const isDropTarget = dragOverGuideId === s.guideId && draggedGuideId !== null && draggedGuideId !== s.guideId;
                     return (
                       <React.Fragment key={`planned_${s.guideId}`}>
                         {legDivider}
                         <div
                           className="timeline-item"
+                          data-planned-id={s.guideId}
+                          draggable
+                          onDragStart={(e) => {
+                            setDraggedGuideId(s.guideId);
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', s.guideId);
+                          }}
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            if (draggedGuideId && draggedGuideId !== s.guideId) {
+                              setDragOverGuideId(s.guideId);
+                            }
+                          }}
+                          onDragLeave={() => {
+                            if (dragOverGuideId === s.guideId) setDragOverGuideId(null);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const srcId = draggedGuideId || e.dataTransfer.getData('text/plain');
+                            if (srcId && srcId !== s.guideId) {
+                              reorderPlannedStops(activeDay, srcId, s.guideId);
+                            }
+                            setDraggedGuideId(null);
+                            setDragOverGuideId(null);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedGuideId(null);
+                            setDragOverGuideId(null);
+                          }}
                           onClick={() => {
                             selectGuideItem(s.guideId, s.lat, s.lng);
                             if (window.innerWidth <= 900) {
@@ -3014,19 +3217,60 @@ const JournalPane: React.FC = () => {
                           }}
                           style={{
                             cursor: 'pointer',
-                            borderLeft: '4px solid #7c3aed',
-                            background: 'rgba(124, 58, 237, 0.055)',
+                            borderLeft: isDropTarget ? '4px solid #6d28d9' : '4px solid #7c3aed',
+                            borderTop: isDropTarget ? '2.5px solid #7c3aed' : '1px solid transparent',
+                            background: isDropTarget ? 'rgba(124, 58, 237, 0.14)' : 'rgba(124, 58, 237, 0.055)',
                             borderRadius: '0 8px 8px 0',
                             padding: '10px 12px',
                             marginBottom: '6px',
+                            opacity: isDragging ? 0.5 : 1,
+                            transition: 'background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '4px', fontFamily: 'sans-serif' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginBottom: '4px', fontFamily: 'sans-serif', width: '100%' }}>
+                            <button
+                              type="button"
+                              title="Drag to reorder"
+                              onClick={(e) => e.stopPropagation()}
+                              onTouchStart={(e) => {
+                                e.stopPropagation();
+                                setDraggedGuideId(s.guideId);
+                              }}
+                              onTouchMove={(e) => {
+                                if (!draggedGuideId) return;
+                                const t = e.touches[0];
+                                const el = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-planned-id]') as HTMLElement | null;
+                                const targetId = el?.getAttribute('data-planned-id') || null;
+                                setDragOverGuideId(targetId && targetId !== draggedGuideId ? targetId : null);
+                              }}
+                              onTouchEnd={(e) => {
+                                e.stopPropagation();
+                                if (draggedGuideId && dragOverGuideId && draggedGuideId !== dragOverGuideId) {
+                                  reorderPlannedStops(activeDay, draggedGuideId, dragOverGuideId);
+                                }
+                                setDraggedGuideId(null);
+                                setDragOverGuideId(null);
+                              }}
+                              style={{
+                                touchAction: 'none',
+                                cursor: 'grab',
+                                background: 'rgba(124, 58, 237, 0.12)',
+                                border: '1px solid #c4b5fd',
+                                color: '#5b21b6',
+                                borderRadius: '5px',
+                                padding: '0 5px',
+                                fontSize: '13px',
+                                lineHeight: '18px',
+                                fontWeight: 700,
+                              }}
+                            >
+                              ⠿
+                            </button>
                             <span style={{ fontSize: '11.5px', fontWeight: 800, color: '#5b21b6' }}>
                               {formatMinsToTime(s.startMins)}
                             </span>
                             <span style={{ fontSize: '10px', fontWeight: 700, color: '#6a5a48', background: 'rgba(0,0,0,0.05)', padding: '1.5px 6px', borderRadius: '999px' }}>
-                              ~{s.durationMins}m
+                              → {formatCompactTime(s.startMins + s.durationMins)} ({formatDurationCompact(s.durationMins)})
                             </span>
                             <span style={{ fontSize: '10px', fontWeight: 800, color: '#fff', background: '#7c3aed', padding: '1.5px 7px', borderRadius: '999px' }}>
                               ✨ Planned
@@ -3041,24 +3285,74 @@ const JournalPane: React.FC = () => {
                                 {s.rainFriendly === 'covered' ? '☔ Covered' : '☔ Rain-Friendly'}
                               </span>
                             )}
-                            {warn && (
-                              <span style={{ fontSize: '10px', fontWeight: 800, color: '#92400e', background: '#fef3c7', border: '1px solid #fcd34d', padding: '1.5px 7px', borderRadius: '999px' }}>
-                                ⚠️ {warn}
-                              </span>
-                            )}
                           </div>
-                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#1e1208', marginBottom: '2px' }}>
+                          <div style={{ fontSize: '14px', fontWeight: 800, color: '#1e1208', marginBottom: '2px', width: '100%' }}>
                             {s.pinIcon ? `${s.pinIcon} ` : ''}{s.title}
                           </div>
-                          <div style={{ fontSize: '11px', color: '#5a4a38', fontFamily: 'sans-serif', marginBottom: s.etiquette ? '5px' : '7px' }}>
+                          <div style={{ fontSize: '11px', color: '#5a4a38', fontFamily: 'sans-serif', marginBottom: advisories.length > 0 || s.etiquette ? '6px' : '7px', width: '100%' }}>
                             {s.neighborhood} · 🕒 {s.openHours} · {s.price}
                           </div>
+                          {advisories.length > 0 && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginBottom: '6px', width: '100%', fontFamily: 'sans-serif' }}>
+                              {advisories.map((adv, aIdx) => {
+                                const palette =
+                                  adv.severity === 'error'
+                                    ? { bg: '#fff0ed', color: '#991b1b', border: '#dc2626', btnBg: '#dc2626' }
+                                    : adv.severity === 'warn'
+                                    ? { bg: '#fff8e1', color: '#92400e', border: '#d97706', btnBg: '#b45309' }
+                                    : { bg: '#eef6ff', color: '#1e3a8a', border: '#3b82f6', btnBg: '#2563eb' };
+                                return (
+                                  <div
+                                    key={aIdx}
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'space-between',
+                                      gap: '8px',
+                                      flexWrap: 'wrap',
+                                      fontSize: '10.5px',
+                                      fontWeight: 600,
+                                      lineHeight: 1.35,
+                                      color: palette.color,
+                                      background: palette.bg,
+                                      borderLeft: `3px solid ${palette.border}`,
+                                      borderRadius: '0 6px 6px 0',
+                                      padding: '4px 7px',
+                                    }}
+                                  >
+                                    <span style={{ flex: 1, minWidth: '150px' }}>{adv.icon} {adv.message}</span>
+                                    {adv.fixMins !== undefined && adv.fixLabel && (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setPlannedStopTime(activeDay, s.guideId, adv.fixMins!);
+                                        }}
+                                        style={{
+                                          padding: '2px 8px',
+                                          borderRadius: '999px',
+                                          border: 'none',
+                                          background: palette.btnBg,
+                                          color: '#fff',
+                                          fontSize: '9.5px',
+                                          fontWeight: 800,
+                                          cursor: 'pointer',
+                                          whiteSpace: 'nowrap',
+                                        }}
+                                      >
+                                        {adv.fixLabel}
+                                      </button>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
                           {s.etiquette && (
-                            <div style={{ fontSize: '10.5px', lineHeight: 1.38, color: '#2b3e5c', background: 'rgba(56,88,168,0.07)', borderLeft: '3px solid #4a628a', borderRadius: '0 6px 6px 0', padding: '4px 7px', marginBottom: '7px', fontFamily: 'sans-serif' }}>
+                            <div style={{ fontSize: '10.5px', lineHeight: 1.38, color: '#2b3e5c', background: 'rgba(56,88,168,0.07)', borderLeft: '3px solid #4a628a', borderRadius: '0 6px 6px 0', padding: '4px 7px', marginBottom: '7px', fontFamily: 'sans-serif', width: '100%' }}>
                               <strong>🙇 Etiquette:</strong> {s.etiquette}
                             </div>
                           )}
-                          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', fontFamily: 'sans-serif' }}>
+                          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center', fontFamily: 'sans-serif', width: '100%' }}>
                             <button
                               onClick={(e) => { e.stopPropagation(); nudgePlannedStopTime(activeDay, s.guideId, -30); }}
                               style={{ padding: '2.5px 7px', borderRadius: '5px', border: '1px solid #c4b5fd', background: '#fff', color: '#5b21b6', fontSize: '10px', fontWeight: 700, cursor: 'pointer' }}
@@ -3071,9 +3365,29 @@ const JournalPane: React.FC = () => {
                             >
                               +30m
                             </button>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid #d8cbb8', borderRadius: '5px', overflow: 'hidden', background: '#fff' }}>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); nudgePlannedStopDuration(activeDay, s.guideId, -15); }}
+                                style={{ padding: '2.5px 5px', border: 'none', background: 'transparent', color: '#5a4a38', fontSize: '10px', fontWeight: 800, cursor: 'pointer' }}
+                                title="Shorter visit (-15 min)"
+                              >
+                                −
+                              </button>
+                              <span style={{ fontSize: '9.5px', fontWeight: 700, color: '#4a3828', padding: '0 4px' }}>
+                                {formatDurationCompact(s.durationMins)}
+                              </span>
+                              <button
+                                onClick={(e) => { e.stopPropagation(); nudgePlannedStopDuration(activeDay, s.guideId, 15); }}
+                                style={{ padding: '2.5px 5px', border: 'none', background: 'transparent', color: '#5a4a38', fontSize: '10px', fontWeight: 800, cursor: 'pointer' }}
+                                title="Longer visit (+15 min)"
+                              >
+                                +
+                              </button>
+                            </span>
                             <button
                               onClick={(e) => { e.stopPropagation(); movePlannedStop(activeDay, s.guideId, 'up'); }}
                               disabled={planPos <= 0}
+                              title="Move earlier & re-flow transit"
                               style={{ padding: '2.5px 6px', borderRadius: '5px', border: '1px solid #d0c8b8', background: '#fff', color: '#4a3a2a', fontSize: '10px', fontWeight: 700, cursor: planPos <= 0 ? 'default' : 'pointer', opacity: planPos <= 0 ? 0.4 : 1 }}
                             >
                               ↑
@@ -3081,6 +3395,7 @@ const JournalPane: React.FC = () => {
                             <button
                               onClick={(e) => { e.stopPropagation(); movePlannedStop(activeDay, s.guideId, 'down'); }}
                               disabled={planPos >= dayPlanned.length - 1}
+                              title="Move later & re-flow transit"
                               style={{ padding: '2.5px 6px', borderRadius: '5px', border: '1px solid #d0c8b8', background: '#fff', color: '#4a3a2a', fontSize: '10px', fontWeight: 700, cursor: planPos >= dayPlanned.length - 1 ? 'default' : 'pointer', opacity: planPos >= dayPlanned.length - 1 ? 0.4 : 1 }}
                             >
                               ↓
