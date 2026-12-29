@@ -584,6 +584,78 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Star Bar Ginza (B1F)',
     station: '銀座一丁目駅 (Ginza-Itchome Sta.)',
   },
+  'Kobe Shushinkan (Nada Sake Brewery — Fukuju)': {
+    jpName: '神戸酒心館（福寿・灘の酒蔵）',
+    jpAddress: '〒658-0044 兵庫県神戸市東灘区御影塚町1-8-17',
+    enName: 'Kobe Shushinkan (Fukuju Sake Brewery)',
+    station: '石屋川駅 (Ishiyagawa Sta.)',
+  },
+  'Uji Matcha Stone-Milling Workshop (Fukujuen Cha Kobo / Nakamura Tokichi)': {
+    jpName: '福寿園 宇治茶工房 ／ 中村藤吉 本店',
+    jpAddress: '〒611-0021 京都府宇治市宇治山田10',
+    enName: 'Fukujuen Uji Cha Kobo (Matcha Workshop)',
+    station: '宇治駅 (Uji Sta.)',
+  },
+  'Sawai Shoyu Honten (1879 Cedar-Barrel Soy Sauce Brewery)': {
+    jpName: '澤井醤油 本店（木桶仕込み醤油）',
+    jpAddress: '〒602-8026 京都府京都市上京区中長者町通新町西入仲之町292',
+    enName: 'Sawai Shoyu Honten (1879 Soy Sauce)',
+    station: '丸太町駅 (Marutamachi Sta.)',
+  },
+  'Honda Miso Honten (1830 Imperial Saikyo White Miso)': {
+    jpName: '本田味噌 本店（西京白味噌）',
+    jpAddress: '〒602-0912 京都府京都市上京区室町通一条上ル小島町558',
+    enName: 'Honda Miso Honten (1830 White Miso)',
+    station: '今出川駅 / 丸太町駅 (Imadegawa / Marutamachi)',
+  },
+  'Sake Bar Yoramu (Rare Craft Sake Counter)': {
+    jpName: '日本酒バー ヨラム（Sake Bar Yoramu）',
+    jpAddress: '〒604-0852 京都府京都市中京区東洞院通二条上ル壺屋町536',
+    enName: 'Sake Bar Yoramu',
+    station: '丸太町駅 5番出口 (Marutamachi Sta.)',
+  },
+  'Ninben Nihonbashi Dashi Bar (Est. 1699 Bonito Flakes & Umami)': {
+    jpName: 'にんべん 日本橋本店・日本橋だし場（コレド室町1）',
+    jpAddress: '〒103-0022 東京都中央区日本橋室町2-2-1 COREDO室町1 1F',
+    enName: 'Ninben Nihonbashi Dashi Bar',
+    station: '三越前駅 (Mitsukoshimae Sta.)',
+  },
+  'Japan Sake & Shochu Information Center (Guided Flights)': {
+    jpName: '日本の酒情報館（虎ノ門・日本酒造組合中央会）',
+    jpAddress: '〒105-0003 東京都港区西新橋1-6-15 日本酒造虎ノ門ビル1F',
+    enName: 'Japan Sake & Shochu Information Center',
+    station: '虎ノ門駅 9番出口 (Toranomon Sta.)',
+  },
+  'The SG Club (World-Class Shochu & Craft Cocktails)': {
+    jpName: 'The SG Club（エスジークラブ 渋谷）',
+    jpAddress: '〒150-0041 東京都渋谷区神南1-7-8',
+    enName: 'The SG Club Shibuya',
+    station: '渋谷駅 (Shibuya Sta.)',
+  },
+  'EUREKA! by Marie Chiba (Modern Sake Pairing Bar)': {
+    jpName: 'EUREKA!（エウレカ 西麻布・千葉麻里絵）',
+    jpAddress: '〒106-0031 東京都港区西麻布4-11-28 麻布エンパイアマンション2F',
+    enName: 'EUREKA! Sake Bar Nishiazabu',
+    station: '広尾駅 / 六本木駅 (Hiroo / Roppongi)',
+  },
+  'Hakko Department (47-Prefecture Soy Sauce, Miso & Fermentation Bar)': {
+    jpName: '発酵デパートメント（下北沢 BONUS TRACK）',
+    jpAddress: '〒155-0033 東京都世田谷区代田2-36-15 BONUS TRACK',
+    enName: 'Hakko Department Shimokitazawa',
+    station: '下北沢駅 / 世田谷代田駅 (Shimokitazawa Sta.)',
+  },
+  'Tokyo Shōchū & Umeshu Bar Kyū (Ginza Craft Shochu)': {
+    jpName: '東京 焼酎＆梅酒 Bar 九（銀座）',
+    jpAddress: '〒104-0061 東京都中央区銀座6-7-18',
+    enName: 'Tokyo Shochu & Umeshu Bar Kyu (Ginza)',
+    station: '銀座駅 B5出口 (Ginza Sta.)',
+  },
+  'Hasegawa Saketen (Tokyo Station Gransta Sake & Shochu Bar)': {
+    jpName: 'はせがわ酒店 グランスタ東京店（東京駅改札内 B1F）',
+    jpAddress: '〒100-0005 東京都千代田区丸の内1-9-1 JR東京駅構内 B1F グランスタ',
+    enName: 'Hasegawa Saketen (Gransta Tokyo Sta. B1)',
+    station: '東京駅 改札内 B1F (Inside JR Tokyo Sta.)',
+  },
 };
 
 export function getTaxiCardInfo(title: string, lat?: number, lng?: number): JpAddressInfo {

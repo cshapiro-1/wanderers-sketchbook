@@ -64,6 +64,13 @@ export function getGlanceLabel(item: { title: string; type: string; cuisineStyle
   const hay = `${item.title} ${item.cuisineStyle || ''}`.toLowerCase();
   const rules: Array<[RegExp, string, string]> = [
     // Iconic experiences & anchors
+    [/shochu|shōchū|umeshu|sg club/, 'Shochu', '🥃'],
+    [/sake|shushinkan|yoramu|eureka|hasegawa/, 'Sake', '🍶'],
+    [/matcha|ippodo|fukujuen|tokichi/, 'Matcha', '🍵'],
+    [/shoyu|soy sauce/, 'Soy Sauce', '🫙'],
+    [/miso/, 'Miso', '🥣'],
+    [/dashi|ninben/, 'Dashi', '🥣'],
+    [/hakko|ferment/, 'Ferments', '🫙'],
     [/sumo|arashio/, 'Sumo', '🤼'],
     [/baseball|swallows|jingu stadium|giants/, 'Baseball', '⚾'],
     [/golf|naruo|rokko/, 'Golf', '⛳'],
