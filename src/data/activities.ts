@@ -17,13 +17,9 @@ export const activities: Record<number, Activity[]> = {
     { lat:34.8856, lng:135.6648, title:"Suntory Yamazaki Distillery",      time:"10:00 AM",   type:"museum",     desc:"En route from Osaka to Kyoto on the JR Kyoto Line — Japan's birthplace of whisky (est. 1923). VIP tour and premium tasting of rare aged single malts. (Forward large bags Osaka → Kyoto via Takkyubin or drop at Kyoto Station so you're hands-free!)", duration:"~2.5 hrs", etiquette:"Zero-tolerance drunk-driving law (trains only — already set!); bring physical passports; avoid strong perfume/cologne before nosing whiskies." },
     { lat:35.0161, lng:135.7595, title:"Hyatt Place Kyoto",                time:"01:30 PM",   type:"hotel",      desc:"4 nights booked 100% on Hyatt points (60k pts) right atop Marutamachi Station beside the Kyoto Imperial Palace. Check in, shower, and take a relaxed afternoon breather.", duration:"check-in", etiquette:"Physical passports required at check-in; front desk can arrange Takkyubin bag forwarding to Tokyo." },
   ],
-  6: [
-    { lat:35.0085, lng:135.7671, title:"Open Kyoto Special Dinner Slot (TBD)", time:"07:00 PM", type:"restaurant", cuisineStyle:"Sukiyaki / Yakiniku / Kawadoko", desc:"Optional anchor — reserve ahead if you want Mishima-tei (1873 Wagyu Sukiyaki, open Mon), Kamo River Kawayuka, or Kibunejaya; otherwise keep Monday night casual from the Area Guide below.", duration:"~2 hrs", etiquette:"Smart casual + clean, hole-free socks (shoes come off for tatami rooms at Mishima-tei & Kibunejaya)." },
-  ],
+  6: [],
   7: [],
-  8: [
-    { lat:35.0052, lng:135.7746, title:"Open Kyoto Farewell Dinner Slot (TBD)", time:"07:30 PM", type:"restaurant", cuisineStyle:"1★ Unagi / Kyoto Tempura", desc:"Optional anchor — reserve ahead if you want Gion Uokeya U (1★ Michelin cedar-tub unagi, open Wed) or Tempura Endo Yasaka; otherwise pick on the fly in Gion.", duration:"~2 hrs", etiquette:"Smart casual + clean socks; NO strong perfume/cologne at Tempura Endo or Gion Uokeya U; strictly honor Gion's posted No-Photo private-alley signs." },
-  ],
+  8: [],
   9: [
     { lat:35.2553, lng:139.1572, title:"Kyoto → Odawara Shinkansen",       time:"10:30 AM",   type:"transit",    desc:"Forward large suitcases from Kyoto to Tokyo via Takkyubin in the morning, then ride the Hikari Bullet Train past Mount Fuji to Odawara and up the mountain railway to Gora.", duration:"~2.5 hrs", etiquette:"Forward big suitcases via Takkyubin first; phones on silent (take calls in vestibule); eating ekiben bento IS welcome on Shinkansen." },
     { lat:35.2466, lng:139.0671, title:"Gora Kadan (Suzukake Suite)",      time:"03:00 PM",   type:"hotel",      desc:"BOOKED ✓ — Former imperial summer villa in Hakone. Private open-air stone onsen bath (rotemburo), steam sauna, and pure serenity for 2 nights.", duration:"check-in", etiquette:"Shoes off at entrance; wear yukata LEFT-over-RIGHT (never right-over-left!); wash & rinse thoroughly BEFORE entering onsen; keep towel out of water. Private suite bath = zero tattoo restrictions." },

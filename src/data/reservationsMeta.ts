@@ -45,8 +45,6 @@ export const reservationMeta: Record<string, ResBadgeInfo> = {
   'Tempura Daikokuya, Asakusa (1887)':       { status: 'recommended', label: 'Res. Recommended', window: 'Or Queue Early' },
   'Robata Dining, Roppongi':                 { status: 'recommended', label: 'Res. Recommended', window: '2–4 Wks Out' },
   'Seiko Museum Ginza':                      { status: 'recommended', label: 'Free Time Slot', window: 'Online 2 Wks Out' },
-  'Open Kyoto Special Dinner Slot (TBD)':    { status: 'recommended', label: 'Res. if Booking', window: 'Decide Anytime' },
-  'Open Kyoto Farewell Dinner Slot (TBD)':   { status: 'recommended', label: 'Res. if Booking', window: 'Decide Anytime' },
   'Arashio Stable — Sumo Morning Practice':  { status: 'recommended', label: 'Specific AM Window', window: '7:30–9:30 AM' },
   'Narita Express (N\'EX) — Tokyo Sta. → NRT T1': { status: 'required', label: 'Seat Res.', window: 'Book on Arrival' },
 };

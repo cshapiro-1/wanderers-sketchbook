@@ -13,13 +13,9 @@ export const transits: Record<number, Array<{ icon: string; mode: string; time: 
     { icon:'🚂', mode:'JR Kyoto Line right downstairs (Osaka → Yamazaki Station)', time:'~22 min' },
     { icon:'🚂', mode:'JR Yamazaki → Kyoto Station → Karasuma Subway to Hyatt Place', time:'~25 min' },
   ],
-  6:  [
-    { icon:'🚕', mode:'Taxi from Hyatt Place / East Kyoto to your chosen dinner spot', time:'~12 min' },
-  ],
+  6:  [],
   7:  [],
-  8:  [
-    { icon:'🚶', mode:'Stroll / Taxi from Hyatt Place Kyoto into Gion', time:'~15 min' },
-  ],
+  8:  [],
   9:  [
     { icon:'🚄', mode:'Hikari Shinkansen Kyoto → Odawara (bags forwarded to Tokyo!)', time:'~2h 00min' },
     { icon:'🚂', mode:'Hakone Tozan Railway to Gora Station (Gora Kadan shuttle)', time:'~40 min' },

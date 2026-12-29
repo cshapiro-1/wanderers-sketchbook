@@ -41,11 +41,6 @@ export interface TravelStore {
   offlineOpen: boolean;
   rainMode: boolean;
   jpyRate: number;
-  storyDay: number | null;
-  storyStep: number;
-  openStory: (day: number) => void;
-  closeStory: () => void;
-  setStoryStep: (step: number) => void;
   aiPlannerOpen: boolean;
   aiSuggestions: Record<number, Activity[]>;
   toggleAIPlanner: () => void;
@@ -138,11 +133,6 @@ export const useStore = create<TravelStore>((set) => ({
   offlineOpen: false,
   rainMode: false,
   jpyRate: 155,
-  storyDay: null,
-  storyStep: 0,
-  openStory: (day) => set(() => ({ storyDay: day, storyStep: 0 })),
-  closeStory: () => set(() => ({ storyDay: null, storyStep: 0 })),
-  setStoryStep: (step) => set(() => ({ storyStep: step })),
   userEdits: getLS(EDITS_KEY, { activities: {}, meals: {} }),
   reservations: getLS(RESERVATIONS_KEY, {}),
   documents: getLS("wanderer_docs_v1", {}),

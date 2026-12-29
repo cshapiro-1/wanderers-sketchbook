@@ -63,8 +63,6 @@ export const LeafletMapPane: React.FC = () => {
     selectedActivity,
     hoveredActivityKey,
     doneActivities,
-    storyDay,
-    storyStep,
     dayGuideCategory,
     showAreaPinsOnMap,
     toggleAreaPinsOnMap,
@@ -500,18 +498,6 @@ export const LeafletMapPane: React.FC = () => {
     }
   }, [focusedFieldSpot, allJapanMode, showSavedPinsOnMap, activeDay]);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || storyDay === null) return;
-    const acts = activities[storyDay] || [];
-    const fallback = getDayGuide(storyDay).items;
-    const item = acts.length > 0 ? acts[storyStep] : fallback[storyStep];
-    if (item && item.lat && item.lng) {
-      setAllJapanMode(false);
-      map.flyTo([item.lat, item.lng], 15, { duration: 1.0 });
-    }
-  }, [storyDay, storyStep]);
-
   const handleLocateMe = () => {
     if (!navigator.geolocation || !mapRef.current || !gpsGroupRef.current) return;
     setLocating(true);
@@ -595,24 +581,27 @@ export const LeafletMapPane: React.FC = () => {
       />
       {!allJapanMode && (
         <div
+          className="map-legend-pill"
           style={{
             position: 'absolute',
-            top: '12px',
-            left: '12px',
+            top: '56px',
+            left: '10px',
             zIndex: 400,
             pointerEvents: 'none',
             background: 'rgba(250, 246, 238, 0.94)',
             border: '1px solid #d8cbb8',
             borderRadius: '999px',
-            padding: '5px 11px',
-            fontSize: '11px',
+            padding: '4px 10px',
+            fontSize: '10.5px',
             fontFamily: 'sans-serif',
             fontWeight: 700,
             color: '#2a1a0a',
             boxShadow: '0 3px 10px rgba(30,18,8,0.12)',
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
+            flexWrap: 'wrap',
+            gap: '5px',
+            maxWidth: 'calc(100% - 20px)',
           }}
         >
           <span><strong style={{ color: '#7a3018' }}>H</strong> Hotel</span>
@@ -630,7 +619,22 @@ export const LeafletMapPane: React.FC = () => {
       )}
       <div
         className="map-controls-overlay"
-        style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 400, display: 'flex', gap: '5px', flexWrap: 'wrap', justifyContent: 'flex-end' }}
+        style={{
+          position: 'absolute',
+          top: '10px',
+          right: '10px',
+          zIndex: 400,
+          display: 'flex',
+          gap: '4px',
+          flexWrap: 'nowrap',
+          overflowX: 'auto',
+          scrollbarWidth: 'none',
+          WebkitOverflowScrolling: 'touch',
+          maxWidth: 'calc(100% - 20px)',
+          borderRadius: '999px',
+          padding: '4px 6px',
+          whiteSpace: 'nowrap',
+        }}
       >
         <button
           onClick={toggleAreaPinsOnMap}

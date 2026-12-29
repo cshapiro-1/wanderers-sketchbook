@@ -120,7 +120,6 @@ const Header: React.FC = () => {
           </div>
         </div>
         <div className="header-btns-mobile">
-          <button className="docs-trigger-btn" onClick={() => openFieldGuide(getPrimaryCityForDay(activeDay), 'all')} title="On-the-Fly Field Guide" style={{ background: '#6d28d9', color: '#fff', borderColor: '#6d28d9' }}>🧭</button>
           <button className="docs-trigger-btn" onClick={toggleRainMode} title="Rain Mode">{rainMode ? '🌧️' : '☀️'}</button>
           <button className="docs-trigger-btn" onClick={toggleCurrency} title="Currency Converter">💴</button>
           <button className="pb-trigger-btn" onClick={togglePhrasebook} title="Phrasebook">言葉</button>
@@ -2653,6 +2652,7 @@ const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: bool
 // ── Inline Phrasebook ────────────────────────────────────────────────────────
 
 const PhrasebookInline: React.FC = () => {
+  const [expanded, setExpanded] = React.useState(false);
   const [openCat, setOpenCat] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState<string | null>(null);
 
@@ -2664,36 +2664,69 @@ const PhrasebookInline: React.FC = () => {
 
   return (
     <div className="pbi-wrap">
-      <div className="pbi-tabs">
-        {_phrases.map(({ cat }) => (
-          <button
-            key={cat}
-            className={`pbi-tab ${openCat === cat ? 'active' : ''}`}
-            onClick={() => setOpenCat(openCat === cat ? null : cat)}
-          >{cat}</button>
-        ))}
-      </div>
-      {openCat && (() => {
-        const items = _phrases.find(p => p.cat === openCat)?.items || [];
-        return (
-          <div className="pbi-grid">
-            {items.map((p, i) => {
-              const id = `pbi_${openCat}_${i}`;
-              return (
-                <div key={id} className="pbi-card">
-                  <span className="pbi-jp">{p.jp}</span>
-                  <span className="pbi-rom">{p.rom}</span>
-                  <span className="pbi-en">{p.en}</span>
-                  <button className="pbi-speak" onClick={() => _speak(p.jp)} title="Hear pronunciation">🔊</button>
-                  <button className="pbi-copy" onClick={() => copy(p.jp, id)} title="Copy">
-                    {copied === id ? '✓' : '⿻'}
-                  </button>
-                </div>
-              );
-            })}
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          padding: '8px 12px',
+          background: 'rgba(255,255,255,0.55)',
+          border: '1px solid #d9cbb0',
+          borderRadius: '10px',
+          cursor: 'pointer',
+          color: '#2a1810',
+          fontFamily: 'sans-serif',
+          textAlign: 'left',
+        }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+          <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '12.5px', color: '#8a2018', whiteSpace: 'nowrap' }}>
+            言葉 Quick Japanese Phrases
+          </span>
+          <span className="pbi-subtitle" style={{ fontSize: '10.5px', color: '#7a6852', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            Greetings · Dining · Taxi
+          </span>
+        </span>
+        <span style={{ fontSize: '12px', color: '#7a6852', flexShrink: 0 }}>{expanded ? '▾' : '▸'}</span>
+      </button>
+      {expanded && (
+        <>
+          <div className="pbi-tabs" style={{ marginTop: '8px' }}>
+            {_phrases.map(({ cat }) => (
+              <button
+                key={cat}
+                className={`pbi-tab ${openCat === cat ? 'active' : ''}`}
+                onClick={() => setOpenCat(openCat === cat ? null : cat)}
+              >{cat}</button>
+            ))}
           </div>
-        );
-      })()}
+          {openCat && (() => {
+            const items = _phrases.find(p => p.cat === openCat)?.items || [];
+            return (
+              <div className="pbi-grid">
+                {items.map((p, i) => {
+                  const id = `pbi_${openCat}_${i}`;
+                  return (
+                    <div key={id} className="pbi-card">
+                      <span className="pbi-jp">{p.jp}</span>
+                      <span className="pbi-rom">{p.rom}</span>
+                      <span className="pbi-en">{p.en}</span>
+                      <button className="pbi-speak" onClick={() => _speak(p.jp)} title="Hear pronunciation">🔊</button>
+                      <button className="pbi-copy" onClick={() => copy(p.jp, id)} title="Copy">
+                        {copied === id ? '✓' : '⿻'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </>
+      )}
     </div>
   );
 };
@@ -2806,7 +2839,7 @@ const ReturnTransitCard: React.FC<{ data: ReturnTransitData; hotelName: string }
 
 const JournalPane: React.FC = () => {
   const {
-    activeDay, doneActivities, openStory, aiSuggestions, rainMode, toggleTakkyubin,
+    activeDay, doneActivities, aiSuggestions, rainMode, toggleTakkyubin,
     plannedStops, removePlannedStop, nudgePlannedStopTime, setPlannedStopTime, nudgePlannedStopDuration,
     movePlannedStop, reorderPlannedStops, reflowDayPlan, autoPlotDayPlan, clearDayPlan, selectGuideItem,
   } = useStore();
@@ -2876,20 +2909,15 @@ const JournalPane: React.FC = () => {
   return (
     <div className="journal-pane" style={{ '--rc': color } as React.CSSProperties}>
       <div className="scroll-progress-wrap"><div className="scroll-progress-fill" style={{ width: `${scrollPct}%` }} /></div>
-      <div className={animClass} style={{ display: 'flex', flexDirection: 'column', gap: '32px', paddingBottom: '96px' }}>
+      <div className={`${animClass} journal-stack`}>
         <JapanLiveStrip />
         <div className="region-hero" style={{ background: hero.gradient }}>
           <span className="region-tag">{region} Region</span>
           <h2 className="day-title"><span style={{ color }}>〜</span> {metadata.title}</h2>
           <p className="region-hero-tagline">{hero.tagline}</p>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div className="lodging-badge-row" style={{ marginBottom: 0 }}>
             <span className="lodging-badge">LODGING</span>
             <span className="lodging-name">{metadata.lodging}</span>
-          </div>
-          <button className="story-play-btn" onClick={() => openStory(activeDay)} title="Story Mode">
-            <span className="story-play-icon">▶</span><span className="story-play-label">Story</span>
-          </button>
           </div>
         </div>
         {rainMode && <RainModeDayCard day={activeDay} />}
@@ -3483,176 +3511,6 @@ const getPinIconUrl = (type: string, color: string, num?: number, done = false) 
     : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 36" width="28" height="36"><path d="M14 2C9.03 2 5 6.03 5 11c0 6.56 9 23 9 23s9-16.44 9-23c0-4.97-4.03-9-9-9z" fill="${pinColor}" stroke="#fff" stroke-width="0.8"/>${label}</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 };
-
-const StoryOverlay: React.FC = () => {
-  const { storyDay, storyStep, closeStory, setStoryStep } = useStore();
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [dir, setDir] = React.useState<'fwd' | 'back'>('fwd');
-  const [animKey, setAnimKey] = React.useState(0);
-  const touchStartX = React.useRef<number | null>(null);
-  const flyInDoneRef = React.useRef(false);
-
-  const acts: any[] = storyDay !== null
-    ? (((activities as any)[storyDay]?.length ?? 0) > 0
-        ? (activities as any)[storyDay]
-        : getDayGuide(storyDay).items.map((g) => ({
-            lat: g.lat,
-            lng: g.lng,
-            title: g.title,
-            time: g.timingTip || g.neighborhood,
-            type: g.category === 'restaurants' || g.category === 'cafes_bars'
-              ? 'restaurant'
-              : g.category === 'museums'
-              ? 'museum'
-              : g.category === 'shopping'
-              ? 'shop'
-              : 'nature',
-            desc: g.desc,
-          })))
-    : [];
-  const act = acts[storyStep] ?? null;
-  const region = storyDay !== null ? (regionMap[storyDay] || 'tokyo') : 'tokyo';
-  const color = regionColors[region];
-  const hero = REGION_HEROES[region] || REGION_HEROES.tokyo;
-
-  // Map fly-in & step tracking handled automatically by LeafletMapPane
-
-  const goTo = React.useCallback((step: number, d: 'fwd' | 'back') => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    setDir(d);
-    setAnimKey(k => k + 1);
-    setStoryStep(step);
-  }, [setStoryStep]);
-  const goNext = React.useCallback(() => {
-    if (storyStep < acts.length - 1) goTo(storyStep + 1, 'fwd');
-    else closeStory();
-  }, [storyStep, acts.length, goTo, closeStory]);
-  const goPrev = React.useCallback(() => {
-    if (storyStep > 0) goTo(storyStep - 1, 'back');
-  }, [storyStep, goTo]);
-
-  React.useEffect(() => {
-    if (!act || storyDay === null) return;
-    timerRef.current = setTimeout(goNext, 6000);
-    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
-  }, [storyStep, storyDay]);
-
-  React.useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeStory();
-      if (e.key === 'ArrowRight') goNext();
-      if (e.key === 'ArrowLeft') goPrev();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
-  }, [goNext, goPrev, closeStory]);
-
-  if (storyDay === null || !act) return null;
-
-  const price = act.type === 'restaurant'
-    ? (restaurantPrices as any)[act.title]
-    : (activityPrices as any)[act.title];
-
-  const storyTypeIcon: Record<string, string> = { hotel: '🏨', restaurant: '🍜', museum: '🏛', shop: '🛍', transit: '🚄', nature: '🌿' };
-  const storyTypeLabel: Record<string, string> = { hotel: 'Hotel', restaurant: 'Dining', museum: 'Culture', shop: 'Shopping', transit: 'Transit', nature: 'Nature' };
-
-  const typeBg: Record<string, string> = {
-    hotel: '#130a02', restaurant: '#120305', museum: '#060a14',
-    shop: '#0e0512', transit: '#05080f', nature: '#030d06',
-  };
-  const typeAccent: Record<string, string> = {
-    hotel: '#d4952a', restaurant: '#c84040', museum: '#6890c0',
-    shop: '#c87890', transit: '#6890c8', nature: '#5a9a5a',
-  };
-  const bg = typeBg[act.type] ?? '#0a0804';
-  const accent = typeAccent[act.type] ?? color;
-  const padded = (n: number) => String(n).padStart(2, '0');
-
-  return (
-    <div className="story-overlay"
-      style={{ '--story-bg': bg, '--story-accent': accent } as React.CSSProperties}
-      onTouchStart={e => { touchStartX.current = e.touches[0].clientX; }}
-      onTouchEnd={e => {
-        if (touchStartX.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchStartX.current;
-        if (Math.abs(dx) > 50) { dx < 0 ? goNext() : goPrev(); }
-        touchStartX.current = null;
-      }}
-    >
-      {/* Top strip: progress + header floats over map */}
-      <div className="story-top-strip">
-        <div className="story-progress">
-          {acts.map((_: any, i: number) => (
-            <div key={i} className="story-seg-wrap" onClick={() => goTo(i, i > storyStep ? 'fwd' : 'back')}>
-              <div className={`story-seg${i < storyStep ? ' done' : i === storyStep ? ' active' : ''}`}
-                style={i === storyStep ? { '--story-color': accent } as React.CSSProperties : {}} />
-            </div>
-          ))}
-        </div>
-        <div className="story-header">
-          <div className="story-day-meta">
-            <span className="story-day-label" style={{ color: accent }}>Day {storyDay}&nbsp;&nbsp;·&nbsp;&nbsp;{region.charAt(0).toUpperCase() + region.slice(1)}</span>
-            <span className="story-tagline">{hero.tagline}</span>
-          </div>
-          <button className="story-close" onClick={closeStory}>✕</button>
-        </div>
-      </div>
-
-      {/* Transparent window — map shows through here */}
-      <div className="story-map-window" />
-
-      {/* Gradient fade from transparent to type-bg */}
-      <div className="story-fade" />
-
-      {/* Bottom content panel */}
-      <div key={`${storyDay}_${storyStep}_${animKey}`} className={`story-content story-content--${dir}`}>
-
-        {/* Type badge row */}
-        <div className="story-type-row">
-          <span className="story-type-badge" style={{ color: accent, borderColor: `${accent}50`, background: `${accent}15` }}>
-            <span className="story-type-icon-sm">{storyTypeIcon[act.type] ?? '📍'}</span>
-            {storyTypeLabel[act.type] ?? act.type}
-          </span>
-          <span className="story-time-chip">{act.time}{act.duration ? `  ·  ${act.duration}` : ''}</span>
-        </div>
-
-        {/* Title */}
-        <h2 className="story-title" style={{ '--title-glow': `${accent}30` } as React.CSSProperties}>
-          {act.title}
-        </h2>
-
-        {/* Description */}
-        <div className="story-desc-wrap">
-          <p className="story-desc">{act.desc}</p>
-          <div className="story-desc-fade" style={{ background: `linear-gradient(transparent, ${bg})` }} />
-        </div>
-
-        {/* Meta + Nav row */}
-        <div className="story-bottom-row">
-          <div className="story-meta-pills">
-            {price !== undefined && price > 0 && (
-              <span className="story-pill" style={{ color: accent, borderColor: `${accent}50`, background: `${accent}15` }}>💴 ${price}/pp</span>
-            )}
-            {price === 0 && <span className="story-pill story-pill--free">✓ Free</span>}
-            {(act as any).optional && <span className="story-pill story-pill--opt">Optional</span>}
-          </div>
-          <div className="story-nav">
-            <button className="story-nav-btn" onClick={goPrev} disabled={storyStep === 0}>‹</button>
-            <span className="story-counter">
-              <span style={{ color: accent }}>{padded(storyStep + 1)}</span>
-              <span className="story-counter-dot"> · </span>
-              <span>{padded(acts.length)}</span>
-            </span>
-            <button className="story-nav-btn" onClick={goNext}>
-              {storyStep === acts.length - 1 ? '✕' : '›'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 
 const MapPane: React.FC = () => <LeafletMapPane />;
 
@@ -4610,7 +4468,7 @@ const App: React.FC = () => {
   const {
     editMode, docsPageOpen, hotelsOpen, flightOpen, restaurantsOpen, activitiesOpen,
     bookingOpen, walletOpen, etiquetteOpen, currencyOpen, takkyubinOpen, offlineOpen, fieldGuideOpen, activeDay, setActiveDay,
-    storyDay, aiPlannerOpen, openFieldGuide, closeFieldGuide, toggleWallet, toggleEtiquette, toggleTakkyubin, toggleOffline, closeAllModals
+    aiPlannerOpen, openFieldGuide, closeFieldGuide, toggleWallet, toggleEtiquette, toggleTakkyubin, toggleOffline, closeAllModals
   } = useStore();
   const pwa = usePwaState();
   const touchStartRef = React.useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -4631,7 +4489,7 @@ const App: React.FC = () => {
 
   return (
     <TaxiContext.Provider value={(info) => setTaxiInfo(info)}>
-      <div className={`app-container mobile-view-${mobileTab}${storyDay !== null ? ' story-mode' : ''}`}>
+      <div className={`app-container mobile-view-${mobileTab}`}>
         <AmbientLayer />
         <ParticleCanvas />
         <Header />
@@ -4690,7 +4548,6 @@ const App: React.FC = () => {
         </main>
         <EditModeToggle />
         <PhrasebookDrawer />
-        <StoryOverlay />
         {aiPlannerOpen && <AIPlanner />}
         <TaxiCardModal info={taxiInfo} onClose={() => setTaxiInfo(null)} />
         {pwa.needRefresh && (

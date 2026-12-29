@@ -35,10 +35,15 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
   const [nearMeActive, setNearMeActive] = useState(false);
   const [userGps, setUserGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsLoading, setGpsLoading] = useState(false);
+  const [expandedCats, setExpandedCats] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setRainOnly(rainMode);
   }, [rainMode]);
+
+  useEffect(() => {
+    setExpandedCats({});
+  }, [activeDay]);
 
   const guide = getDayGuide(activeDay);
   const dayPlanned = plannedStops[activeDay] || [];
@@ -91,6 +96,25 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
   const visibleCats = availableCats.filter(
     (cat) => dayGuideCategory === 'all' || cat.id === dayGuideCategory
   );
+  const isFiltering = dayGuideCategory !== 'all' || q.length > 0 || walkInOnly || rainOnly;
+  const nonEmptyVisibleCats = visibleCats.filter((cat) =>
+    filteredItems.some((i) => i.category === cat.id)
+  );
+  const allExpanded =
+    nonEmptyVisibleCats.length > 0 && nonEmptyVisibleCats.every((c) => !!expandedCats[c.id]);
+  const toggleCat = (catId: string) =>
+    setExpandedCats((prev) => ({ ...prev, [catId]: !prev[catId] }));
+  const toggleAllCats = () => {
+    if (allExpanded) {
+      setExpandedCats({});
+    } else {
+      const next: Record<string, boolean> = {};
+      nonEmptyVisibleCats.forEach((c) => {
+        next[c.id] = true;
+      });
+      setExpandedCats(next);
+    }
+  };
 
   const formatDist = (km: number) => {
     if (km < 1) {
@@ -432,7 +456,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
       </div>
 
       {/* Category Filter Pills (synced live with Leaflet map!) */}
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
+      <div className="guide-pills-scroll">
         <button
           onClick={() => setDayGuideCategory('all')}
           style={{
@@ -566,6 +590,25 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         >
           {gpsLoading ? 'Locating…' : nearMeActive ? '📍 Near Me ✓' : '📍 Near Me'}
         </button>
+        {dayGuideCategory === 'all' && !isFiltering && nonEmptyVisibleCats.length > 1 && !(nearMeActive && userGps) && (
+          <button
+            onClick={toggleAllCats}
+            style={{
+              padding: '5.5px 11px',
+              borderRadius: '999px',
+              border: '1.5px solid #d0c8b8',
+              background: 'rgba(255,255,255,0.85)',
+              color: '#4a3a2a',
+              fontSize: '11px',
+              fontWeight: 700,
+              fontFamily: 'sans-serif',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {allExpanded ? '▴ Collapse All' : '▾ Expand All'}
+          </button>
+        )}
       </div>
 
       {/* Grouped Category Sections */}
@@ -574,7 +617,7 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
           No matching spots for this filter — try clearing your search or turning off Walk-in Only.
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {nearMeActive && userGps && dayGuideCategory === 'all' ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <div style={{ fontSize: '11px', fontWeight: 800, fontFamily: 'sans-serif', color: '#1d4ed8', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
@@ -586,20 +629,53 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
             visibleCats.map((cat) => {
               const items = sortItems(filteredItems.filter((i) => i.category === cat.id));
               if (items.length === 0) return null;
+              const isOpen = isFiltering || !!expandedCats[cat.id];
+              const inPlanCount = items.filter((i) => plannedIds.has(i.id)).length;
               return (
                 <div key={cat.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   {dayGuideCategory === 'all' && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '13px' }}>{cat.icon}</span>
-                      <span style={{ fontSize: '11.5px', fontWeight: 800, fontFamily: 'sans-serif', letterSpacing: '0.8px', textTransform: 'uppercase', color: cat.color }}>
-                        {cat.label} ({items.length})
+                    <button
+                      type="button"
+                      onClick={() => !isFiltering && toggleCat(cat.id)}
+                      aria-expanded={isOpen}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        background: isOpen ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.72)',
+                        border: `1.5px solid ${isOpen ? `${cat.color}55` : '#dfd4be'}`,
+                        borderLeft: `4px solid ${cat.color}`,
+                        cursor: isFiltering ? 'default' : 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '14px', lineHeight: 1 }}>{cat.icon}</span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 800, fontFamily: 'sans-serif', letterSpacing: '0.5px', textTransform: 'uppercase', color: cat.color }}>
+                          {cat.label} ({items.length})
+                        </span>
+                        {inPlanCount > 0 && (
+                          <span style={{ fontSize: '10px', fontWeight: 800, fontFamily: 'sans-serif', color: '#5b21b6', background: '#f5f3ff', border: '1px solid #ddd6fe', padding: '1.5px 7px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                            ✓ {inPlanCount} in plan
+                          </span>
+                        )}
                       </span>
-                      <div style={{ flex: 1, height: '1px', background: `${cat.color}30` }} />
+                      {!isFiltering && (
+                        <span style={{ fontSize: '13px', fontWeight: 800, color: cat.color, flexShrink: 0 }}>
+                          {isOpen ? '▾' : '▸'}
+                        </span>
+                      )}
+                    </button>
+                  )}
+                  {isOpen && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      {items.map(renderCard)}
                     </div>
                   )}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {items.map(renderCard)}
-                  </div>
                 </div>
               );
             })
