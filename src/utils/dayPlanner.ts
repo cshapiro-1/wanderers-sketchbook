@@ -193,7 +193,7 @@ export function defaultDurationForItem(
 ): number {
   const text = `${item.title} ${item.timingTip || ''}`;
   if (/kurama.*kibune/i.test(text)) return 150;
-  if (/nintendo museum/i.test(text)) return 120;
+  if (/nintendo museum|ukai-tei|floril[eè]ge|udatsu/i.test(text)) return 120;
   if (/old tokaido/i.test(text)) return 100;
   if (/minoh park|tokyo national museum|edo-tokyo museum/i.test(text)) return 120;
   if (/teamlab/i.test(text)) return 105;
@@ -862,7 +862,7 @@ export function getStopAdvisories(
       fixLabel: '→ 9:30 AM',
     });
   }
-  if (/mori art|tokyo city view/i.test(t) && stop.startMins < 930) {
+  if (/mori art|tokyo city view|shibuya sky/i.test(t) && stop.startMins < 930) {
     advisories.push({
       severity: 'tip',
       icon: '🌇',
@@ -872,9 +872,20 @@ export function getStopAdvisories(
     });
   }
 
-  // 9. Nightlife / lantern alleys / vinyl bars
+  // 8b. Hakone Shrine water torii morning line tip
+  if (/hakone shrine/i.test(t) && stop.startMins >= 630) {
+    advisories.push({
+      severity: 'warn',
+      icon: '⛩️',
+      message: 'The lakeside Peace Torii photo line builds heavily mid-morning — recommend visiting before 9:30 AM!',
+      fixMins: 540,
+      fixLabel: '→ 9:00 AM',
+    });
+  }
+
+  // 9. Nightlife / lantern alleys / vinyl bars / formal cocktail bars
   if (
-    /golden gai|omoide|kabukicho|pontocho|hozenji|gion & shirakawa|vinyl|record bar|speakeasy|jazz|bar high five|robata/i.test(t) &&
+    /golden gai|omoide|kabukicho|pontocho|hozenji|gion & shirakawa|vinyl|record bar|speakeasy|jazz|bar high five|robata|new york bar|star bar|bar k\b|old imperial|karaoke/i.test(t) &&
     !/day|museum|uokeya|endo|hario/i.test(t) &&
     stop.startMins < 990
   ) {
