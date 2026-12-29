@@ -368,6 +368,108 @@ export const jpAddresses: Record<string, JpAddressInfo> = {
     enName: 'Institute for Nature Study (Shirokanedai)',
     station: '白金台駅 1番出口 / 目黒駅',
   },
+  'Nintendo OSAKA, Pokémon Center & Yodobashi Umeda': {
+    jpName: 'ニンテンドーオーサカ（大丸梅田13F）・ヨドバシ梅田',
+    jpAddress: '〒530-0001 大阪府大阪市北区梅田3-1-1 大丸梅田店13F',
+    enName: 'Nintendo OSAKA & Pokémon Center (Daimaru Umeda 13F)',
+    station: 'JR大阪駅 直結 (JR Osaka Sta.)',
+  },
+  'Sakai Knife & Traditional Crafts Museum': {
+    jpName: '堺伝匠館（堺伝統産業会館）',
+    jpAddress: '〒590-0941 大阪府堺市堺区材木町西1-1-30',
+    enName: 'Sakai Denshokan (Traditional Crafts & Knife Museum)',
+    station: '阪堺電車 妙国寺前駅 (Myokokuji-mae Sta.)',
+  },
+  'Nipponbashi Den Den Town (Retro Games & Arcades)': {
+    jpName: '日本橋でんでんタウン',
+    jpAddress: '〒556-0005 大阪府大阪市浪速区日本橋4丁目',
+    enName: 'Nipponbashi Den Den Town, Osaka',
+    station: '恵美須町駅 / 日本橋駅',
+  },
+  'Nintendo Museum (Uji — 3-Mo Lottery)': {
+    jpName: 'ニンテンドーミュージアム',
+    jpAddress: '〒611-0042 京都府宇治市小倉町神楽田56',
+    enName: 'Nintendo Museum (Uji, Kyoto)',
+    station: '近鉄小倉駅 東口 (Kintetsu Ogura Sta.)',
+  },
+  'Gojozaka & Chawan-zaka Pottery District': {
+    jpName: '五条坂・茶わん坂（清水焼陶器街）',
+    jpAddress: '〒605-0862 京都府京都市東山区五条橋東5〜6丁目',
+    enName: 'Gojozaka & Chawan-zaka Pottery District',
+    station: '清水五条駅 (Kiyomizu-Gojo Sta.)',
+  },
+  'Kyoto Museum of Crafts & Design': {
+    jpName: '京都伝統産業ミュージアム（みやこめっせB1）',
+    jpAddress: '〒606-8343 京都府京都市左京区岡崎成勝寺町9-1 みやこめっせB1',
+    enName: 'Kyoto Museum of Crafts and Design',
+    station: '東山駅 1番出口 (Higashiyama Sta.)',
+  },
+  'Nishijin Textile Center & Silk Weaving Quarter': {
+    jpName: '西陣織会館',
+    jpAddress: '〒602-8216 京都府京都市上京区堀川通今出川南入竪門前町414',
+    enName: 'Nishijin Textile Center, Kyoto',
+    station: '今出川駅 (Imadegawa Sta.)',
+  },
+  'Hatajuku Yosegi-zaiku Woodcraft Village': {
+    jpName: '畑宿寄木会館（箱根寄木細工）',
+    jpAddress: '〒250-0314 神奈川県足柄下郡箱根町畑宿196',
+    enName: 'Hatajuku Yosegi-zaiku Woodcraft Village',
+    station: '畑宿バス停 (Hatajuku Bus Stop)',
+  },
+  'Kuramae Artisan & Craft Quarter (Kakimori & Ceramics)': {
+    jpName: '蔵前（カキモリ・クラフト街）',
+    jpAddress: '〒111-0051 東京都台東区蔵前4-20-12',
+    enName: 'Kuramae Craft Quarter (Kakimori)',
+    station: '蔵前駅 (Kuramae Sta.)',
+  },
+  'Kappabashi Kitchen Town — Kitchenware, Knives, Ceramics & Edo Kiriko': {
+    jpName: 'かっぱ橋道具街・田窯・江戸切子',
+    jpAddress: '〒111-0035 東京都台東区西浅草1-4-3',
+    enName: 'Kappabashi Kitchen Town (Kitchenware, Knives & Ceramics)',
+    station: '田原町駅 (Tawaramachi Sta.)',
+  },
+  '2k540 Aki-Oka Artisan (Under-the-Tracks Craft Village)': {
+    jpName: '2k540 AKI-OKA ARTISAN',
+    jpAddress: '〒110-0005 東京都台東区上野5-9',
+    enName: '2k540 Aki-Oka Artisan Craft Village',
+    station: '御徒町駅 / 秋葉原駅 (Okachimachi Sta.)',
+  },
+  'Super Potato Akihabara (Retro Games & 5F Arcade)': {
+    jpName: 'スーパーポテト 秋葉原店',
+    jpAddress: '〒101-0021 東京都千代田区外神田1-11-2 北林ビル3F–5F',
+    enName: 'Super Potato Akihabara (3F–5F)',
+    station: '秋葉原駅 電気街口 (Akihabara Sta.)',
+  },
+  'GiGO Akihabara Building 3 & Taito Station (Arcades)': {
+    jpName: 'GiGO 秋葉原3号館・タイトーステーション',
+    jpAddress: '〒101-0021 東京都千代田区外神田1-11-11',
+    enName: 'GiGO Akihabara Building 3',
+    station: '秋葉原駅 電気街口 (Akihabara Sta.)',
+  },
+  'Yodobashi-Akiba (9-Floor Electronics Megastore)': {
+    jpName: 'ヨドバシカメラ マルチメディアAkiba',
+    jpAddress: '〒101-0028 東京都千代田区神田花岡町1-1',
+    enName: 'Yodobashi-Akiba Electronics Megastore',
+    station: '秋葉原駅 中央改札口直結 (Akihabara Sta.)',
+  },
+  'Nintendo TOKYO, Pokémon Center & Capcom (Shibuya PARCO 6F)': {
+    jpName: '渋谷PARCO 6F（Nintendo TOKYO・ポケモンセンター）',
+    jpAddress: '〒150-8377 東京都渋谷区宇田川町15-1 渋谷PARCO 6F',
+    enName: 'Nintendo TOKYO & Pokémon Center (Shibuya PARCO 6F)',
+    station: '渋谷駅 A6b出口 (Shibuya Sta.)',
+  },
+  'Aoyama Square (All-Japan Certified Traditional Crafts)': {
+    jpName: '伝統工芸 青山スクエア',
+    jpAddress: '〒107-0052 東京都港区赤坂8-1-22 赤坂王子ビル1F',
+    enName: 'Japan Traditional Crafts Aoyama Square',
+    station: '青山一丁目駅 4番出口 (Aoyama-Itchome Sta.)',
+  },
+  'Bic Camera Yurakucho (Ginza Electronics Flagship)': {
+    jpName: 'ビックカメラ 有楽町店',
+    jpAddress: '〒100-0006 東京都千代田区有楽町1-11-1',
+    enName: 'Bic Camera Yurakucho Flagship',
+    station: '有楽町駅 日比谷口直結 (Yurakucho Sta.)',
+  },
 };
 
 export function getTaxiCardInfo(title: string, lat?: number, lng?: number): JpAddressInfo {

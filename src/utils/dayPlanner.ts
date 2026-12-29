@@ -193,10 +193,11 @@ export function defaultDurationForItem(
 ): number {
   const text = `${item.title} ${item.timingTip || ''}`;
   if (/kurama.*kibune/i.test(text)) return 150;
+  if (/nintendo museum/i.test(text)) return 120;
   if (/old tokaido/i.test(text)) return 100;
   if (/minoh park|tokyo national museum|edo-tokyo museum/i.test(text)) return 120;
   if (/teamlab/i.test(text)) return 105;
-  if (/kintsugi|peace osaka|yushukan|showa-kan|lalique|open-air/i.test(text)) return 90;
+  if (/kintsugi|peace osaka|yushukan|showa-kan|lalique|open-air|kappabashi|2k540|yodobashi/i.test(text)) return 90;
   if (/institute for nature study|sengokuhara|fushimi inari|nijo castle/i.test(text)) return 75;
   return defaultDurationForCategory(item.category);
 }
