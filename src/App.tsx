@@ -26,6 +26,7 @@ import {
   parseTimeLabelToMins,
   type NeighborContext,
   type PlannedStop,
+  type TimelineBlock,
 } from '@/utils/dayPlanner';
 
 const TaxiContext = React.createContext<(info: JpAddressInfo) => void>(() => {});
@@ -1931,7 +1932,15 @@ const RainModeDayCard: React.FC<{ day: number }> = ({ day }) => {
   );
 };
 
-const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: string; mode: string; time: string } }> = ({ activity, index, transit }) => {
+const getTripDateInfo = (day: number) => {
+  const d = new Date(2027, 4, 25 + day);
+  const weekday = d.toLocaleDateString('en-US', { weekday: 'long' });
+  const dateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const fullDate = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  return { weekday, dateLabel, fullDate };
+};
+
+const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: string; mode: string; time: string }; stopDomId?: string; isHighlighted?: boolean }> = ({ activity, index, transit, stopDomId, isHighlighted }) => {
   const { activeDay, editMode, userEdits, updateActivityEdit, updateNoteEdit, selectedActivity, selectActivity, hoverActivity, doneActivities, toggleDone, toggleBooking } = useStore();
   const resInfo = getResBadge(activity.title);
   const resStyle = RES_BADGE_STYLES[resInfo.status];
@@ -1966,7 +1975,8 @@ const ActivityItem: React.FC<{ activity: any; index: number; transit?: { icon: s
         </div>
       )}
       <div
-      className="timeline-item"
+      id={stopDomId}
+      className={`timeline-item${isHighlighted ? ' schedule-stop-highlight' : ''}`}
       style={{
         cursor: editMode ? 'default' : 'pointer',
         borderLeft: `3px solid ${TYPE_COLORS[activity.type] || 'var(--rc)'}${isSelected ? '' : '90'}`,
@@ -2386,8 +2396,9 @@ const ReservationsPanel: React.FC = () => {
   );
 };
 
-const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: boolean }> = ({ day, color, compact }) => {
+const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: boolean; onSelectBlock?: (block: TimelineBlock) => void }> = ({ day, color, compact, onSelectBlock }) => {
   const { plannedStops, reflowDayPlan, autoPlotDayPlan } = useStore();
+  const [hoveredId, setHoveredId] = React.useState<string | null>(null);
   const acts = activities[day] || [];
   const dayPlanned = plannedStops[day] || [];
   const hotel = hotelAnchors[day] ?? undefined;
@@ -2481,10 +2492,13 @@ const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: bool
           const left = pct(b.startMins);
           const width = Math.max(1.6, pct(b.startMins + b.durationMins) - left);
           const barColor = b.kind === 'planned' ? '#7c3aed' : (categoryColor[b.type] || color);
+          const isHov = hoveredId === b.id;
           return (
             <div
               key={`bar_${b.id}`}
-              title={`${b.title} (${formatCompactTime(b.startMins)} · ~${formatDurationCompact(b.durationMins)})`}
+              onMouseEnter={() => setHoveredId(b.id)}
+              onMouseLeave={() => setHoveredId((prev) => (prev === b.id ? null : prev))}
+              onClick={() => onSelectBlock?.(b)}
               style={{
                 position: 'absolute',
                 left: `${left}%`,
@@ -2493,24 +2507,54 @@ const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: bool
                 height: '12px',
                 borderRadius: '999px',
                 background: barColor,
-                opacity: 0.34,
-                transition: 'all 0.22s ease',
+                opacity: isHov ? 0.62 : 0.34,
+                cursor: 'pointer',
+                transition: 'all 0.18s ease',
+                zIndex: isHov ? 4 : 2,
               }}
             />
           );
         })}
 
-        {/* Activity dots + short labels */}
+        {/* Activity dots + general category labels + rich hover popover */}
         {blocks.map((b, i) => {
           const x = pct(b.startMins);
           const tc = b.kind === 'planned' ? '#6d28d9' : (categoryColor[b.type] || color);
           const above = i % 2 === 0;
-          const shortTitle = b.title.split(/[\s,·—(]/)[0];
           const showLabel = !compact && blocks.length <= 9;
+          const isHov = hoveredId === b.id;
+          const popAlignStyle: React.CSSProperties =
+            x < 22
+              ? { left: 0 }
+              : x > 78
+                ? { right: 0 }
+                : { left: '50%', transform: 'translateX(-50%)' };
           return (
-            <div key={`dot_${b.id}`} style={{ position: 'absolute', left: `${x}%`, transform: 'translateX(-50%)' }}>
+            <div
+              key={`dot_${b.id}`}
+              onMouseEnter={() => setHoveredId(b.id)}
+              onMouseLeave={() => setHoveredId((prev) => (prev === b.id ? null : prev))}
+              onClick={() => onSelectBlock?.(b)}
+              role="button"
+              tabIndex={0}
+              aria-label={`${b.title} at ${formatCompactTime(b.startMins)}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectBlock?.(b);
+                }
+              }}
+              style={{
+                position: 'absolute',
+                left: `${x}%`,
+                top: 0,
+                height: `${trackH}px`,
+                width: '0px',
+                cursor: 'pointer',
+                zIndex: isHov ? 60 : 5,
+              }}
+            >
               <div
-                title={`${b.title} · ${formatCompactTime(b.startMins)} (~${formatDurationCompact(b.durationMins)})`}
                 style={{
                   width: `${dotR * 2}px`, height: `${dotR * 2}px`,
                   borderRadius: '50%', background: tc,
@@ -2518,22 +2562,101 @@ const DayScheduleTimeline: React.FC<{ day: number; color: string; compact?: bool
                   position: 'absolute',
                   top: `${trackH / 2 - dotR}px`,
                   left: `-${dotR}px`,
-                  boxShadow: '0 1px 4px rgba(0,0,0,0.22)',
-                  transition: 'all 0.22s ease',
+                  boxShadow: isHov ? `0 0 0 4px ${tc}33, 0 2px 8px rgba(0,0,0,0.28)` : '0 1px 4px rgba(0,0,0,0.22)',
+                  transform: isHov ? 'scale(1.22)' : 'scale(1)',
+                  transition: 'all 0.16s ease',
                 }}
               />
               {showLabel && (
                 <div style={{
                   position: 'absolute',
                   top: above ? `${trackH / 2 - dotR - labelOffset + 2}px` : `${trackH / 2 + dotR + 3}px`,
-                  left: '-28px', width: '56px',
+                  left: '-38px', width: '76px',
                   textAlign: 'center',
                   fontFamily: 'sans-serif',
                   fontSize: '9.5px', fontWeight: 700,
                   color: tc, lineHeight: 1.15,
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                  opacity: isHov ? 1 : 0.9,
                 }}>
-                  {shortTitle}
+                  {b.glanceLabel}
+                </div>
+              )}
+              {isHov && !compact && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: `${trackH + 4}px`,
+                    ...popAlignStyle,
+                    width: '236px',
+                    background: '#fffcf5',
+                    border: `1.5px solid ${tc}66`,
+                    borderRadius: '10px',
+                    padding: '9px 11px',
+                    boxShadow: '0 10px 26px rgba(30,18,8,0.22)',
+                    pointerEvents: 'none',
+                    zIndex: 80,
+                    fontFamily: 'sans-serif',
+                    textAlign: 'left',
+                    color: '#1e1208',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '6px', marginBottom: '3px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 800, lineHeight: 1.25, color: '#1e1208' }}>
+                      {b.glanceIcon} {b.title}
+                    </div>
+                    <span style={{
+                      flexShrink: 0,
+                      fontSize: '9px',
+                      fontWeight: 800,
+                      padding: '1.5px 5px',
+                      borderRadius: '999px',
+                      background: b.kind === 'planned' ? '#ede9fe' : `${tc}18`,
+                      color: b.kind === 'planned' ? '#5b21b6' : tc,
+                      border: `1px solid ${b.kind === 'planned' ? '#c4b5fd' : `${tc}40`}`,
+                    }}>
+                      {b.kind === 'planned' ? 'Planned' : 'Locked'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '10.5px', fontWeight: 700, color: tc, marginBottom: (b.cuisineStyle || b.neighborhood || b.price || b.desc) ? '4px' : '3px' }}>
+                    {formatMinsToTime(b.startMins)} → {formatCompactTime(b.startMins + b.durationMins)} ({formatDurationCompact(b.durationMins)})
+                  </div>
+                  {(b.cuisineStyle || b.neighborhood || b.price) && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3px', marginBottom: b.desc ? '4px' : '3px' }}>
+                      {b.cuisineStyle && (
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, background: '#fdf0ee', color: '#8a2018', border: '1px solid #e8b8b0', borderRadius: '999px', padding: '1px 6px' }}>
+                          {b.cuisineStyle}
+                        </span>
+                      )}
+                      {b.neighborhood && (
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, background: 'rgba(0,0,0,0.05)', color: '#4a3a2a', borderRadius: '999px', padding: '1px 6px' }}>
+                          {b.neighborhood}
+                        </span>
+                      )}
+                      {b.price && (
+                        <span style={{ fontSize: '9.5px', fontWeight: 700, background: '#f2f7f0', color: '#2f6f3e', border: '1px solid #cce2c4', borderRadius: '999px', padding: '1px 6px' }}>
+                          {b.price}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {b.desc && (
+                    <div style={{
+                      fontSize: '10.5px',
+                      lineHeight: 1.35,
+                      color: '#4a3a2a',
+                      marginBottom: '4px',
+                      display: '-webkit-box',
+                      WebkitLineClamp: 2,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                    }}>
+                      {b.desc}
+                    </div>
+                  )}
+                  <div style={{ fontSize: '9.5px', fontWeight: 700, color: '#7a6852' }}>
+                    Click to jump to stop ↓
+                  </div>
                 </div>
               )}
             </div>
@@ -2841,7 +2964,7 @@ const JournalPane: React.FC = () => {
   const {
     activeDay, doneActivities, aiSuggestions, rainMode, toggleTakkyubin,
     plannedStops, removePlannedStop, nudgePlannedStopTime, setPlannedStopTime, nudgePlannedStopDuration,
-    movePlannedStop, reorderPlannedStops, reflowDayPlan, autoPlotDayPlan, clearDayPlan, selectGuideItem,
+    movePlannedStop, reorderPlannedStops, reflowDayPlan, autoPlotDayPlan, clearDayPlan, selectGuideItem, selectActivity,
   } = useStore();
   const openTaxiCard = React.useContext(TaxiContext);
   const region = regionMap[activeDay];
@@ -2852,7 +2975,34 @@ const JournalPane: React.FC = () => {
   const [scrollPct, setScrollPct] = React.useState(0);
   const [draggedGuideId, setDraggedGuideId] = React.useState<string | null>(null);
   const [dragOverGuideId, setDragOverGuideId] = React.useState<string | null>(null);
+  const [highlightedStopId, setHighlightedStopId] = React.useState<string | null>(null);
+  const highlightTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevDayRef = React.useRef(activeDay);
+
+  React.useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    };
+  }, []);
+
+  const handleJumpToBlock = (block: TimelineBlock) => {
+    const domId = `schedule-stop-${block.id}`;
+    const el = document.getElementById(domId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    setHighlightedStopId(block.id);
+    if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+    highlightTimerRef.current = setTimeout(() => {
+      setHighlightedStopId((prev) => (prev === block.id ? null : prev));
+    }, 1800);
+    if (block.kind === 'locked') {
+      const idx = parseInt(block.id.replace('locked_', ''), 10);
+      if (!Number.isNaN(idx)) selectActivity(`${activeDay}_${idx}`, block.lat, block.lng);
+    } else {
+      selectGuideItem(block.id, block.lat, block.lng);
+    }
+  };
 
   React.useEffect(() => {
     const wrapper = document.querySelector('.journal-pane-wrapper') as HTMLElement;
@@ -2878,6 +3028,8 @@ const JournalPane: React.FC = () => {
     return () => wrapper.removeEventListener('scroll', onScroll);
   }, []);
   const metadata = dayMeta[activeDay];
+  const dateInfo = getTripDateInfo(activeDay);
+  const shortTitle = metadata.title.replace(/^Day\s+\d+\s*\([^)]+\):\s*/i, '');
 
   const _acts = activities[activeDay] || [];
   const dayPlanned = plannedStops[activeDay] || [];
@@ -2912,12 +3064,17 @@ const JournalPane: React.FC = () => {
       <div className={`${animClass} journal-stack`}>
         <JapanLiveStrip />
         <div className="region-hero" style={{ background: hero.gradient }}>
-          <span className="region-tag">{region} Region</span>
-          <h2 className="day-title"><span style={{ color }}>〜</span> {metadata.title}</h2>
-          <p className="region-hero-tagline">{hero.tagline}</p>
-          <div className="lodging-badge-row" style={{ marginBottom: 0 }}>
-            <span className="lodging-badge">LODGING</span>
-            <span className="lodging-name">{metadata.lodging}</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
+            <span className="region-tag" style={{ marginBottom: 0 }}>{region} Region · Day {activeDay}</span>
+            <span className="hero-date-pill">📅 {dateInfo.weekday}, {dateInfo.dateLabel}</span>
+          </div>
+          <h2 className="day-title"><span style={{ color }}>〜</span> {shortTitle}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+            <div className="lodging-badge-row" style={{ marginBottom: 0 }}>
+              <span className="lodging-badge">LODGING</span>
+              <span className="lodging-name">{metadata.lodging}</span>
+            </div>
+            <span className="region-hero-tagline">{hero.tagline}</span>
           </div>
         </div>
         {rainMode && <RainModeDayCard day={activeDay} />}
@@ -3082,8 +3239,8 @@ const JournalPane: React.FC = () => {
           ) : (
             <>
               {mergedEntries.length > 0 && (
-                <div className="schedule-timeline-wrap" style={{ padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '8px', border: '1px solid var(--paper-fold)' }}>
-                  <DayScheduleTimeline day={activeDay} color={color} />
+                <div className="schedule-timeline-wrap" style={{ position: 'relative', overflow: 'visible', padding: '14px 16px 10px', background: 'rgba(0,0,0,0.025)', borderRadius: '8px', border: '1px solid var(--paper-fold)' }}>
+                  <DayScheduleTimeline day={activeDay} color={color} onSelectBlock={handleJumpToBlock} />
                 </div>
               )}
               {dayPlanned.length >= 2 && (
@@ -3190,6 +3347,8 @@ const JournalPane: React.FC = () => {
                             activity={entry.act}
                             index={entry.idx}
                             transit={useCustomTransit ? (transits[activeDay]?.[entry.idx] ?? undefined) : undefined}
+                            stopDomId={`schedule-stop-locked_${entry.idx}`}
+                            isHighlighted={highlightedStopId === `locked_${entry.idx}`}
                           />
                         </React.Fragment>
                       );
@@ -3205,7 +3364,8 @@ const JournalPane: React.FC = () => {
                       <React.Fragment key={`planned_${s.guideId}`}>
                         {legDivider}
                         <div
-                          className="timeline-item"
+                          id={`schedule-stop-${s.guideId}`}
+                          className={`timeline-item${highlightedStopId === s.guideId ? ' schedule-stop-highlight' : ''}`}
                           data-planned-id={s.guideId}
                           draggable
                           onDragStart={(e) => {

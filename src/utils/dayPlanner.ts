@@ -45,6 +45,12 @@ export interface TimelineBlock {
   id: string;
   title: string;
   type: string;
+  glanceLabel: string;
+  glanceIcon: string;
+  cuisineStyle?: string;
+  neighborhood?: string;
+  price?: string;
+  desc?: string;
   startMins: number;
   durationMins: number;
   lat: number;
@@ -52,6 +58,75 @@ export interface TimelineBlock {
   transitFromPrev?: TransitLegEstimate;
   transitStartMins?: number;
   transitConflictMins?: number;
+}
+
+export function getGlanceLabel(item: { title: string; type: string; cuisineStyle?: string }): { label: string; icon: string } {
+  const hay = `${item.title} ${item.cuisineStyle || ''}`.toLowerCase();
+  const rules: Array<[RegExp, string, string]> = [
+    // Iconic experiences & anchors
+    [/sumo|arashio/, 'Sumo', '🤼'],
+    [/baseball|swallows|jingu stadium|giants/, 'Baseball', '⚾'],
+    [/golf|naruo|rokko/, 'Golf', '⛳'],
+    [/shiatsu|massage/, 'Massage', '💆'],
+    [/kintsugi|pottery|ceramics|gojozaka|chawan/, 'Pottery', '🏺'],
+    [/tea ceremony|camellia|matcha/, 'Tea', '🍵'],
+    [/ghibli/, 'Ghibli', '🎬'],
+    [/whisky|yamazaki|distillery/, 'Whisky', '🥃'],
+    [/airport|itami|\bnh01[12]\b|\bnh2177\b/, 'Flight', '✈️'],
+    [/shinkansen|romancecar|narita express|n'ex/, 'Train', '🚄'],
+    [/karaoke/, 'Karaoke', '🎤'],
+    [/birding|nature study|wetlands/, 'Birding', '🐦'],
+    [/hike|hiking|kurama|tokaido|owakudani/, 'Hike', '🥾'],
+    [/cruise|pirate ship|water bus/, 'Cruise', '⛵'],
+    [/nintendo|arcade|retro game|super potato|gigo|taito/, 'Gaming', '🕹️'],
+    [/manga|anime|akihabara|mandarake/, 'Anime', '📚'],
+    [/yodobashi|bic camera|electronics/, 'Tech', '📷'],
+    [/kappabashi|kitchen|knives|knife|sakai/, 'Knives', '🔪'],
+    [/watch|seiko|horology/, 'Watches', '⌚'],
+    [/vinyl|record|jazz|cotton club|kissa/, 'Vinyl', '🎵'],
+    [/cocktail|speakeasy|high five|star bar|imperial bar|virtù|golden gai|nonbei|bar k|\bbar /, 'Drinks', '🍸'],
+    [/coffee|café|cafe|kissaten|roastery|arabica|bakery|anpan/, 'Coffee', '☕'],
+    // Food specialties
+    [/sushi|omakase/, 'Sushi', '🍣'],
+    [/kaiseki/, 'Kaiseki', '🍱'],
+    [/teppanyaki|kobe beef|wagyu|sukiyaki|yakiniku|steak/, 'Wagyu', '🥩'],
+    [/ramen|tsukemen/, 'Ramen', '🍜'],
+    [/soba/, 'Soba', '🍜'],
+    [/udon/, 'Udon', '🍜'],
+    [/tempura/, 'Tempura', '🍤'],
+    [/tonkatsu|katsu|pork/, 'Katsu', '🍖'],
+    [/unagi|eel/, 'Unagi', '🍱'],
+    [/yakitori|kushikatsu|robata|izakaya/, 'Yakitori', '🍢'],
+    [/okonomiyaki|takoyaki|monja/, 'Street Food', '🥞'],
+    [/yudofu|tofu|obanzai/, 'Kyoto Food', '🍲'],
+    [/market|tsukiji|kuromon|nishiki|ameyoko/, 'Market', '🐟'],
+    // Sights, culture, crafts & shopping
+    [/castle/, 'Castle', '🏯'],
+    [/shrine|inari|meiji jingu|torii/, 'Shrine', '⛩️'],
+    [/temple|pavilion|todai|kiyomizu|nanzen|tenryu|ginkaku|senso/, 'Temple', '🛕'],
+    [/garden|park|bamboo|grove|hamarikyu|gyoen|forest/, 'Gardens', '🌿'],
+    [/museum|gallery|lalique|mori|teamlab|peace|edo-tokyo/, 'Museum', '🏛️'],
+    [/observatory|shibuya sky|tower|gov\.|45f/, 'Views', '🌆'],
+    [/craft|artisan|woodwork|yosegi|kuramae|kakimori|textile/, 'Crafts', '🎨'],
+    [/yokocho|alley|kabukicho/, 'Alleys', '🏮'],
+  ];
+  for (const [re, label, icon] of rules) {
+    if (re.test(hay)) return { label, icon };
+  }
+  const byType: Record<string, { label: string; icon: string }> = {
+    hotel: { label: 'Hotel', icon: '🏨' },
+    transit: { label: 'Transit', icon: '🚄' },
+    restaurant: { label: 'Dining', icon: '🍽️' },
+    restaurants: { label: 'Dining', icon: '🍽️' },
+    cafes_bars: { label: 'Café/Bar', icon: '☕' },
+    museum: { label: 'Museum', icon: '🏛️' },
+    museums: { label: 'Museum', icon: '🏛️' },
+    nature: { label: 'Gardens', icon: '🌿' },
+    gardens: { label: 'Gardens', icon: '🌿' },
+    shop: { label: 'Shopping', icon: '🛍️' },
+    shopping: { label: 'Shopping', icon: '🛍️' },
+  };
+  return byType[item.type] || { label: 'Activity', icon: '✨' };
 }
 
 export interface DayAlert {
@@ -515,31 +590,46 @@ export function autoPlotStops(
 }
 
 export function analyzeDaySchedule(
-  lockedActs: Array<{ lat: number; lng: number; title: string; type: string; time: string; duration?: string }>,
+  lockedActs: Array<{ lat: number; lng: number; title: string; type: string; time: string; duration?: string; cuisineStyle?: string; desc?: string }>,
   plannedStops: PlannedStop[],
   hotel?: { lat: number; lng: number }
 ): DayScheduleAnalysis {
   const rawBlocks: TimelineBlock[] = [
-    ...lockedActs.map((a, idx): TimelineBlock => ({
-      kind: 'locked',
-      id: `locked_${idx}`,
-      title: a.title,
-      type: a.type,
-      startMins: parseTimeLabelToMins(a.time),
-      durationMins: parseDurationToMins(a.duration),
-      lat: a.lat,
-      lng: a.lng,
-    })),
-    ...plannedStops.map((s): TimelineBlock => ({
-      kind: 'planned',
-      id: s.guideId,
-      title: s.title,
-      type: s.category,
-      startMins: s.startMins,
-      durationMins: s.durationMins,
-      lat: s.lat,
-      lng: s.lng,
-    })),
+    ...lockedActs.map((a, idx): TimelineBlock => {
+      const glance = getGlanceLabel({ title: a.title, type: a.type, cuisineStyle: a.cuisineStyle });
+      return {
+        kind: 'locked',
+        id: `locked_${idx}`,
+        title: a.title,
+        type: a.type,
+        glanceLabel: glance.label,
+        glanceIcon: glance.icon,
+        cuisineStyle: a.cuisineStyle,
+        desc: a.desc,
+        startMins: parseTimeLabelToMins(a.time),
+        durationMins: parseDurationToMins(a.duration),
+        lat: a.lat,
+        lng: a.lng,
+      };
+    }),
+    ...plannedStops.map((s): TimelineBlock => {
+      const glance = getGlanceLabel({ title: s.title, type: s.category, cuisineStyle: s.cuisineStyle });
+      return {
+        kind: 'planned',
+        id: s.guideId,
+        title: s.title,
+        type: s.category,
+        glanceLabel: glance.label,
+        glanceIcon: glance.icon,
+        cuisineStyle: s.cuisineStyle,
+        neighborhood: s.neighborhood,
+        price: s.price,
+        startMins: s.startMins,
+        durationMins: s.durationMins,
+        lat: s.lat,
+        lng: s.lng,
+      };
+    }),
   ].sort((a, b) => a.startMins - b.startMins);
 
   let transitMins = 0;
