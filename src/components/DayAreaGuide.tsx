@@ -398,6 +398,9 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
         flexDirection: 'column',
         gap: '12px',
         paddingTop: '6px',
+        width: '100%',
+        maxWidth: '100%',
+        minWidth: 0,
       }}
     >
       {/* Header */}
@@ -499,8 +502,8 @@ export const DayAreaGuide: React.FC<{ onOpenTaxi: (info: JpAddressInfo) => void 
       </div>
 
       {/* Quick Search, Walk-In & GPS Near Me Utility Bar */}
-      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: '1 1 180px', minWidth: '160px' }}>
+      <div className="guide-filter-row">
+        <div className="guide-search-wrap">
           <input
             type="text"
             value={searchQuery}
